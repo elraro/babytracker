@@ -85,6 +85,42 @@ individual records. With `ollama` the model runs on your own machine. See
 For HTTPS, point a DNS name at the host, set `BT_PUBLIC_HOSTNAME` and
 `BT_TRUSTED_PROXIES`, and start with `docker compose --profile proxy up -d`.
 
+### Backups
+
+From the directory with `docker-compose.yml`, while the stack is running:
+
+```sh
+./deploy/backup.sh            # writes backups/babytracker-YYYYMMDD-HHMMSS.sql.gz
+```
+
+which is the same as:
+
+```sh
+mkdir -p backups
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
+    | gzip > backups/babytracker-$(date +%Y%m%d-%H%M%S).sql.gz
+```
+
+The file holds every record of every family: keep it private and off this repository
+(`backups/` is git-ignored), and copy it to another machine. To make one every night at
+03:00, add to the host's crontab (`crontab -e`):
+
+```
+0 3 * * * cd /path/to/babytracker && ./deploy/backup.sh >/dev/null
+```
+
+To restore, stop the API, replace the database with the backup, and start the API again:
+
+```sh
+docker compose stop api
+docker compose exec -T db sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+gunzip -c backups/babytracker-YYYYMMDD-HHMMSS.sql.gz \
+    | docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_DB"'
+# Tell the phones that history changed, so they re-upload what only they have (docs/SYNC.md §3).
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "UPDATE families SET sync_epoch = gen_random_uuid()"'
+docker compose start api
+```
+
 ## Developing the server
 
 ```sh
