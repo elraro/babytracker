@@ -45,8 +45,8 @@ class Surfaces
         suspend fun refreshNow() = apply(source.snapshot())
 
         private suspend fun apply(state: SurfaceState) {
-            // Signed out: the next account on this phone starts with everything off.
-            if (!state.signedIn && state.settings != SurfaceSettings()) settings.clear()
+            // Signed out (not merely expired): the next account on this phone starts with everything off.
+            if (state.signedOut && state.settings != SurfaceSettings()) settings.clear()
             sleepNotification.update(state)
             reminders.schedule(ReminderPlan.plan(state, time.now()))
             reminders.withdraw(state)

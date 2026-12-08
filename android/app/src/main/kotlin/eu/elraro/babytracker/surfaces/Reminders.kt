@@ -56,7 +56,8 @@ class Reminders
                     .setSmallIcon(R.drawable.ic_stat_reminder)
                     .setAutoCancel(true)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    // Times and amounts stay off a locked screen.
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setContentIntent(Notifications.openApp(context))
             when (kind) {
                 ReminderKind.BOTTLE -> {

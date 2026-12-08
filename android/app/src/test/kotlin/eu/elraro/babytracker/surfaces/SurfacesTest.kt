@@ -156,11 +156,19 @@ class SurfacesTest {
         }
 
     @Test
-    fun `signing out turns everything off for the next account`() =
+    fun `signing out turns everything off for the next account, an expired session does not`() =
         runBlocking {
+            signedInWithBaby()
             settings.setSleepNotification(true)
             settings.setBottleReminderMinutes(120)
             await { it.settings.anyNotification }
+
+            backend.session.expire()
+            surfaces.refreshNow()
+            assertEquals(120, settings.settings.first().bottleReminderMinutes)
+
+            backend.session.signOut()
+            await { it.signedOut }
             surfaces.refreshNow()
             assertEquals(SurfaceSettings(), settings.settings.first())
         }

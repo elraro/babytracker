@@ -33,6 +33,8 @@ data class SurfaceState(
     val lastSleep: Event? = null,
     val nextSleep: NextSleepEstimate? = null,
     val settings: SurfaceSettings = SurfaceSettings(),
+    /** Signed out on purpose (not an expired session, which keeps the account for the login form). */
+    val signedOut: Boolean = false,
 ) {
     val ready: Boolean get() = signedIn && babyId != null
 }
@@ -51,15 +53,17 @@ class SurfaceSource
         /** Changes whenever any of its parts does, wherever the change came from (this phone or sync). */
         val state: Flow<SurfaceState> =
             combine(
-                session.state.map { it is SessionState.SignedIn }.distinctUntilChanged(),
+                session.state.distinctUntilChanged(),
                 babies.observeAll().map { it.firstOrNull()?.id }.distinctUntilChanged(),
                 settings.settings,
-            ) { signedIn, babyId, settings -> Triple(signedIn, babyId, settings) }
-                .flatMapLatest { (signedIn, babyId, settings) ->
-                    if (!signedIn ||
-                        babyId == null
-                    ) {
-                        return@flatMapLatest flowOf(SurfaceState(signedIn, babyId, settings = settings))
+            ) { session, babyId, settings -> Triple(session, babyId, settings) }
+                .flatMapLatest { (session, babyId, settings) ->
+                    val signedIn = session is SessionState.SignedIn
+                    if (!signedIn || babyId == null) {
+                        val signedOut = session is SessionState.SignedOut && session.lastAccount == null
+                        return@flatMapLatest flowOf(
+                            SurfaceState(signedIn, babyId, settings = settings, signedOut = signedOut),
+                        )
                     }
                     combine(
                         events.observeLatest(babyId, EventType.BOTTLE),
