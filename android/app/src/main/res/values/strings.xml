@@ -470,7 +470,7 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
 
     <!-- Paediatrician report (PDF) -->
     <string name="action_report">Report for the paediatrician (PDF)</string>
-    <string name="report_note">The figures on this screen for the chosen period and every measurement, as a PDF to show or send. It includes no name and no notes.</string>
+    <string name="report_note">The figures on this screen for the chosen period and the latest measurements, as a PDF to show or send. It includes no name and no notes.</string>
     <string name="report_error">The report could not be made or shared.</string>
     <string name="report_share_title">Share the report</string>
     <string name="report_title">Summary of records</string>

@@ -482,7 +482,7 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
 
     <!-- Informe para el pediatra (PDF) -->
     <string name="action_report">Informe para el pediatra (PDF)</string>
-    <string name="report_note">Las cifras de esta pantalla para el periodo elegido y todas las medidas, en un PDF para enseñar o enviar. No incluye nombres ni notas.</string>
+    <string name="report_note">Las cifras de esta pantalla para el periodo elegido y las últimas medidas, en un PDF para enseñar o enviar. No incluye nombres ni notas.</string>
     <string name="report_error">No se ha podido crear o compartir el informe.</string>
     <string name="report_share_title">Compartir el informe</string>
     <string name="report_title">Resumen de los registros</string>

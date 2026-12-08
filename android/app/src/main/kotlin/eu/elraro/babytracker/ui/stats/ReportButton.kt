@@ -41,14 +41,18 @@ internal fun ReportButton(state: StatsUiState) {
                 working = true
                 failed = false
                 scope.launch {
-                    // Built in the activity's context, so in the language on screen.
-                    val lines =
-                        withContext(Dispatchers.Default) {
-                            PediatricianReport.content(context, baby, state, formatters, Instant.now())
-                        }
-                    val uri = SharedFiles.write(context, FILE) { out -> ReportPdf.write(context, lines, out) }
-                    failed = uri == null || !SharedFiles.share(context, uri, MIME_TYPE, title)
-                    working = false
+                    try {
+                        // Built in the activity's context, so in the language on screen.
+                        val lines =
+                            withContext(Dispatchers.Default) {
+                                PediatricianReport.content(context, baby, state, formatters, Instant.now())
+                            }
+                        val uri = SharedFiles.write(context, FILE) { out -> ReportPdf.write(context, lines, out) }
+                        failed = uri == null || !SharedFiles.share(context, uri, MIME_TYPE, title)
+                    } finally {
+                        // The button is never left disabled, whatever happened above.
+                        working = false
+                    }
                 }
             },
             enabled = !working,
