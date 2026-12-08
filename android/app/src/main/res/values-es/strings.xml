@@ -351,4 +351,11 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="invite_title">Código de invitación</string>
     <string name="invite_body">En el otro teléfono, abre la aplicación, toca «Tengo un código», activa «Me ha invitado el otro progenitor» e introduce este código. Solo sirve una vez.</string>
     <string name="invite_expires">Válido hasta el %1$s</string>
+
+    <!-- Ajustes: exportar -->
+    <string name="settings_data">Tus datos</string>
+    <string name="export_csv_note">Un archivo de hoja de cálculo (CSV) con todos los registros del bebé, notas incluidas. Quien lo reciba podrá leerlo todo.</string>
+    <string name="action_export_csv">Exportar todos los registros</string>
+    <string name="export_share_title">Compartir los registros</string>
+    <string name="export_error">No se ha podido crear o compartir el archivo.</string>
 </resources>

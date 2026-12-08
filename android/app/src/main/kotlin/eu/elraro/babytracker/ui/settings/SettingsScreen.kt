@@ -4,8 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -28,10 +30,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,7 +55,9 @@ import eu.elraro.babytracker.domain.MAX_NOTES_LENGTH
 import eu.elraro.babytracker.ui.common.DatePickerDialog
 import eu.elraro.babytracker.ui.common.FormTextField
 import eu.elraro.babytracker.ui.common.PrimaryActionHeight
+import eu.elraro.babytracker.ui.common.SharedFiles
 import eu.elraro.babytracker.ui.common.rememberFormatters
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
@@ -66,6 +72,7 @@ fun SettingsScreen(
     val aiStatus by viewModel.aiStatus.collectAsStateWithLifecycle()
     val baby by viewModel.baby.collectAsStateWithLifecycle()
     val invite by viewModel.invite.collectAsStateWithLifecycle()
+    val export = rememberExport(viewModel::exportCsv)
     SettingsContent(
         account = account,
         language = language,
@@ -85,8 +92,10 @@ fun SettingsScreen(
                 onSaveBaby = viewModel::saveBaby,
                 onInvite = viewModel::createInvite,
                 onSignOut = viewModel::signOut,
+                onExport = export.start,
             ),
         modifier = modifier,
+        export = export.state,
     )
     invite?.let { InviteDialog(it, onDismiss = viewModel::dismissInvite) }
 }
@@ -99,6 +108,7 @@ data class SettingsActions(
     val onSaveBaby: (Baby) -> Unit,
     val onInvite: () -> Unit,
     val onSignOut: () -> Unit,
+    val onExport: () -> Unit = {},
 )
 
 @Composable
@@ -111,6 +121,7 @@ fun SettingsContent(
     baby: Baby?,
     actions: SettingsActions,
     modifier: Modifier = Modifier,
+    export: ExportState = ExportState.IDLE,
 ) {
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -139,6 +150,12 @@ fun SettingsContent(
         SectionTitle(R.string.settings_ai)
         AiSection(aiStatus, actions.onAiEnabled)
         HorizontalDivider()
+
+        if (baby != null) {
+            SectionTitle(R.string.settings_data)
+            DataSection(export, actions.onExport)
+            HorizontalDivider()
+        }
 
         SectionTitle(R.string.settings_account)
         ListItem(
@@ -349,6 +366,74 @@ private fun BabyDialog(
 }
 
 private const val MAX_NAME_LENGTH = 100
+
+enum class ExportState { IDLE, WORKING, FAILED }
+
+private class Export(
+    val start: () -> Unit,
+    val state: ExportState,
+)
+
+/** Builds the CSV with [csv], writes it to the cache and opens the share sheet. */
+@Composable
+private fun rememberExport(csv: suspend () -> String?): Export {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf(ExportState.IDLE) }
+    val title = stringResource(R.string.export_share_title)
+    val start: () -> Unit = {
+        state = ExportState.WORKING
+        scope.launch {
+            val text = csv()
+            val uri =
+                text?.let { content ->
+                    SharedFiles.write(context, EXPORT_FILE) { out ->
+                        out.write(content.toByteArray(Charsets.UTF_8))
+                        true
+                    }
+                }
+            val opened = uri != null && SharedFiles.share(context, uri, EXPORT_MIME_TYPE, title)
+            state = if (opened) ExportState.IDLE else ExportState.FAILED
+        }
+    }
+    return Export(start, state)
+}
+
+private const val EXPORT_FILE = "babytracker-export.csv"
+private const val EXPORT_MIME_TYPE = "text/csv"
+
+/** The export of every record, with a warning about what the file contains. */
+@Composable
+private fun DataSection(
+    state: ExportState,
+    onExport: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.export_csv_note),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(
+            onClick = onExport,
+            enabled = state != ExportState.WORKING,
+            modifier = Modifier.fillMaxWidth().heightIn(min = PrimaryActionHeight),
+        ) {
+            Text(stringResource(R.string.action_export_csv))
+        }
+        if (state == ExportState.FAILED) {
+            Text(
+                text = stringResource(R.string.export_error),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+}
 
 /**
  * The family's consent to AI explanations. Turning it on shows exactly what is sent and to

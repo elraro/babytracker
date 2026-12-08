@@ -90,6 +90,9 @@ class EventRepository
         fun observeMeasurements(babyId: String): Flow<List<Event>> =
             events.observeMeasurements(babyId).map { rows -> rows.mapNotNull { it.toDomain() } }
 
+        /** Every record of the baby, oldest first. */
+        suspend fun all(babyId: String): List<Event> = events.allLive(babyId).mapNotNull { it.toDomain() }
+
         fun observeOpenSleep(babyId: String): Flow<Event?> = events.observeOpenSleep(babyId).map { it?.toDomain() }
 
         suspend fun logBottle(

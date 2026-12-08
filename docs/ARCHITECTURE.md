@@ -110,6 +110,7 @@ That is what makes them deterministic and testable.
 | Background | WorkManager | Sync with network constraint and backoff. |
 | Settings | DataStore (Preferences) | Language is handled by the platform, see §8. |
 | Token storage | DataStore, values encrypted with an Android Keystore AES-GCM key | `security-crypto` is deprecated; this is the same mechanism without the dependency. |
+| Export | Settings → *Your data* → *Export all records* (`domain/EventsCsv.kt`) | Every live record of the baby as RFC 4180 CSV, built from Room on the phone, written to `cache/shared/` and offered through the share sheet (`ui/common/SharedFiles.kt`, the same `FileProvider` as the chart image). The first seven columns match `tools/sleep-chart/export.sh`, so the chart script reads it; local times are in each event's recorded zone, instants also in UTC. Notes are included (the screen says so) and a note starting with `= + - @` is prefixed with `'` so spreadsheets do not run it as a formula. |
 | Charts | Compose `Canvas` bar charts (`ui/stats/BarChart.kt`) | The statistics only need single-series bars; a chart library would be the largest dependency in the app for that. Each chart is one screen-reader element with a text summary; tapping or dragging across a chart shows the touched bar's label and value in its header. The Sleep card opens *Sleep day by day* (`ui/stats/SleepChartScreen.kt`): every day since the first record as a 24-hour row of sleep, time awake between sleeps and bottles, newest first, grouped by months of age. Its layout (`domain/SleepChart.kt`) draws records and computes no new statistic: sleeps are merged as in STATISTICS.md §6, gaps over 16 h are left blank (§7), positions are wall-clock time in the phone's zone, durations real time. Each row is one screen-reader element with the day's totals. Its share button draws the whole chart (up to 366 days) with Android `Canvas` in the colours and language on screen (`ui/stats/SleepChartImage.kt`), writes it to `cache/shared/` and opens the system share sheet through a `FileProvider` limited to that folder; nothing leaves the phone unless the user picks an app. |
 | Min / target / compile SDK | 26 / 36 / 37 | 26 gives `java.time` without desugaring; current AndroidX requires compiling against 37. |
 | Application ID | `eu.elraro.babytracker` | Change before a first release if another ID is wanted; it cannot change afterwards. |
@@ -340,5 +341,5 @@ local data, and installed again.
 ## 13. Out of scope for v1 (model allows adding later)
 
 Growth percentiles (needs WHO LMS tables and a `sex` field — the column exists,
-nullable), imperial units, breastfeeding/solids/medication events, data export,
+nullable), imperial units, breastfeeding/solids/medication events,
 photo attachments, roles/permissions inside a family.

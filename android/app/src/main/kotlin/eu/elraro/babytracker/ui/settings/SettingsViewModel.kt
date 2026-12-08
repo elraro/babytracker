@@ -9,18 +9,24 @@ import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.repository.AiRepository
 import eu.elraro.babytracker.data.repository.AuthRepository
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.sync.SyncMonitor
 import eu.elraro.babytracker.data.sync.SyncRunner
 import eu.elraro.babytracker.data.sync.SyncStatus
 import eu.elraro.babytracker.domain.Baby
+import eu.elraro.babytracker.domain.EventsCsv
+import eu.elraro.babytracker.domain.TimeSource
 import eu.elraro.babytracker.ui.common.messageRes
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import javax.inject.Inject
 
@@ -40,6 +46,8 @@ class SettingsViewModel
         private val sync: SyncRunner,
         private val aiRepository: AiRepository,
         private val babies: BabyRepository,
+        private val events: EventRepository,
+        private val time: TimeSource,
     ) : ViewModel() {
         val baby: StateFlow<Baby?> =
             babies
@@ -49,6 +57,13 @@ class SettingsViewModel
 
         fun saveBaby(baby: Baby) {
             viewModelScope.launch { babies.update(baby) }
+        }
+
+        /** Every record of the baby as CSV ([EventsCsv]); null without a baby. */
+        suspend fun exportCsv(): String? {
+            val baby = babies.observeAll().first().firstOrNull() ?: return null
+            val all = events.all(baby.id)
+            return withContext(Dispatchers.Default) { EventsCsv.write(all, baby.dateOfBirth, time.zone()) }
         }
 
         /** null until the server has answered (or while offline). */

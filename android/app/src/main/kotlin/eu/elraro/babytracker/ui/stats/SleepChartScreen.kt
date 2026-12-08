@@ -1,6 +1,5 @@
 package eu.elraro.babytracker.ui.stats
 
-import android.content.ActivityNotFoundException
 import android.content.res.Resources
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -65,6 +64,7 @@ import eu.elraro.babytracker.domain.ChartDay
 import eu.elraro.babytracker.domain.ChartSpan
 import eu.elraro.babytracker.ui.common.EmptyState
 import eu.elraro.babytracker.ui.common.Formatters
+import eu.elraro.babytracker.ui.common.SharedFiles
 import eu.elraro.babytracker.ui.common.durationText
 import eu.elraro.babytracker.ui.common.rememberFormatters
 import kotlinx.coroutines.Dispatchers
@@ -186,14 +186,7 @@ private fun rememberShareImage(days: List<ChartDay>): ShareImage {
             val bitmap = withContext(Dispatchers.Default) { SleepChartImage.render(days, text, colors) }
             val uri = ChartShare.write(context, bitmap)
             working = false
-            val opened =
-                uri != null &&
-                    try {
-                        context.startActivity(ChartShare.chooser(uri, title))
-                        true
-                    } catch (_: ActivityNotFoundException) {
-                        false
-                    }
+            val opened = uri != null && SharedFiles.share(context, uri, ChartShare.MIME_TYPE, title)
             if (!opened) snackbar.showSnackbar(error)
         }
     }

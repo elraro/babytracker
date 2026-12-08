@@ -342,4 +342,11 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="invite_title">Invitation code</string>
     <string name="invite_body">On the other phone, open the app, tap \"I have a code\", turn on \"I was invited by the other parent\" and enter this code. It works once.</string>
     <string name="invite_expires">Valid until %1$s</string>
+
+    <!-- Settings: export -->
+    <string name="settings_data">Your data</string>
+    <string name="export_csv_note">A spreadsheet file (CSV) with every record of the baby, notes included. Anyone you send it to can read all of it.</string>
+    <string name="action_export_csv">Export all records</string>
+    <string name="export_share_title">Share the records</string>
+    <string name="export_error">The file could not be created or shared.</string>
 </resources>

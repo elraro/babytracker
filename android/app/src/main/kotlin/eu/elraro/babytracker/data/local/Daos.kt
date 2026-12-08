@@ -107,6 +107,10 @@ interface EventDao {
     @Query("SELECT * FROM events WHERE id = :id")
     suspend fun get(id: String): EventEntity?
 
+    /** Every live event of [babyId], oldest first: the export. */
+    @Query("SELECT * FROM events WHERE baby_id = :babyId AND deleted_at IS NULL ORDER BY started_at, id")
+    suspend fun allLive(babyId: String): List<EventEntity>
+
     @Query("SELECT id FROM events WHERE version > 0")
     suspend fun syncedIds(): List<String>
 

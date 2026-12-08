@@ -13,7 +13,10 @@ From the directory with `docker-compose.yml`:
 /path/to/export.sh <baby uuid> > babytracker-export.csv   # several babies
 ```
 
-The CSV has no names, notes or IDs, but it does contain real dates and times. Keep it
+Or, on the phone: Settings → *Your data* → *Export all records*. That file has the same
+first columns plus the rest of each record (notes included), and the script reads it too.
+
+The server export has no names, notes or IDs, but it does contain real dates and times. Keep it
 out of Git (the repository root ignores `*.csv` and `*.png`) and out of shared places.
 
 ## 2. Draw (anywhere with [uv](https://docs.astral.sh/uv/))
