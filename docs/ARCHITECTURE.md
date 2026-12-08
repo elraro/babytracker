@@ -370,7 +370,6 @@ local data, and installed again.
 - **One baby in the UI**: the data model, API and sync handle several babies; the app
   shows the first one and has no switcher or "add another baby".
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.
-- **Next-sleep backtest** (docs/STATISTICS.md §9) is not built.
 - **Widget, tile, shortcuts and notifications** are tested under Robolectric (state,
   alarms, notification contents, widget text) and the widget was rendered there; none has
   been tried on a phone or launcher yet.

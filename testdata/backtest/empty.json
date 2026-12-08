@@ -1,0 +1,36 @@
+{
+ "input": {
+  "timezone": "Europe/Madrid",
+  "now": "2026-10-08T14:37:00Z",
+  "days": 14,
+  "events": []
+ },
+ "expected": {
+  "days": 14,
+  "evaluated": 0,
+  "no_estimate": 0,
+  "hits": 0,
+  "hit_rate_pct": null,
+  "median_error_s": null,
+  "by_confidence": [
+   {
+    "confidence": "high",
+    "evaluated": 0,
+    "hits": 0,
+    "hit_rate_pct": null
+   },
+   {
+    "confidence": "moderate",
+    "evaluated": 0,
+    "hits": 0,
+    "hit_rate_pct": null
+   },
+   {
+    "confidence": "low",
+    "evaluated": 0,
+    "hits": 0,
+    "hit_rate_pct": null
+   }
+  ]
+ }
+}

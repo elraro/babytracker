@@ -225,3 +225,108 @@ func TestFixtures(t *testing.T) {
 		}
 	}
 }
+
+type backtestFixture struct {
+	Input    BacktestInput   `json:"input"`
+	Expected json.RawMessage `json:"expected"`
+}
+
+func TestBacktestFixtures(t *testing.T) {
+	paths, err := filepath.Glob(filepath.Join("..", "..", "..", "testdata", "backtest", "*.json"))
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("no fixtures found: %v", err)
+	}
+	rated := 0
+	for _, path := range paths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var f backtestFixture
+		if err := json.Unmarshal(raw, &f); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		out, err := Backtest(f.Input)
+		if err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		if out.HitRatePct != nil {
+			rated++
+		}
+		got, _ := json.Marshal(out)
+		if os.Getenv("UPDATE_FIXTURES") == "1" {
+			f.Expected = got
+			updated, _ := json.MarshalIndent(f, "", " ")
+			if err := os.WriteFile(path, append(updated, '\n'), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		var want, have any
+		if err := json.Unmarshal(f.Expected, &want); err != nil || want == nil {
+			t.Fatalf("%s has no expected output (run with UPDATE_FIXTURES=1)", path)
+		}
+		_ = json.Unmarshal(got, &have)
+		if !reflect.DeepEqual(want, have) {
+			var pretty bytes.Buffer
+			_ = json.Indent(&pretty, got, "", " ")
+			t.Errorf("%s differs; got:\n%s", path, pretty.String())
+		}
+	}
+	if rated == 0 {
+		t.Error("no fixture has enough replays for a hit rate")
+	}
+}
+
+// TestBacktestByHand: the same day twelve times in Madrid — night 19:00–07:00, naps
+// 09:00–10:00, 13:00–14:00 and 17:00–17:30 — except that on the 12th the first nap
+// starts half an hour late (09:30–10:00). Every wake window repeats exactly, so each
+// estimate is a 20-minute window centred on the actual start.
+func TestBacktestByHand(t *testing.T) {
+	loc, _ := time.LoadLocation("Europe/Madrid")
+	var events []stats.Event
+	add := func(id string, from, to time.Time, kind string) {
+		end := to.UTC()
+		events = append(events, stats.Event{ID: id, Type: "sleep", StartedAt: from.UTC(), EndedAt: &end, Timezone: "Europe/Madrid", SleepKind: &kind})
+	}
+	clock := func(day, hour, minute int) time.Time { return time.Date(2026, 9, 30+day, hour, minute, 0, 0, loc) }
+	for d := 0; d <= 12; d++ {
+		add(fmt.Sprintf("n%02d", d), clock(d, 19, 0), clock(d+1, 7, 0), stats.KindNight)
+		if d == 0 {
+			continue
+		}
+		first := 0
+		if d == 12 {
+			first = 30
+		}
+		add(fmt.Sprintf("a%02d", d), clock(d, 9, first), clock(d, 10, 0), stats.KindNap)
+		add(fmt.Sprintf("b%02d", d), clock(d, 13, 0), clock(d, 14, 0), stats.KindNap)
+		add(fmt.Sprintf("c%02d", d), clock(d, 17, 0), clock(d, 17, 30), stats.KindNap)
+	}
+	// "Now" is 20:00 on 12 October; the last night is still in progress.
+	events[len(events)-4].EndedAt = nil
+
+	out, err := Backtest(BacktestInput{Timezone: "Europe/Madrid", Now: clock(12, 20, 0), Days: 7, Events: events})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Sleeps starting 6–12 October: three naps and a night each day, 28 replays, all with an
+	// estimate. Only the late nap is a miss, by 30 minutes.
+	if out.Evaluated != 28 || out.NoEstimate != 0 || out.Hits != 27 || *out.HitRatePct != 96 || *out.MedianErrorS != 0 {
+		t.Errorf("backtest = %+v", out)
+	}
+	// Each replay has as many past windows of its kind as earlier days: 5–9 (moderate) for
+	// the 6th–10th, 10–11 with no spread (high) for the 11th and 12th.
+	want := []BacktestLevel{
+		{Confidence: "high", Evaluated: 8, Hits: 7, HitRatePct: intPtr(88)},
+		{Confidence: "moderate", Evaluated: 20, Hits: 20, HitRatePct: intPtr(100)},
+		{Confidence: "low"},
+	}
+	if !reflect.DeepEqual(out.ByConfidence, want) {
+		t.Errorf("by confidence = %+v", out.ByConfidence)
+	}
+
+	if _, err := Backtest(BacktestInput{Timezone: "Europe/Madrid", Now: clock(12, 20, 0), Days: 0}); err == nil {
+		t.Error("0 days accepted")
+	}
+}

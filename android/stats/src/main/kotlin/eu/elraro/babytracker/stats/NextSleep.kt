@@ -151,7 +151,7 @@ object NextSleep {
      * Sessions as they were known at [now]: events that start later are ignored, and a
      * session that ends later is still in progress. Whole seconds.
      */
-    private fun sessionsAsOf(
+    internal fun sessionsAsOf(
         events: List<StatEvent>,
         now: Instant,
     ): List<Session> =

@@ -111,6 +111,7 @@ fun StatsContent(
                 FeedingCard(stats.feeding, formatters) { onOpenDayByDay(ChartMode.BOTTLES) }
                 SleepCard(stats.sleep, formatters) { onOpenDayByDay(ChartMode.SLEEP) }
                 WakeWindowsCard(stats.wakeWindows)
+                state.backtest?.let { BacktestCard(it) }
                 PatternsCard(stats.patterns, formatters)
                 TrendsCard(stats.patterns.trends, stats.range, formatters)
                 DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }

@@ -50,7 +50,7 @@ docs/        the documents above
 server/      Go module: cmd/babytracker, internal/{config,httpapi,auth,syncsvc,store,apperr,testutil}, migrations/
              plus internal/{stats,predict,ai}
 android/     Gradle project: app/ (UI, data, sync, DI), stats/ (pure Kotlin statistics engine)
-testdata/    stats/ golden fixtures shared by the Go and Kotlin engines
+testdata/    stats/, predict/, backtest/ golden fixtures shared by the Go and Kotlin engines
 deploy/      reverse proxy config, backup scripts
 tools/       one-off helpers run by hand (sleep-chart: export + PNG); not part of the app
 ```

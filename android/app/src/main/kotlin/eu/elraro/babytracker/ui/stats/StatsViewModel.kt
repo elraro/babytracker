@@ -15,6 +15,10 @@ import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.TimeSource
+import eu.elraro.babytracker.stats.BacktestInput
+import eu.elraro.babytracker.stats.BacktestOutput
+import eu.elraro.babytracker.stats.NextSleep
+import eu.elraro.babytracker.stats.NextSleepBacktest
 import eu.elraro.babytracker.stats.Stats
 import eu.elraro.babytracker.stats.StatsInput
 import eu.elraro.babytracker.stats.StatsOutput
@@ -44,6 +48,8 @@ data class StatsUiState(
     val babyId: String? = null,
     /** Every measurement ever recorded, oldest first; independent of the selected range. */
     val growth: List<Event> = emptyList(),
+    /** How the next-sleep estimate did over the range; null without sleep records. */
+    val backtest: BacktestOutput? = null,
 )
 
 /** The optional AI explanation shown under the statistics. */
@@ -128,7 +134,9 @@ class StatsViewModel
                     combine(
                         events.observeForStats(baby.id, from.minus(LOOKBACK), to),
                         events.observeMeasurements(baby.id),
-                    ) { rows, growth ->
+                        // The first replays of the backtest look 30 days further back.
+                        events.observeForStats(baby.id, from.minus(BACKTEST_HISTORY), to),
+                    ) { rows, growth, history ->
                         // Measurements alone are not "statistics": they have their own card.
                         val tracked =
                             rows.filter {
@@ -141,7 +149,21 @@ class StatsViewModel
                             } else {
                                 Stats.compute(StatsInput(zone.id, today.toString(), days, time.now(), rows))
                             }
-                        StatsUiState(loading = false, days = days, stats = stats, babyId = babyId, growth = growth)
+                        val sleeps = history.filter { it.type == EventType.SLEEP.wire }
+                        val backtest =
+                            if (sleeps.isEmpty()) {
+                                null
+                            } else {
+                                NextSleepBacktest.run(BacktestInput(zone.id, time.now(), days, sleeps))
+                            }
+                        StatsUiState(
+                            loading = false,
+                            days = days,
+                            stats = stats,
+                            babyId = babyId,
+                            growth = growth,
+                            backtest = backtest,
+                        )
                     }
                 }.flowOn(Dispatchers.Default)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StatsUiState())
@@ -160,5 +182,6 @@ class StatsViewModel
 
             // Sleep and wake windows that straddle the first day need the events before it.
             private val LOOKBACK: Duration = Duration.ofHours(48)
+            private val BACKTEST_HISTORY: Duration = Duration.ofDays(NextSleep.LOOKBACK_DAYS + 3L)
         }
     }

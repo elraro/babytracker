@@ -205,9 +205,30 @@ says so ("an estimate from past records, not a schedule").
 
 **Known limits.** It knows nothing about illness, travel, a skipped nap or a short
 night; the ordinal resets only at night sleep, so a day with an extra nap shifts the
-later ordinals. A backtest over recorded history (share of actual sleep starts inside
-the predicted window, per confidence level) is the intended way to tune the thresholds
-and is not built yet.
+later ordinals. The backtest below measures how it has done.
+
+### Backtest (`predict.Backtest`, `NextSleepBacktest.run`)
+
+Replays the estimate over recorded history, using at each step only what was known then.
+Input: zone, `now`, a period of `days` (1–366) and sleep events reaching back `days` + 32
+days. Fixtures in `testdata/backtest`.
+
+1. Sessions are normalized as known at `now` (§9.1). Every pair of consecutive sessions
+   (A, B) where A is closed and B **starts** in the period — from 00:00 of the day
+   `days − 1` before `now`'s day in the zone, up to `now` — is one *replay*.
+2. The estimate is computed with `now = end of A` over the same events (§9.1 hides
+   everything that started later). If its status is not `ok`, the replay counts in
+   `no_estimate` (night wakings, too little history, stale records).
+3. Otherwise it is *evaluated*: a **hit** when `window_start ≤ start of B ≤ window_end`;
+   its error is `|start of B − point|` in seconds.
+4. Reported: `evaluated`, `no_estimate`, `hits`, `hit_rate_pct` = `(200·hits + n) / (2n)`
+   (rounded half up) and `median_error_s`, both `null` below 10 evaluated replays; and
+   per confidence level in the order `high`, `moderate`, `low`: `evaluated`, `hits`,
+   `hit_rate_pct` (`null` below 5).
+
+How to read it: the window is the middle half of past wake windows, so even if every day
+repeated the past exactly, only about half of the actual starts would fall inside it.
+The app says so next to the figure.
 
 ## 10. Growth
 
@@ -220,5 +241,5 @@ reference tables and the baby's sex; the schema has room for both.
 | | |
 |---|---|
 | Server | `GET /api/v1/babies/{id}/stats?days=&end=&tz=` → `stats.Compute`; `GET …/predictions/next-sleep?tz=` → `predict.NextSleep`. Also the input of the AI context. |
-| Android | `StatsViewModel` → `Stats.compute` and `TodayViewModel` → `NextSleep.estimate`, over the local database, so both work offline and include unsynced records. The estimate is refreshed every 30 s while Today is visible. Charts are plain Compose `Canvas` bars (no chart library). |
-| Fixtures | `testdata/stats/*.json` and `testdata/predict/*.json`. Inputs come from `generate_inputs.py`; expected outputs are written by `UPDATE_FIXTURES=1 go test ./internal/stats/` after the hand-checked Go tests pass. The Kotlin test fails on any difference. |
+| Android | `StatsViewModel` → `Stats.compute` and `NextSleepBacktest.run` (over the selected range; a card on Statistics), `TodayViewModel` → `NextSleep.estimate`, over the local database, so both work offline and include unsynced records. The estimate is refreshed every 30 s while Today is visible. Charts are plain Compose `Canvas` bars (no chart library). |
+| Fixtures | `testdata/stats/*.json`, `testdata/predict/*.json` and `testdata/backtest/*.json`. Inputs come from `generate_inputs.py`; expected outputs are written by `UPDATE_FIXTURES=1 go test ./internal/stats/ ./internal/predict/` after the hand-checked Go tests pass. The Kotlin test fails on any difference. |

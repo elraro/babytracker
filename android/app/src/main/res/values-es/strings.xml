@@ -242,6 +242,20 @@
     <string name="stats_pattern_caution">Que dos cosas aparezcan asociadas en los registros no demuestra que una cause la otra.</string>
     <string name="stats_nap_by_start">Siestas que empiezan entre %1$s y %2$s</string>
     <string name="stats_nap_by_start_value">%1$s de mediana · %2$s</string>
+    <string name="stats_backtest">Cómo ha acertado la estimación del próximo sueño</string>
+    <string name="stats_backtest_inside">El sueño empezó dentro de la franja estimada</string>
+    <string name="stats_percent">%1$d %%</string>
+    <string name="stats_backtest_of">%1$d de %2$d</string>
+    <plurals name="stats_backtest_so_far">
+        <item quantity="one">%1$d estimación en este periodo por ahora</item>
+        <item quantity="many">%1$d estimaciones en este periodo por ahora</item>
+        <item quantity="other">%1$d estimaciones en este periodo por ahora</item>
+    </plurals>
+    <string name="stats_backtest_error">Distancia típica al centro de la franja</string>
+    <string name="stats_backtest_high">Con confianza alta</string>
+    <string name="stats_backtest_moderate">Con confianza media</string>
+    <string name="stats_backtest_low">Con confianza baja</string>
+    <string name="stats_backtest_note">Cada sueño del periodo se compara con la estimación que Hoy habría mostrado al despertar, a partir de los registros anteriores. La franja abarca la mitad central de las ventanas de vigilia pasadas, así que aunque cada día repitiera el pasado, solo cerca de la mitad de los inicios caerían dentro.</string>
     <string name="stats_trends">Tendencias</string>
     <string name="stats_trends_short_range">Elige 14 o 30 días para ver tendencias.</string>
     <string name="stats_trends_halves">Del %1$s – %2$s al %3$s – %4$s: el día típico de cada mitad.</string>

@@ -1,0 +1,1607 @@
+{
+ "input": {
+  "timezone": "America/New_York",
+  "now": "2026-10-08T14:37:00Z",
+  "days": 14,
+  "events": [
+   {
+    "id": "e00034",
+    "type": "sleep",
+    "started_at": "2026-09-01T18:05:00Z",
+    "ended_at": "2026-09-02T00:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00036",
+    "type": "sleep",
+    "started_at": "2026-09-02T00:53:00Z",
+    "ended_at": "2026-09-02T04:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00037",
+    "type": "sleep",
+    "started_at": "2026-09-02T06:18:00Z",
+    "ended_at": "2026-09-02T07:16:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00038",
+    "type": "sleep",
+    "started_at": "2026-09-02T09:20:00Z",
+    "ended_at": "2026-09-02T10:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00039",
+    "type": "sleep",
+    "started_at": "2026-09-02T13:07:00Z",
+    "ended_at": "2026-09-02T13:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00051",
+    "type": "sleep",
+    "started_at": "2026-09-02T17:30:00Z",
+    "ended_at": "2026-09-03T05:12:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00052",
+    "type": "sleep",
+    "started_at": "2026-09-03T06:36:00Z",
+    "ended_at": "2026-09-03T07:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00053",
+    "type": "sleep",
+    "started_at": "2026-09-03T09:34:00Z",
+    "ended_at": "2026-09-03T11:01:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00054",
+    "type": "sleep",
+    "started_at": "2026-09-03T13:09:00Z",
+    "ended_at": "2026-09-03T13:34:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00065",
+    "type": "sleep",
+    "started_at": "2026-09-03T17:30:00Z",
+    "ended_at": "2026-09-04T01:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00067",
+    "type": "sleep",
+    "started_at": "2026-09-04T01:49:00Z",
+    "ended_at": "2026-09-04T05:19:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00068",
+    "type": "sleep",
+    "started_at": "2026-09-04T06:57:00Z",
+    "ended_at": "2026-09-04T08:03:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00069",
+    "type": "sleep",
+    "started_at": "2026-09-04T09:55:00Z",
+    "ended_at": "2026-09-04T11:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00070",
+    "type": "sleep",
+    "started_at": "2026-09-04T14:04:00Z",
+    "ended_at": "2026-09-04T14:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00081",
+    "type": "sleep",
+    "started_at": "2026-09-04T17:32:00Z",
+    "ended_at": "2026-09-05T04:54:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00082",
+    "type": "sleep",
+    "started_at": "2026-09-05T06:32:00Z",
+    "ended_at": "2026-09-05T07:19:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00083",
+    "type": "sleep",
+    "started_at": "2026-09-05T09:36:00Z",
+    "ended_at": "2026-09-05T10:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00095",
+    "type": "sleep",
+    "started_at": "2026-09-05T17:30:00Z",
+    "ended_at": "2026-09-06T05:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00096",
+    "type": "sleep",
+    "started_at": "2026-09-06T06:50:00Z",
+    "ended_at": "2026-09-06T07:54:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00097",
+    "type": "sleep",
+    "started_at": "2026-09-06T09:47:00Z",
+    "ended_at": "2026-09-06T10:54:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00098",
+    "type": "sleep",
+    "started_at": "2026-09-06T13:16:00Z",
+    "ended_at": "2026-09-06T13:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00109",
+    "type": "sleep",
+    "started_at": "2026-09-06T17:30:00Z",
+    "ended_at": "2026-09-07T05:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00110",
+    "type": "sleep",
+    "started_at": "2026-09-07T07:11:00Z",
+    "ended_at": "2026-09-07T07:51:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00111",
+    "type": "sleep",
+    "started_at": "2026-09-07T10:02:00Z",
+    "ended_at": "2026-09-07T11:39:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00112",
+    "type": "sleep",
+    "started_at": "2026-09-07T14:14:00Z",
+    "ended_at": "2026-09-07T15:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00124",
+    "type": "sleep",
+    "started_at": "2026-09-07T18:06:00Z",
+    "ended_at": "2026-09-08T00:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00126",
+    "type": "sleep",
+    "started_at": "2026-09-08T01:19:00Z",
+    "ended_at": "2026-09-08T05:12:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00127",
+    "type": "sleep",
+    "started_at": "2026-09-08T06:49:00Z",
+    "ended_at": "2026-09-08T07:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00128",
+    "type": "sleep",
+    "started_at": "2026-09-08T09:57:00Z",
+    "ended_at": "2026-09-08T11:08:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00139",
+    "type": "sleep",
+    "started_at": "2026-09-08T17:30:00Z",
+    "ended_at": "2026-09-09T05:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00140",
+    "type": "sleep",
+    "started_at": "2026-09-09T07:07:00Z",
+    "ended_at": "2026-09-09T08:12:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00141",
+    "type": "sleep",
+    "started_at": "2026-09-09T10:04:00Z",
+    "ended_at": "2026-09-09T11:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00142",
+    "type": "sleep",
+    "started_at": "2026-09-09T14:01:00Z",
+    "ended_at": "2026-09-09T14:42:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00155",
+    "type": "sleep",
+    "started_at": "2026-09-09T17:44:00Z",
+    "ended_at": "2026-09-10T01:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00157",
+    "type": "sleep",
+    "started_at": "2026-09-10T01:59:00Z",
+    "ended_at": "2026-09-10T05:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00158",
+    "type": "sleep",
+    "started_at": "2026-09-10T07:05:00Z",
+    "ended_at": "2026-09-10T08:12:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00159",
+    "type": "sleep",
+    "started_at": "2026-09-10T10:27:00Z",
+    "ended_at": "2026-09-10T11:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00171",
+    "type": "sleep",
+    "started_at": "2026-09-10T17:30:00Z",
+    "ended_at": "2026-09-11T05:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00172",
+    "type": "sleep",
+    "started_at": "2026-09-11T07:12:00Z",
+    "ended_at": "2026-09-11T07:54:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00173",
+    "type": "sleep",
+    "started_at": "2026-09-11T10:08:00Z",
+    "ended_at": "2026-09-11T11:42:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00174",
+    "type": "sleep",
+    "started_at": "2026-09-11T14:03:00Z",
+    "ended_at": "2026-09-11T14:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00186",
+    "type": "sleep",
+    "started_at": "2026-09-11T17:30:00Z",
+    "ended_at": "2026-09-12T05:10:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00187",
+    "type": "sleep",
+    "started_at": "2026-09-12T06:42:00Z",
+    "ended_at": "2026-09-12T08:00:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00188",
+    "type": "sleep",
+    "started_at": "2026-09-12T10:00:00Z",
+    "ended_at": "2026-09-12T11:14:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00189",
+    "type": "sleep",
+    "started_at": "2026-09-12T13:54:00Z",
+    "ended_at": "2026-09-12T14:16:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00202",
+    "type": "sleep",
+    "started_at": "2026-09-12T17:30:00Z",
+    "ended_at": "2026-09-13T01:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00204",
+    "type": "sleep",
+    "started_at": "2026-09-13T01:50:00Z",
+    "ended_at": "2026-09-13T04:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00205",
+    "type": "sleep",
+    "started_at": "2026-09-13T06:24:00Z",
+    "ended_at": "2026-09-13T07:27:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00206",
+    "type": "sleep",
+    "started_at": "2026-09-13T09:52:00Z",
+    "ended_at": "2026-09-13T11:08:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00217",
+    "type": "sleep",
+    "started_at": "2026-09-13T17:30:00Z",
+    "ended_at": "2026-09-14T05:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00218",
+    "type": "sleep",
+    "started_at": "2026-09-14T06:38:00Z",
+    "ended_at": "2026-09-14T07:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00219",
+    "type": "sleep",
+    "started_at": "2026-09-14T09:51:00Z",
+    "ended_at": "2026-09-14T10:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00220",
+    "type": "sleep",
+    "started_at": "2026-09-14T13:36:00Z",
+    "ended_at": "2026-09-14T14:08:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00232",
+    "type": "sleep",
+    "started_at": "2026-09-14T17:30:00Z",
+    "ended_at": "2026-09-15T05:24:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00233",
+    "type": "sleep",
+    "started_at": "2026-09-15T06:53:00Z",
+    "ended_at": "2026-09-15T08:13:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00234",
+    "type": "sleep",
+    "started_at": "2026-09-15T10:11:00Z",
+    "ended_at": "2026-09-15T11:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00235",
+    "type": "sleep",
+    "started_at": "2026-09-15T13:54:00Z",
+    "ended_at": "2026-09-15T14:43:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00247",
+    "type": "sleep",
+    "started_at": "2026-09-15T17:30:00Z",
+    "ended_at": "2026-09-16T05:10:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00248",
+    "type": "sleep",
+    "started_at": "2026-09-16T07:08:00Z",
+    "ended_at": "2026-09-16T08:18:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00249",
+    "type": "sleep",
+    "started_at": "2026-09-16T10:30:00Z",
+    "ended_at": "2026-09-16T11:58:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00250",
+    "type": "sleep",
+    "started_at": "2026-09-16T14:16:00Z",
+    "ended_at": "2026-09-16T14:51:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00263",
+    "type": "sleep",
+    "started_at": "2026-09-16T17:35:00Z",
+    "ended_at": "2026-09-17T05:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00264",
+    "type": "sleep",
+    "started_at": "2026-09-17T06:52:00Z",
+    "ended_at": "2026-09-17T07:45:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00265",
+    "type": "sleep",
+    "started_at": "2026-09-17T09:58:00Z",
+    "ended_at": "2026-09-17T11:11:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00266",
+    "type": "sleep",
+    "started_at": "2026-09-17T13:24:00Z",
+    "ended_at": "2026-09-17T14:00:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00277",
+    "type": "sleep",
+    "started_at": "2026-09-17T17:30:00Z",
+    "ended_at": "2026-09-18T04:43:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00278",
+    "type": "sleep",
+    "started_at": "2026-09-18T06:14:00Z",
+    "ended_at": "2026-09-18T07:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00279",
+    "type": "sleep",
+    "started_at": "2026-09-18T09:50:00Z",
+    "ended_at": "2026-09-18T11:04:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00280",
+    "type": "sleep",
+    "started_at": "2026-09-18T13:43:00Z",
+    "ended_at": "2026-09-18T14:32:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00291",
+    "type": "sleep",
+    "started_at": "2026-09-18T17:30:00Z",
+    "ended_at": "2026-09-19T01:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00293",
+    "type": "sleep",
+    "started_at": "2026-09-19T01:54:00Z",
+    "ended_at": "2026-09-19T05:06:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00294",
+    "type": "sleep",
+    "started_at": "2026-09-19T07:01:00Z",
+    "ended_at": "2026-09-19T08:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00295",
+    "type": "sleep",
+    "started_at": "2026-09-19T10:17:00Z",
+    "ended_at": "2026-09-19T11:52:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00296",
+    "type": "sleep",
+    "started_at": "2026-09-19T14:06:00Z",
+    "ended_at": "2026-09-19T14:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00309",
+    "type": "sleep",
+    "started_at": "2026-09-19T17:47:00Z",
+    "ended_at": "2026-09-20T05:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00310",
+    "type": "sleep",
+    "started_at": "2026-09-20T07:11:00Z",
+    "ended_at": "2026-09-20T07:50:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00311",
+    "type": "sleep",
+    "started_at": "2026-09-20T10:07:00Z",
+    "ended_at": "2026-09-20T11:10:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00312",
+    "type": "sleep",
+    "started_at": "2026-09-20T13:43:00Z",
+    "ended_at": "2026-09-20T13:59:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00323",
+    "type": "sleep",
+    "started_at": "2026-09-20T17:30:00Z",
+    "ended_at": "2026-09-21T01:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00325",
+    "type": "sleep",
+    "started_at": "2026-09-21T02:04:00Z",
+    "ended_at": "2026-09-21T04:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00326",
+    "type": "sleep",
+    "started_at": "2026-09-21T06:25:00Z",
+    "ended_at": "2026-09-21T07:16:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00327",
+    "type": "sleep",
+    "started_at": "2026-09-21T09:27:00Z",
+    "ended_at": "2026-09-21T10:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00328",
+    "type": "sleep",
+    "started_at": "2026-09-21T12:55:00Z",
+    "ended_at": "2026-09-21T13:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00340",
+    "type": "sleep",
+    "started_at": "2026-09-21T17:30:00Z",
+    "ended_at": "2026-09-22T05:02:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00341",
+    "type": "sleep",
+    "started_at": "2026-09-22T06:34:00Z",
+    "ended_at": "2026-09-22T07:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00342",
+    "type": "sleep",
+    "started_at": "2026-09-22T09:29:00Z",
+    "ended_at": "2026-09-22T10:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00343",
+    "type": "sleep",
+    "started_at": "2026-09-22T13:27:00Z",
+    "ended_at": "2026-09-22T13:43:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00355",
+    "type": "sleep",
+    "started_at": "2026-09-22T17:30:00Z",
+    "ended_at": "2026-09-23T04:42:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00356",
+    "type": "sleep",
+    "started_at": "2026-09-23T06:29:00Z",
+    "ended_at": "2026-09-23T07:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00357",
+    "type": "sleep",
+    "started_at": "2026-09-23T10:05:00Z",
+    "ended_at": "2026-09-23T11:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00358",
+    "type": "sleep",
+    "started_at": "2026-09-23T13:45:00Z",
+    "ended_at": "2026-09-23T14:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00369",
+    "type": "sleep",
+    "started_at": "2026-09-23T17:30:00Z",
+    "ended_at": "2026-09-24T04:44:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00370",
+    "type": "sleep",
+    "started_at": "2026-09-24T06:24:00Z",
+    "ended_at": "2026-09-24T07:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00371",
+    "type": "sleep",
+    "started_at": "2026-09-24T10:09:00Z",
+    "ended_at": "2026-09-24T11:23:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00372",
+    "type": "sleep",
+    "started_at": "2026-09-24T14:11:00Z",
+    "ended_at": "2026-09-24T14:33:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00383",
+    "type": "sleep",
+    "started_at": "2026-09-24T17:30:00Z",
+    "ended_at": "2026-09-25T05:23:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00384",
+    "type": "sleep",
+    "started_at": "2026-09-25T07:26:00Z",
+    "ended_at": "2026-09-25T08:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00385",
+    "type": "sleep",
+    "started_at": "2026-09-25T10:49:00Z",
+    "ended_at": "2026-09-25T12:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00386",
+    "type": "sleep",
+    "started_at": "2026-09-25T14:44:00Z",
+    "ended_at": "2026-09-25T15:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00397",
+    "type": "sleep",
+    "started_at": "2026-09-25T18:29:00Z",
+    "ended_at": "2026-09-26T00:50:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00399",
+    "type": "sleep",
+    "started_at": "2026-09-26T01:23:00Z",
+    "ended_at": "2026-09-26T05:04:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00400",
+    "type": "sleep",
+    "started_at": "2026-09-26T06:57:00Z",
+    "ended_at": "2026-09-26T08:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00401",
+    "type": "sleep",
+    "started_at": "2026-09-26T10:19:00Z",
+    "ended_at": "2026-09-26T11:33:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00402",
+    "type": "sleep",
+    "started_at": "2026-09-26T13:57:00Z",
+    "ended_at": "2026-09-26T14:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00415",
+    "type": "sleep",
+    "started_at": "2026-09-26T18:01:00Z",
+    "ended_at": "2026-09-27T00:52:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00417",
+    "type": "sleep",
+    "started_at": "2026-09-27T01:13:00Z",
+    "ended_at": "2026-09-27T05:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00418",
+    "type": "sleep",
+    "started_at": "2026-09-27T07:09:00Z",
+    "ended_at": "2026-09-27T07:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00419",
+    "type": "sleep",
+    "started_at": "2026-09-27T10:08:00Z",
+    "ended_at": "2026-09-27T11:47:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00420",
+    "type": "sleep",
+    "started_at": "2026-09-27T14:22:00Z",
+    "ended_at": "2026-09-27T15:01:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00431",
+    "type": "sleep",
+    "started_at": "2026-09-27T17:58:00Z",
+    "ended_at": "2026-09-28T01:19:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00433",
+    "type": "sleep",
+    "started_at": "2026-09-28T01:45:00Z",
+    "ended_at": "2026-09-28T05:13:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00434",
+    "type": "sleep",
+    "started_at": "2026-09-28T06:50:00Z",
+    "ended_at": "2026-09-28T07:49:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00435",
+    "type": "sleep",
+    "started_at": "2026-09-28T10:14:00Z",
+    "ended_at": "2026-09-28T11:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00436",
+    "type": "sleep",
+    "started_at": "2026-09-28T13:58:00Z",
+    "ended_at": "2026-09-28T14:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00449",
+    "type": "sleep",
+    "started_at": "2026-09-28T17:30:00Z",
+    "ended_at": "2026-09-29T04:47:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00450",
+    "type": "sleep",
+    "started_at": "2026-09-29T06:35:00Z",
+    "ended_at": "2026-09-29T07:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00451",
+    "type": "sleep",
+    "started_at": "2026-09-29T09:34:00Z",
+    "ended_at": "2026-09-29T10:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00452",
+    "type": "sleep",
+    "started_at": "2026-09-29T13:35:00Z",
+    "ended_at": "2026-09-29T14:09:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00464",
+    "type": "sleep",
+    "started_at": "2026-09-29T17:30:00Z",
+    "ended_at": "2026-09-30T04:42:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00465",
+    "type": "sleep",
+    "started_at": "2026-09-30T06:24:00Z",
+    "ended_at": "2026-09-30T07:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00466",
+    "type": "sleep",
+    "started_at": "2026-09-30T09:35:00Z",
+    "ended_at": "2026-09-30T10:54:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00467",
+    "type": "sleep",
+    "started_at": "2026-09-30T13:37:00Z",
+    "ended_at": "2026-09-30T13:52:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00478",
+    "type": "sleep",
+    "started_at": "2026-09-30T17:30:00Z",
+    "ended_at": "2026-10-01T00:33:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00480",
+    "type": "sleep",
+    "started_at": "2026-10-01T01:03:00Z",
+    "ended_at": "2026-10-01T05:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00481",
+    "type": "sleep",
+    "started_at": "2026-10-01T07:00:00Z",
+    "ended_at": "2026-10-01T07:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00482",
+    "type": "sleep",
+    "started_at": "2026-10-01T10:01:00Z",
+    "ended_at": "2026-10-01T11:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00493",
+    "type": "sleep",
+    "started_at": "2026-10-01T17:30:00Z",
+    "ended_at": "2026-10-02T00:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00495",
+    "type": "sleep",
+    "started_at": "2026-10-02T00:55:00Z",
+    "ended_at": "2026-10-02T05:02:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00496",
+    "type": "sleep",
+    "started_at": "2026-10-02T06:58:00Z",
+    "ended_at": "2026-10-02T07:47:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00497",
+    "type": "sleep",
+    "started_at": "2026-10-02T09:53:00Z",
+    "ended_at": "2026-10-02T11:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00498",
+    "type": "sleep",
+    "started_at": "2026-10-02T13:36:00Z",
+    "ended_at": "2026-10-02T14:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00509",
+    "type": "sleep",
+    "started_at": "2026-10-02T17:30:00Z",
+    "ended_at": "2026-10-03T01:43:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00511",
+    "type": "sleep",
+    "started_at": "2026-10-03T02:06:00Z",
+    "ended_at": "2026-10-03T04:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00512",
+    "type": "sleep",
+    "started_at": "2026-10-03T06:20:00Z",
+    "ended_at": "2026-10-03T07:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00513",
+    "type": "sleep",
+    "started_at": "2026-10-03T09:30:00Z",
+    "ended_at": "2026-10-03T10:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00514",
+    "type": "sleep",
+    "started_at": "2026-10-03T13:47:00Z",
+    "ended_at": "2026-10-03T14:17:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00527",
+    "type": "sleep",
+    "started_at": "2026-10-03T17:30:00Z",
+    "ended_at": "2026-10-04T05:23:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00528",
+    "type": "sleep",
+    "started_at": "2026-10-04T07:32:00Z",
+    "ended_at": "2026-10-04T08:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00529",
+    "type": "sleep",
+    "started_at": "2026-10-04T10:38:00Z",
+    "ended_at": "2026-10-04T11:40:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00530",
+    "type": "sleep",
+    "started_at": "2026-10-04T14:29:00Z",
+    "ended_at": "2026-10-04T14:58:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00543",
+    "type": "sleep",
+    "started_at": "2026-10-04T18:00:00Z",
+    "ended_at": "2026-10-05T05:13:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00544",
+    "type": "sleep",
+    "started_at": "2026-10-05T06:49:00Z",
+    "ended_at": "2026-10-05T07:58:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00545",
+    "type": "sleep",
+    "started_at": "2026-10-05T10:02:00Z",
+    "ended_at": "2026-10-05T11:40:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00546",
+    "type": "sleep",
+    "started_at": "2026-10-05T14:32:00Z",
+    "ended_at": "2026-10-05T14:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00557",
+    "type": "sleep",
+    "started_at": "2026-10-05T17:42:00Z",
+    "ended_at": "2026-10-06T01:55:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00559",
+    "type": "sleep",
+    "started_at": "2026-10-06T02:15:00Z",
+    "ended_at": "2026-10-06T05:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00560",
+    "type": "sleep",
+    "started_at": "2026-10-06T07:02:00Z",
+    "ended_at": "2026-10-06T07:47:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00561",
+    "type": "sleep",
+    "started_at": "2026-10-06T10:20:00Z",
+    "ended_at": "2026-10-06T11:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00573",
+    "type": "sleep",
+    "started_at": "2026-10-06T17:30:00Z",
+    "ended_at": "2026-10-07T00:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00575",
+    "type": "sleep",
+    "started_at": "2026-10-07T00:32:00Z",
+    "ended_at": "2026-10-07T04:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00576",
+    "type": "sleep",
+    "started_at": "2026-10-07T06:32:00Z",
+    "ended_at": "2026-10-07T07:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00577",
+    "type": "sleep",
+    "started_at": "2026-10-07T09:35:00Z",
+    "ended_at": "2026-10-07T11:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00578",
+    "type": "sleep",
+    "started_at": "2026-10-07T13:57:00Z",
+    "ended_at": "2026-10-07T14:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00591",
+    "type": "sleep",
+    "started_at": "2026-10-07T17:30:00Z",
+    "ended_at": "2026-10-08T04:51:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "night"
+   },
+   {
+    "id": "e00592",
+    "type": "sleep",
+    "started_at": "2026-10-08T06:52:00Z",
+    "ended_at": "2026-10-08T08:03:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00593",
+    "type": "sleep",
+    "started_at": "2026-10-08T10:26:00Z",
+    "ended_at": "2026-10-08T11:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "e00594",
+    "type": "sleep",
+    "started_at": "2026-10-08T13:46:00Z",
+    "ended_at": "2026-10-08T14:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   }
+  ]
+ },
+ "expected": {
+  "days": 14,
+  "evaluated": 39,
+  "no_estimate": 22,
+  "hits": 22,
+  "hit_rate_pct": 56,
+  "median_error_s": 540,
+  "by_confidence": [
+   {
+    "confidence": "high",
+    "evaluated": 39,
+    "hits": 22,
+    "hit_rate_pct": 56
+   },
+   {
+    "confidence": "moderate",
+    "evaluated": 0,
+    "hits": 0,
+    "hit_rate_pct": null
+   },
+   {
+    "confidence": "low",
+    "evaluated": 0,
+    "hits": 0,
+    "hit_rate_pct": null
+   }
+  ]
+ }
+}

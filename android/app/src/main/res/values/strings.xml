@@ -237,6 +237,19 @@
     <string name="stats_pattern_caution">An association in the records does not show that one thing causes the other.</string>
     <string name="stats_nap_by_start">Naps starting %1$s – %2$s</string>
     <string name="stats_nap_by_start_value">%1$s median · %2$s</string>
+    <string name="stats_backtest">How the next-sleep estimate did</string>
+    <string name="stats_backtest_inside">Next sleep started inside the estimated window</string>
+    <string name="stats_percent">%1$d%%</string>
+    <string name="stats_backtest_of">%1$d of %2$d</string>
+    <plurals name="stats_backtest_so_far">
+        <item quantity="one">%1$d estimate in this period so far</item>
+        <item quantity="other">%1$d estimates in this period so far</item>
+    </plurals>
+    <string name="stats_backtest_error">Typical distance from the middle of the window</string>
+    <string name="stats_backtest_high">When confidence was high</string>
+    <string name="stats_backtest_moderate">When confidence was moderate</string>
+    <string name="stats_backtest_low">When confidence was low</string>
+    <string name="stats_backtest_note">Each sleep in this period is compared with the estimate Today would have shown when the baby woke, from the records before it. The window covers the middle half of past wake windows, so even if every day repeated the past, only about half of the starts would fall inside it.</string>
     <string name="stats_trends">Trends</string>
     <string name="stats_trends_short_range">Choose 14 or 30 days to see trends.</string>
     <string name="stats_trends_halves">From %1$s – %2$s to %3$s – %4$s: the typical day of each half.</string>
