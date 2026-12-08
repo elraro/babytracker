@@ -36,6 +36,8 @@ data class EditorState(
     /** A note without text. */
     val notesMissing: Boolean = false,
     @param:StringRes val timeError: Int? = null,
+    /** A saved sleep that overlaps another one: the form offers to merge them. */
+    val overlaps: Boolean = false,
 ) {
     val type: EventType get() = base.type
 

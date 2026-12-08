@@ -9,6 +9,8 @@ import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventProblem
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.Ids
+import eu.elraro.babytracker.domain.MAX_NOTES_LENGTH
+import eu.elraro.babytracker.domain.SleepKind
 import eu.elraro.babytracker.domain.SleepRules
 import eu.elraro.babytracker.domain.TimeSource
 import eu.elraro.babytracker.domain.problem
@@ -160,6 +162,52 @@ class EventRepository
                 }.also(::requestSyncIfSaved)
         }
 
+        /**
+         * Joins the sleep [id] with every sleep that overlaps it, as two phones recording the
+         * same sleep do: the session kept is [id], stretched from the earliest start to the
+         * latest end (open if any of them is), night if any of them is, with the notes of all.
+         * The others are deleted. One transaction; the deletions are queued before the update.
+         */
+        suspend fun mergeOverlapping(id: String): SaveResult =
+            db
+                .withTransaction {
+                    val kept =
+                        events.get(id)?.takeIf { it.deletedAt == null && it.type == EventType.SLEEP.wire }
+                            ?: return@withTransaction SaveResult.NotFound
+                    var merged = kept
+                    val now = time.now()
+                    while (true) {
+                        val other = overlappingEntity(merged) ?: break
+                        merged = union(merged, other)
+                        events.upsert(other.copy(deletedAt = now.toEpochMilli()))
+                        db.pendingMutationDao().insert(
+                            pendingMutation("event", other.id, "delete", null, other.version, now),
+                        )
+                    }
+                    write(merged, kept)
+                    SaveResult.Saved(merged.toDomain()!!)
+                }.also(::requestSyncIfSaved)
+
+        private fun union(
+            a: EventEntity,
+            b: EventEntity,
+        ): EventEntity {
+            val notes = listOfNotNull(a.notes, b.notes).map(String::trim).filter(String::isNotEmpty).distinct()
+            return a.copy(
+                startedAt = minOf(a.startedAt, b.startedAt),
+                endedAt = if (a.endedAt == null || b.endedAt == null) null else maxOf(a.endedAt, b.endedAt),
+                sleepKind =
+                    if (SleepKind.NIGHT.wire in
+                        setOf(a.sleepKind, b.sleepKind)
+                    ) {
+                        SleepKind.NIGHT.wire
+                    } else {
+                        a.sleepKind
+                    },
+                notes = notes.joinToString("\n").ifEmpty { null }?.take(MAX_NOTES_LENGTH),
+            )
+        }
+
         /** Marks the event deleted. It stays on the device so the deletion can be undone. */
         suspend fun delete(id: String) {
             val deleted =
@@ -193,15 +241,16 @@ class EventRepository
                     SaveResult.Saved(restored.toDomain()!!)
                 }.also(::requestSyncIfSaved)
 
-        private suspend fun overlappingSleep(event: EventEntity): Event? {
+        private suspend fun overlappingSleep(event: EventEntity): Event? = overlappingEntity(event)?.toDomain()
+
+        private suspend fun overlappingEntity(event: EventEntity): EventEntity? {
             if (event.type != EventType.SLEEP.wire) return null
-            return events
-                .findOverlappingSleep(
-                    babyId = event.babyId,
-                    excludeId = event.id,
-                    start = event.startedAt,
-                    end = event.endedAt ?: Long.MAX_VALUE,
-                )?.toDomain()
+            return events.findOverlappingSleep(
+                babyId = event.babyId,
+                excludeId = event.id,
+                start = event.startedAt,
+                end = event.endedAt ?: Long.MAX_VALUE,
+            )
         }
 
         /** Stores [new] and queues what changed relative to [old] (null = creation). */

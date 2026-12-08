@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -111,6 +113,7 @@ fun EventEditorSheet(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    onMerge: () -> Unit = {},
 ) {
     // Fully expanded: a half-open form hides the Save button behind the keyboard.
     ModalBottomSheet(
@@ -118,6 +121,7 @@ fun EventEditorSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         SheetColumn(title = state.type.title) {
+            if (state.overlaps && !state.isNew) MergeNotice(onMerge)
             when (state.type) {
                 EventType.BOTTLE -> BottleFields(state, onChange)
                 EventType.DIAPER ->
@@ -158,6 +162,29 @@ fun EventEditorSheet(
                 ) {
                     Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                 }
+            }
+        }
+    }
+}
+
+/** The sleep overlaps another record, usually the same sleep recorded on the other phone. */
+@Composable
+private fun MergeNotice(onMerge: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.merge_sleep_body),
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedButton(
+                onClick = onMerge,
+                modifier = Modifier.fillMaxWidth().heightIn(min = PrimaryActionHeight),
+            ) {
+                Text(stringResource(R.string.action_merge_sleep))
             }
         }
     }

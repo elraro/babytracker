@@ -1,5 +1,6 @@
 package eu.elraro.babytracker.ui
 
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import eu.elraro.babytracker.FakeTime
@@ -89,6 +90,8 @@ class TodayViewModelTest {
     @After
     fun tearDown() {
         collector.cancel()
+        // Stops the view model's flows, which resume on Room's threads, before Main is reset.
+        vm.viewModelScope.cancel()
         Dispatchers.resetMain()
         db.close()
     }
@@ -422,6 +425,33 @@ class TodayViewModelTest {
             vm.openEdit(theirs)
             vm.deleteEdited()
             assertTrue(await { it.overlapping.isEmpty() && it.rows.size == 1 }.overlapping.isEmpty())
+        }
+
+    @Test
+    fun `the editor of an overlapping sleep offers to merge it`() =
+        runBlocking {
+            startWithBaby()
+            vm.startSleep()
+            val mine = await { it.openSleep != null }.openSleep!!
+            time.advance(Duration.ofMinutes(10))
+            val theirs = mine.copy(id = "from-the-other-phone", startedAt = mine.startedAt.minusSeconds(120))
+            db.eventDao().upsert(theirs.toEntity().copy(version = 1))
+            await { it.overlapping.size == 2 }
+
+            vm.openEdit(mine)
+            assertTrue(await { it.editor != null }.editor!!.overlaps)
+            vm.mergeEdited()
+
+            val state =
+                await { it.overlapping.isEmpty() && it.rows.size == 1 && it.openSleep?.startedAt == theirs.startedAt }
+            assertEquals(
+                mine.id,
+                state.rows
+                    .single()
+                    .event.id,
+            )
+            assertEquals(theirs.startedAt, state.openSleep!!.startedAt)
+            assertEquals(null, state.editor)
         }
 
     private companion object {

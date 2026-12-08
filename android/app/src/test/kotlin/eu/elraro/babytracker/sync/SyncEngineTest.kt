@@ -167,6 +167,32 @@ class SyncEngineTest {
         }
 
     @Test
+    fun `the same sleep started on both phones is merged on one and converges on both`() =
+        runBlocking {
+            val baby = babyOnServer()
+            assertEquals(SyncOutcome.SUCCESS, phoneB.engine.sync())
+            // Both parents tap "asleep", a few minutes apart, each offline.
+            val onA = phoneA.events.startSleep(baby).event()
+            phoneB.time.advance(Duration.ofMinutes(3))
+            phoneB.events.startSleep(baby)
+            assertEquals(SyncOutcome.SUCCESS, phoneA.engine.sync())
+            assertEquals(SyncOutcome.SUCCESS, phoneB.engine.sync())
+            assertEquals(SyncOutcome.SUCCESS, phoneA.engine.sync())
+            assertEquals(2, phoneA.allEvents().count { it.deletedAt == null })
+
+            phoneA.events.mergeOverlapping(onA.id)
+            assertEquals(SyncOutcome.SUCCESS, phoneA.engine.sync())
+            assertEquals(SyncOutcome.SUCCESS, phoneB.engine.sync())
+
+            for (phone in listOf(phoneA, phoneB)) {
+                val live = phone.allEvents().filter { it.deletedAt == null }
+                assertEquals(listOf(onA.id), live.map { it.id })
+                assertNull(live.single().endedAt)
+            }
+            assertEquals(1, server.liveRows("event").size)
+        }
+
+    @Test
     fun `an edit loses against a deletion made on the other phone`() =
         runBlocking {
             val baby = babyOnServer()

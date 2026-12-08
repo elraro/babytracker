@@ -330,7 +330,7 @@ local data, and installed again.
   exercised through the `staging` variant. Not yet installed on a phone.
 - **One baby in the UI**: the data model, API and sync handle several babies; the app
   shows the first one and has no switcher or "add another baby".
-- **Overlapping sleep from two phones** is flagged, not merged automatically.
+- **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.
 - **Devices list in the app**: the server can list and revoke devices (`/devices`); the
   app has no screen for it yet. Changing the password from the app is also not built
   (`admin reset-password` on the server works).

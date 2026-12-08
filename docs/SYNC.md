@@ -215,8 +215,13 @@ intervals intersect; an open session counts as extending to "now".
 2. **On the server** — overlaps are **accepted**. Rejecting would throw away
    something a parent recorded while offline.
 3. **After sync** — the device detects overlaps among pulled rows, shows both in
-   the timeline with a "needs review" marker and offers *Merge* (earliest start,
-   latest end, delete the other) or manual edit.
+   the timeline with a "needs review" marker. Opening either one offers *Merge into
+   one sleep* or a manual edit. Merging (`EventRepository.mergeOverlapping`) keeps the
+   opened session with the earliest start, the latest end (open if any is open),
+   `night` if any is night and the notes of all, and deletes every session it overlapped,
+   repeatedly, so a chain of three becomes one. It is one Room transaction; the deletes
+   are queued before the update, so a mutation never widens an overlap on the server.
+   *(Implemented.)*
 4. **Statistics** always use the union of intervals, so an unresolved overlap
    never double-counts sleep. Two open sessions are treated as one that began at
    the earlier start.

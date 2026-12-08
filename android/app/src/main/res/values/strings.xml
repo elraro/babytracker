@@ -345,7 +345,7 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="growth_chart_weight">Weight (kg)</string>
 
     <!-- Sleep recorded twice -->
-    <string name="row_overlap">Overlaps another sleep record. Open one of them to correct it.</string>
+    <string name="row_overlap">Overlaps another sleep record. Open it to merge them or correct the times.</string>
 
     <!-- Baby profile -->
     <string name="settings_baby">Baby</string>
@@ -364,4 +364,8 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="action_export_csv">Export all records</string>
     <string name="export_share_title">Share the records</string>
     <string name="export_error">The file could not be created or shared.</string>
+
+    <!-- Overlapping sleep -->
+    <string name="merge_sleep_body">This sleep overlaps another record, often the same sleep logged on two phones. Merging keeps one sleep from the earliest start to the latest end, with the notes of both.</string>
+    <string name="action_merge_sleep">Merge into one sleep</string>
 </resources>

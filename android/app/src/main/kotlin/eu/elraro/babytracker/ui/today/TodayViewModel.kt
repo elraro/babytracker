@@ -258,7 +258,21 @@ class TodayViewModel
         }
 
         fun openEdit(event: Event) {
-            editor.value = EditorState.of(event, isNew = false, zone = time.zone())
+            editor.value =
+                EditorState
+                    .of(event, isNew = false, zone = time.zone())
+                    .copy(overlaps = event.id in state.value.overlapping)
+        }
+
+        /** Joins the sleep being edited with the sleeps it overlaps (see [EventRepository.mergeOverlapping]). */
+        fun mergeEdited() {
+            val form = editor.value?.takeIf { !it.isNew && it.overlaps } ?: return
+            editor.value = null
+            viewModelScope.launch {
+                if (events.mergeOverlapping(form.base.id) !is SaveResult.Saved) {
+                    message.value = TodayMessage.Error(R.string.error_not_saved)
+                }
+            }
         }
 
         fun updateEditor(transform: (EditorState) -> EditorState) {

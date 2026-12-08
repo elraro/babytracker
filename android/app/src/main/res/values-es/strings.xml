@@ -355,7 +355,7 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="growth_chart_weight">Peso (kg)</string>
 
     <!-- Sleep recorded twice -->
-    <string name="row_overlap">Se solapa con otro registro de sueño. Abre uno de los dos para corregirlo.</string>
+    <string name="row_overlap">Se solapa con otro registro de sueño. Ábrelo para unirlos o corregir las horas.</string>
 
     <!-- Baby profile -->
     <string name="settings_baby">Bebé</string>
@@ -374,4 +374,8 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="action_export_csv">Exportar todos los registros</string>
     <string name="export_share_title">Compartir los registros</string>
     <string name="export_error">No se ha podido crear o compartir el archivo.</string>
+
+    <!-- Sueño solapado -->
+    <string name="merge_sleep_body">Este sueño se solapa con otro registro, a menudo el mismo sueño apuntado en dos móviles. Al unirlos queda un solo sueño desde el inicio más temprano hasta el final más tardío, con las notas de ambos.</string>
+    <string name="action_merge_sleep">Unir en un solo sueño</string>
 </resources>

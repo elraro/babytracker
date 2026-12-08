@@ -8,6 +8,7 @@ import eu.elraro.babytracker.data.local.PendingMutationEntity
 import eu.elraro.babytracker.data.repository.BabyRepository
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.SaveResult
+import eu.elraro.babytracker.data.repository.toEntity
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventProblem
@@ -219,6 +220,74 @@ class EventRepositoryTest {
             repo.delete(second.id)
             val replacement = repo.create(nap("2026-10-08T09:15:00Z", "2026-10-08T09:45:00Z")).event()
             assertEquals(SaveResult.OverlapsSleep(replacement), repo.restore(second.id))
+        }
+
+    @Test
+    fun `sleeps recorded on two phones are merged into one`() =
+        runTest {
+            // Downloaded rows: the repository would not have let this phone record an overlap.
+            fun stored(
+                id: String,
+                start: String,
+                end: String?,
+                kind: SleepKind,
+                notes: String? = null,
+            ) = repo
+                .newEvent(baby, EventType.SLEEP)
+                .copy(
+                    id = id,
+                    startedAt = Instant.parse(start),
+                    endedAt = end?.let(Instant::parse),
+                    sleepKind = kind,
+                    notes = notes,
+                    version = 1,
+                ).toEntity()
+                .copy(version = 1)
+            db.eventDao().upsert(stored("a", "2026-10-07T19:00:00Z", "2026-10-08T05:00:00Z", SleepKind.NAP, "Mine"))
+            db.eventDao().upsert(stored("b", "2026-10-07T19:10:00Z", "2026-10-08T05:30:00Z", SleepKind.NIGHT, "Theirs"))
+            db.eventDao().upsert(stored("c", "2026-10-08T05:20:00Z", "2026-10-08T05:40:00Z", SleepKind.NAP))
+            db.eventDao().upsert(stored("d", "2026-10-08T08:00:00Z", "2026-10-08T09:00:00Z", SleepKind.NAP))
+
+            val merged = repo.mergeOverlapping("a").event()
+
+            assertEquals(Instant.parse("2026-10-07T19:00:00Z"), merged.startedAt)
+            assertEquals(Instant.parse("2026-10-08T05:40:00Z"), merged.endedAt)
+            assertEquals(SleepKind.NIGHT, merged.sleepKind)
+            assertEquals("Mine\nTheirs", merged.notes)
+            assertTrue(db.eventDao().get("b")!!.deletedAt != null)
+            assertTrue(db.eventDao().get("c")!!.deletedAt != null)
+            // The sleep that did not overlap is left alone.
+            assertNull(db.eventDao().get("d")!!.deletedAt)
+            // Deletions are queued before the update, so the server never sees a wider overlap.
+            val queued = queue()
+            assertEquals(listOf("b" to "delete", "c" to "delete", "a" to "upsert"), queued.map { it.entityId to it.op })
+            assertEquals(1, queued.last().baseVersion)
+            assertEquals(
+                setOf("ended_at", "sleep_kind", "notes"),
+                queued.last().fields().keys,
+            )
+        }
+
+    @Test
+    fun `merging a sleep still going on keeps it open`() =
+        runTest {
+            val open = repo.startSleep(baby).event()
+            val other =
+                repo
+                    .newEvent(baby, EventType.SLEEP)
+                    .copy(
+                        id = "other",
+                        startedAt = open.startedAt.minus(Duration.ofMinutes(5)),
+                        endedAt = open.startedAt.plus(Duration.ofMinutes(5)),
+                        sleepKind = SleepKind.NAP,
+                    ).toEntity()
+            db.eventDao().upsert(other)
+
+            val merged = repo.mergeOverlapping(open.id).event()
+
+            assertEquals(open.startedAt.minus(Duration.ofMinutes(5)), merged.startedAt)
+            assertNull(merged.endedAt)
+            assertEquals(SaveResult.NotFound, repo.mergeOverlapping("missing"))
         }
 
     @Test

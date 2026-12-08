@@ -160,6 +160,7 @@ fun TodayScreen(
             onChange = viewModel::updateEditor,
             onSave = viewModel::saveEditor,
             onDelete = viewModel::deleteEdited,
+            onMerge = viewModel::mergeEdited,
             onDismiss = viewModel::dismissEditor,
         )
     }
