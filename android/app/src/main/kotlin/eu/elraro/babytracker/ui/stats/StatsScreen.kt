@@ -34,6 +34,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.domain.Event
+import eu.elraro.babytracker.domain.GrowthMeasure
 import eu.elraro.babytracker.stats.Change
 import eu.elraro.babytracker.stats.Correlation
 import eu.elraro.babytracker.stats.Diapers
@@ -106,7 +107,7 @@ fun StatsContent(
             state.loading -> Unit
             stats == null && state.growth.isEmpty() ->
                 EmptyState(Icons.Outlined.Insights, R.string.stats_empty_title, R.string.stats_empty_body)
-            stats == null -> GrowthCard(state.growth, formatters)
+            stats == null -> GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
             else -> {
                 FeedingCard(stats.feeding, formatters) { onOpenDayByDay(ChartMode.BOTTLES) }
                 SleepCard(stats.sleep, formatters) { onOpenDayByDay(ChartMode.SLEEP) }
@@ -115,7 +116,7 @@ fun StatsContent(
                 PatternsCard(stats.patterns, formatters)
                 TrendsCard(stats.patterns.trends, stats.range, formatters)
                 DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }
-                GrowthCard(state.growth, formatters)
+                GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
                 aiCard()
             }
         }
@@ -436,6 +437,7 @@ private fun SleepCard(
 private fun GrowthCard(
     measurements: List<Event>,
     formatters: Formatters,
+    notes: GrowthNotes,
 ) {
     if (measurements.isEmpty()) return
     val zone = formatters.zone
@@ -444,34 +446,35 @@ private fun GrowthCard(
         weights.lastOrNull()?.let { latest ->
             val previous = weights.getOrNull(weights.size - 2)
             val grams = latest.weightG ?: 0
+            val detail =
+                if (previous == null) {
+                    measuredOn(latest, formatters)
+                } else {
+                    val change = formatters.signedKilograms(grams - (previous.weightG ?: grams))
+                    stringResource(
+                        R.string.growth_change,
+                        stringResource(R.string.value_weight_kg, change),
+                        formatters.fullDate(previous.startedAt.atZone(zone).toLocalDate()),
+                    )
+                }
             Figure(
                 label = stringResource(R.string.growth_weight),
                 value = stringResource(R.string.value_weight_kg, formatters.kilograms(grams)),
-                detail =
-                    if (previous == null) {
-                        measuredOn(latest, formatters)
-                    } else {
-                        val change = formatters.signedKilograms(grams - (previous.weightG ?: grams))
-                        stringResource(
-                            R.string.growth_change,
-                            stringResource(R.string.value_weight_kg, change),
-                            formatters.fullDate(previous.startedAt.atZone(zone).toLocalDate()),
-                        )
-                    },
+                detail = withPercentile(detail, notes.percentiles[GrowthMeasure.WEIGHT]),
             )
         }
         measurements.lastOrNull { it.heightMm != null }?.let {
             Figure(
                 label = stringResource(R.string.growth_height),
                 value = stringResource(R.string.value_length_cm, formatters.centimetres(it.heightMm ?: 0)),
-                detail = measuredOn(it, formatters),
+                detail = withPercentile(measuredOn(it, formatters), notes.percentiles[GrowthMeasure.LENGTH]),
             )
         }
         measurements.lastOrNull { it.headMm != null }?.let {
             Figure(
                 label = stringResource(R.string.growth_head),
                 value = stringResource(R.string.value_length_cm, formatters.centimetres(it.headMm ?: 0)),
-                detail = measuredOn(it, formatters),
+                detail = withPercentile(measuredOn(it, formatters), notes.percentiles[GrowthMeasure.HEAD]),
             )
         }
         if (weights.size >= 2) {
@@ -487,6 +490,7 @@ private fun GrowthCard(
                 formatValue = { formatters.kilograms((it * GRAMS_PER_KG).toInt()) },
             )
         }
+        GrowthNote(notes)
     }
 }
 

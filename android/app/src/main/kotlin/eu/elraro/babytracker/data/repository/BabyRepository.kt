@@ -59,6 +59,7 @@ class BabyRepository
                             name = baby.name.trim(),
                             dateOfBirth = baby.dateOfBirth.toString(),
                             notes = baby.notes?.trim()?.ifEmpty { null },
+                            sex = baby.sex?.wire,
                         )
                     val fields = new.changedFields(old)
                     if (new.name.isEmpty() || fields.isEmpty()) return@withTransaction false

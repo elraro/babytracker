@@ -454,4 +454,17 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="settings_notifications_note">Each phone chooses its own. Reminders are never shown while the baby is asleep.</string>
     <string name="settings_notifications_blocked">Notifications are turned off for this app in Android settings.</string>
     <string name="action_open_android_settings">Open Android settings</string>
+
+    <!-- Growth percentiles (WHO standards) -->
+    <string name="field_sex">Sex</string>
+    <string name="field_sex_note">Only used to compare growth with the WHO standards, which differ for girls and boys.</string>
+    <string name="sex_unset">Not given</string>
+    <string name="sex_female">Girl</string>
+    <string name="sex_male">Boy</string>
+    <string name="growth_detail_and_percentile">%1$s · %2$s</string>
+    <string name="growth_percentile">WHO percentile %1$d</string>
+    <string name="growth_percentile_below">below WHO percentile 1</string>
+    <string name="growth_percentile_above">above WHO percentile 99</string>
+    <string name="growth_percentile_note">Percentiles place the latest measurement among the WHO Child Growth Standards for age and sex (source: World Health Organization). Percentile 45 means that 45 in 100 children of that age have a lower value. How growth continues over time says more than one measurement; your paediatrician interprets it, also for babies born early.</string>
+    <string name="growth_percentile_needs_sex">To compare with the WHO growth standards, add the baby\'s sex in Settings.</string>
 </resources>

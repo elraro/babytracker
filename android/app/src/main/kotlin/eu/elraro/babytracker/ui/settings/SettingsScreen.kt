@@ -3,6 +3,7 @@ package eu.elraro.babytracker.ui.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +54,7 @@ import eu.elraro.babytracker.data.session.Account
 import eu.elraro.babytracker.data.sync.SyncStatus
 import eu.elraro.babytracker.domain.Baby
 import eu.elraro.babytracker.domain.MAX_NOTES_LENGTH
+import eu.elraro.babytracker.domain.Sex
 import eu.elraro.babytracker.ui.common.DatePickerDialog
 import eu.elraro.babytracker.ui.common.FormTextField
 import eu.elraro.babytracker.ui.common.PrimaryActionHeight
@@ -354,6 +357,7 @@ private fun BabyDialog(
     var birth by rememberSaveable { mutableStateOf(baby.dateOfBirth.toString()) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
     val birthDate = LocalDate.parse(birth)
+    var sex by rememberSaveable { mutableStateOf(baby.sex?.wire.orEmpty()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -374,6 +378,7 @@ private fun BabyDialog(
                 ) {
                     Text(formatters.fullDate(birthDate))
                 }
+                SexChoice(Sex.of(sex)) { sex = it?.wire.orEmpty() }
                 FormTextField(
                     value = notes,
                     onValueChange = { notes = it.take(MAX_NOTES_LENGTH) },
@@ -387,7 +392,7 @@ private fun BabyDialog(
         confirmButton = {
             TextButton(
                 enabled = name.isNotBlank(),
-                onClick = { onSave(baby.copy(name = name, dateOfBirth = birthDate, notes = notes)) },
+                onClick = { onSave(baby.copy(name = name, dateOfBirth = birthDate, notes = notes, sex = Sex.of(sex))) },
             ) {
                 Text(stringResource(R.string.action_save))
             }
@@ -405,6 +410,31 @@ private fun BabyDialog(
             },
         )
     }
+}
+
+/** Girl, boy or not given; only used to pick the WHO growth standard. */
+@Composable
+private fun SexChoice(
+    selected: Sex?,
+    onSelect: (Sex?) -> Unit,
+) {
+    Text(stringResource(R.string.field_sex), style = MaterialTheme.typography.labelLarge)
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(null to R.string.sex_unset, Sex.FEMALE to R.string.sex_female, Sex.MALE to R.string.sex_male)
+            .forEach { (value, label) ->
+                FilterChip(
+                    selected = selected == value,
+                    onClick = { onSelect(value) },
+                    label = { Text(stringResource(label)) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+            }
+    }
+    Text(
+        stringResource(R.string.field_sex_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 private const val MAX_NAME_LENGTH = 100

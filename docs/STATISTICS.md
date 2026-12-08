@@ -232,9 +232,26 @@ The app says so next to the figure.
 
 ## 10. Growth
 
-Not part of the statistics engine. Measurements are stored as events; the growth view
-(a later phase) reads them directly. **No percentiles**: they require the WHO LMS
-reference tables and the baby's sex; the schema has room for both.
+Not part of the statistics engine. Measurements are stored as events and the growth card
+reads them directly.
+
+**WHO percentiles** (app only, `domain/Growth.kt`). When the baby's sex is given in the
+profile, the latest weight, length/height and head circumference are placed in the WHO
+Child Growth Standards for that sex at the baby's age in days on the measurement's local
+date (0–1856 days; outside, nothing is shown):
+
+- Reference: WHO LMS parameters by day, shipped as `assets/who_growth_lms.csv`
+  (converted unchanged by `tools/who-growth`; © WHO, non-commercial use with acknowledgement).
+- `z = ((x/M)^L − 1) / (L·S)` (`ln(x/M)/S` when L = 0). Beyond ±3, WHO's restricted
+  application: `z = ±3 + (x − SD±3) / (SD±3 − SD±2)`, so the skewed tail is not stretched.
+  The test checks that every published SD line (−4 … +4) comes out at its whole z-score.
+- Percentile = 100·Φ(z), shown rounded, as "below 1" / "above 99" at the ends.
+
+This is floating point, unlike §2: it is a lookup in a published reference, not a
+statistic of the family's records, and nothing else is derived from it. The wording is
+neutral (where the measurement sits, what a percentile means, that the course over time
+and the paediatrician's reading matter more, including for babies born early); it never
+says normal, low or high. Percentiles are not sent to the AI.
 
 ## 11. Where it runs
 

@@ -466,4 +466,17 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="settings_notifications_note">Cada móvil elige los suyos. Los recordatorios nunca se muestran mientras el bebé duerme.</string>
     <string name="settings_notifications_blocked">Las notificaciones de esta app están desactivadas en los ajustes de Android.</string>
     <string name="action_open_android_settings">Abrir los ajustes de Android</string>
+
+    <!-- Percentiles de crecimiento (estándares de la OMS) -->
+    <string name="field_sex">Sexo</string>
+    <string name="field_sex_note">Solo se usa para comparar el crecimiento con los estándares de la OMS, que son distintos para niñas y niños.</string>
+    <string name="sex_unset">Sin indicar</string>
+    <string name="sex_female">Niña</string>
+    <string name="sex_male">Niño</string>
+    <string name="growth_detail_and_percentile">%1$s · %2$s</string>
+    <string name="growth_percentile">percentil %1$d de la OMS</string>
+    <string name="growth_percentile_below">por debajo del percentil 1 de la OMS</string>
+    <string name="growth_percentile_above">por encima del percentil 99 de la OMS</string>
+    <string name="growth_percentile_note">Los percentiles sitúan la última medida entre los patrones de crecimiento infantil de la OMS para su edad y sexo (fuente: Organización Mundial de la Salud). Percentil 45 quiere decir que 45 de cada 100 niños de esa edad tienen un valor menor. Cómo sigue creciendo a lo largo del tiempo dice más que una sola medida; lo interpreta el pediatra, también en bebés prematuros.</string>
+    <string name="growth_percentile_needs_sex">Para comparar con los patrones de crecimiento de la OMS, indica el sexo del bebé en Ajustes.</string>
 </resources>

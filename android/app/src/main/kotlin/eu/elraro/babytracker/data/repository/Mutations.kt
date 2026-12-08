@@ -9,6 +9,7 @@ import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.Ids
 import eu.elraro.babytracker.domain.MilkKind
+import eu.elraro.babytracker.domain.Sex
 import eu.elraro.babytracker.domain.SleepKind
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -61,7 +62,7 @@ fun Event.toEntity(deletedAt: Long? = null): EventEntity =
         deletedAt = deletedAt,
     )
 
-fun BabyEntity.toDomain(): Baby = Baby(id, name, LocalDate.parse(dateOfBirth), notes)
+fun BabyEntity.toDomain(): Baby = Baby(id, name, LocalDate.parse(dateOfBirth), notes, Sex.of(sex))
 
 private fun text(value: String?): JsonElement = value?.let(::JsonPrimitive) ?: JsonNull
 

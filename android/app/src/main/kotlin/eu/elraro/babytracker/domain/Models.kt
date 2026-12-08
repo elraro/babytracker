@@ -63,6 +63,8 @@ data class Baby(
     val name: String,
     val dateOfBirth: LocalDate,
     val notes: String? = null,
+    /** Only used to choose the WHO growth standard; null when not given. */
+    val sex: Sex? = null,
 )
 
 /**

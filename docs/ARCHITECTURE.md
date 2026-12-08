@@ -189,7 +189,8 @@ can skip them.
   same sleep offline — carry a red line asking to correct one of them.
 - Settings holds the baby's profile (name, date of birth, notes), language, sync status,
   notifications and reminders, the AI consent switch and the account. Statistics ends with a growth card (latest
-  values, change since the previous weighing, weight bars; no percentiles).
+  values, change since the previous weighing, weight bars, and the WHO percentile of each
+  latest value once the baby's sex is given in the profile; STATISTICS.md §10).
 
 ### Outside the app (`surfaces/`)
 
@@ -378,6 +379,5 @@ local data, and installed again.
 
 ## 13. Out of scope for v1 (model allows adding later)
 
-Growth percentiles (needs WHO LMS tables and a `sex` field — the column exists,
-nullable), imperial units, breastfeeding/solids/medication events,
+Imperial units, breastfeeding/solids/medication events,
 photo attachments, roles/permissions inside a family.

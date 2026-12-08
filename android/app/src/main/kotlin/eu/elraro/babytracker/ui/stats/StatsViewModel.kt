@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.elraro.babytracker.R
+import eu.elraro.babytracker.data.local.GrowthTables
 import eu.elraro.babytracker.data.remote.AiStatusDto
 import eu.elraro.babytracker.data.remote.AnalysisDto
 import eu.elraro.babytracker.data.remote.ApiError
@@ -14,6 +15,8 @@ import eu.elraro.babytracker.data.repository.BabyRepository
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.GrowthMeasure
+import eu.elraro.babytracker.domain.GrowthPercentiles
 import eu.elraro.babytracker.domain.TimeSource
 import eu.elraro.babytracker.stats.BacktestInput
 import eu.elraro.babytracker.stats.BacktestOutput
@@ -50,6 +53,10 @@ data class StatsUiState(
     val growth: List<Event> = emptyList(),
     /** How the next-sleep estimate did over the range; null without sleep records. */
     val backtest: BacktestOutput? = null,
+    /** WHO percentile of the latest weight, length and head; empty until the baby's sex is set. */
+    val percentiles: Map<GrowthMeasure, Double> = emptyMap(),
+    /** Whether the baby's sex is missing, so percentiles cannot be shown. */
+    val sexMissing: Boolean = false,
 )
 
 /** The optional AI explanation shown under the statistics. */
@@ -75,6 +82,7 @@ class StatsViewModel
         private val events: EventRepository,
         private val time: TimeSource,
         private val aiRepository: AiRepository,
+        private val growthTables: GrowthTables,
     ) : ViewModel() {
         private val days = MutableStateFlow(RANGES.first())
 
@@ -163,6 +171,8 @@ class StatsViewModel
                             babyId = babyId,
                             growth = growth,
                             backtest = backtest,
+                            percentiles = GrowthPercentiles.latest(growthTables.reference, baby, growth),
+                            sexMissing = baby.sex == null,
                         )
                     }
                 }.flowOn(Dispatchers.Default)

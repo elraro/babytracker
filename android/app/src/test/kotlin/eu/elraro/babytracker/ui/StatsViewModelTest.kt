@@ -1,12 +1,16 @@
 package eu.elraro.babytracker.ui
 
+import androidx.test.core.app.ApplicationProvider
 import eu.elraro.babytracker.FakeTime
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.TestBackend
+import eu.elraro.babytracker.data.local.GrowthTables
 import eu.elraro.babytracker.data.repository.BabyRepository
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.GrowthMeasure
+import eu.elraro.babytracker.domain.Sex
 import eu.elraro.babytracker.ui.stats.AiUiState
 import eu.elraro.babytracker.ui.stats.StatsUiState
 import eu.elraro.babytracker.ui.stats.StatsViewModel
@@ -51,7 +55,7 @@ class StatsViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
-        vm = StatsViewModel(babies, events, time, backend.ai)
+        vm = StatsViewModel(babies, events, time, backend.ai, GrowthTables(ApplicationProvider.getApplicationContext()))
         runBlocking { backend.signedIn() }
     }
 
@@ -208,5 +212,14 @@ class StatsViewModelTest {
             assertEquals(5200, state.growth.single().weightG)
             // A weighing is not feeding, sleep or diaper data: no statistics are made up from it.
             assertNull(state.stats)
+            // No WHO percentile until the baby's sex is given.
+            assertTrue(state.sexMissing)
+            assertTrue(state.percentiles.isEmpty())
+
+            babies.update(baby.copy(sex = Sex.FEMALE))
+            assertEquals("female", db.babyDao().get(baby.id)?.sex)
+            // 5.2 kg on day 99 for a girl: below the median of about 5.7 kg, above the 3rd percentile.
+            val percentile = await { it.percentiles.isNotEmpty() }.percentiles.getValue(GrowthMeasure.WEIGHT)
+            assertTrue(percentile in 3.0..50.0)
         }
 }
