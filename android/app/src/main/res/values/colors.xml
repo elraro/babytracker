@@ -9,4 +9,8 @@
     <color name="widget_muted">#FF3F4947</color>
     <color name="widget_button">#FF2E6F6A</color>
     <color name="widget_on_button">#FFFFFFFF</color>
+
+    <!-- The paediatrician report is printed matter: always dark text on white paper. -->
+    <color name="report_text">#FF000000</color>
+    <color name="report_muted">#FF4A4A4A</color>
 </resources>

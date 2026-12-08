@@ -107,7 +107,10 @@ fun StatsContent(
             state.loading -> Unit
             stats == null && state.growth.isEmpty() ->
                 EmptyState(Icons.Outlined.Insights, R.string.stats_empty_title, R.string.stats_empty_body)
-            stats == null -> GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
+            stats == null -> {
+                GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
+                ReportButton(state)
+            }
             else -> {
                 FeedingCard(stats.feeding, formatters) { onOpenDayByDay(ChartMode.BOTTLES) }
                 SleepCard(stats.sleep, formatters) { onOpenDayByDay(ChartMode.SLEEP) }
@@ -117,6 +120,7 @@ fun StatsContent(
                 TrendsCard(stats.patterns.trends, stats.range, formatters)
                 DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }
                 GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
+                ReportButton(state)
                 aiCard()
             }
         }

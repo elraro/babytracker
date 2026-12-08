@@ -479,4 +479,48 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="growth_percentile_above">por encima del percentil 99 de la OMS</string>
     <string name="growth_percentile_note">Los percentiles sitúan la última medida entre los patrones de crecimiento infantil de la OMS para su edad y sexo (fuente: Organización Mundial de la Salud). Percentil 45 quiere decir que 45 de cada 100 niños de esa edad tienen un valor menor. Cómo sigue creciendo a lo largo del tiempo dice más que una sola medida; lo interpreta el pediatra, también en bebés prematuros.</string>
     <string name="growth_percentile_needs_sex">Para comparar con los patrones de crecimiento de la OMS, indica el sexo del bebé en Ajustes.</string>
+
+    <!-- Informe para el pediatra (PDF) -->
+    <string name="action_report">Informe para el pediatra (PDF)</string>
+    <string name="report_note">Las cifras de esta pantalla para el periodo elegido y todas las medidas, en un PDF para enseñar o enviar. No incluye nombres ni notas.</string>
+    <string name="report_error">No se ha podido crear o compartir el informe.</string>
+    <string name="report_share_title">Compartir el informe</string>
+    <string name="report_title">Resumen de los registros</string>
+    <string name="report_period">Periodo</string>
+    <string name="report_period_value">%1$s – %2$s</string>
+    <string name="report_age">Edad al final del periodo</string>
+    <string name="report_age_value">%1$s y %2$s</string>
+    <plurals name="report_months">
+        <item quantity="one">%1$d mes</item>
+        <item quantity="many">%1$d meses</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
+    <plurals name="report_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="report_feeding">Alimentación (biberones)</string>
+    <string name="report_ml_per_day">Leche al día, media</string>
+    <string name="report_bottles_per_day">Biberones al día, media</string>
+    <string name="report_ml_per_bottle">Leche por biberón, mediana</string>
+    <string name="report_feed_interval">Tiempo entre biberones, mediana</string>
+    <string name="report_sleep">Sueño</string>
+    <string name="report_sleep_per_day">Sueño al día, media</string>
+    <string name="report_night_sleep">Sueño nocturno al día, media</string>
+    <string name="report_day_sleep">Sueño diurno al día, media</string>
+    <string name="report_naps_per_day">Siestas al día, media</string>
+    <string name="report_nap_length">Duración de la siesta, mediana</string>
+    <string name="report_wake_window">Tiempo despierto entre sueños, mediana</string>
+    <string name="report_diapers">Pañales</string>
+    <string name="report_diapers_per_day">Pañales al día, media</string>
+    <string name="report_diapers_total">Pipí / caca / ambos en el periodo</string>
+    <string name="report_diapers_total_value">%1$d / %2$d / %3$d</string>
+    <string name="report_averages_note">Las medias por día no cuentan el día en curso. Un valor con muy pocos registros aparece como «Faltan datos».</string>
+    <string name="report_growth">Medidas (de la más reciente a la más antigua)</string>
+    <string name="report_head_value">cabeza %1$s cm</string>
+    <string name="report_separator">" · "</string>
+    <string name="report_percentiles">Percentiles de la OMS</string>
+    <string name="report_percentile_note">Percentiles de las últimas medidas, según los patrones de crecimiento infantil de la OMS para su edad y sexo.</string>
+    <string name="report_footer">Hecho con Baby Tracker el %1$s a partir de los registros de la familia, introducidos a mano. Es un resumen de lo registrado, no una valoración médica.</string>
 </resources>

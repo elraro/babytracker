@@ -13,6 +13,7 @@ import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.repository.AiRepository
 import eu.elraro.babytracker.data.repository.BabyRepository
 import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.domain.Baby
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.GrowthMeasure
@@ -57,6 +58,8 @@ data class StatsUiState(
     val percentiles: Map<GrowthMeasure, Double> = emptyMap(),
     /** Whether the baby's sex is missing, so percentiles cannot be shown. */
     val sexMissing: Boolean = false,
+    /** The baby the figures are about (the report needs the date of birth and sex). */
+    val baby: Baby? = null,
 )
 
 /** The optional AI explanation shown under the statistics. */
@@ -173,6 +176,7 @@ class StatsViewModel
                             backtest = backtest,
                             percentiles = GrowthPercentiles.latest(growthTables.reference, baby, growth),
                             sexMissing = baby.sex == null,
+                            baby = baby,
                         )
                     }
                 }.flowOn(Dispatchers.Default)

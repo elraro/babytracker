@@ -467,4 +467,46 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="growth_percentile_above">above WHO percentile 99</string>
     <string name="growth_percentile_note">Percentiles place the latest measurement among the WHO Child Growth Standards for age and sex (source: World Health Organization). Percentile 45 means that 45 in 100 children of that age have a lower value. How growth continues over time says more than one measurement; your paediatrician interprets it, also for babies born early.</string>
     <string name="growth_percentile_needs_sex">To compare with the WHO growth standards, add the baby\'s sex in Settings.</string>
+
+    <!-- Paediatrician report (PDF) -->
+    <string name="action_report">Report for the paediatrician (PDF)</string>
+    <string name="report_note">The figures on this screen for the chosen period and every measurement, as a PDF to show or send. It includes no name and no notes.</string>
+    <string name="report_error">The report could not be made or shared.</string>
+    <string name="report_share_title">Share the report</string>
+    <string name="report_title">Summary of records</string>
+    <string name="report_period">Period</string>
+    <string name="report_period_value">%1$s – %2$s</string>
+    <string name="report_age">Age at the end of the period</string>
+    <string name="report_age_value">%1$s, %2$s</string>
+    <plurals name="report_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="report_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="report_feeding">Feeding (bottles)</string>
+    <string name="report_ml_per_day">Milk per day, average</string>
+    <string name="report_bottles_per_day">Bottles per day, average</string>
+    <string name="report_ml_per_bottle">Milk per bottle, median</string>
+    <string name="report_feed_interval">Time between bottles, median</string>
+    <string name="report_sleep">Sleep</string>
+    <string name="report_sleep_per_day">Sleep per day, average</string>
+    <string name="report_night_sleep">Night sleep per day, average</string>
+    <string name="report_day_sleep">Daytime sleep per day, average</string>
+    <string name="report_naps_per_day">Naps per day, average</string>
+    <string name="report_nap_length">Nap length, median</string>
+    <string name="report_wake_window">Time awake between sleeps, median</string>
+    <string name="report_diapers">Diapers</string>
+    <string name="report_diapers_per_day">Diapers per day, average</string>
+    <string name="report_diapers_total">Wet / dirty / both in the period</string>
+    <string name="report_diapers_total_value">%1$d / %2$d / %3$d</string>
+    <string name="report_averages_note">Averages per day leave out the day still in progress. A value from too few records is shown as not enough data.</string>
+    <string name="report_growth">Measurements (newest first)</string>
+    <string name="report_head_value">head %1$s cm</string>
+    <string name="report_separator">" · "</string>
+    <string name="report_percentiles">WHO percentiles</string>
+    <string name="report_percentile_note">Percentiles of the latest measurements, against the WHO Child Growth Standards for age and sex.</string>
+    <string name="report_footer">Made with Baby Tracker on %1$s from the family\'s own records, entered by hand. It is a summary of what was recorded, not a medical assessment.</string>
 </resources>
