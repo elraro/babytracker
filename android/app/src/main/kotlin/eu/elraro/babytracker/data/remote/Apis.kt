@@ -2,9 +2,11 @@ package eu.elraro.babytracker.data.remote
 
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 /** Endpoints that do not need an access token. */
@@ -37,6 +39,20 @@ interface AccountApi {
 
     @POST("auth/invites")
     suspend fun createInvite(): InviteDto
+
+    /** Revokes the user's other devices; this one stays signed in. */
+    @POST("auth/password")
+    suspend fun changePassword(
+        @Body body: PasswordChangeRequest,
+    )
+
+    @GET("devices")
+    suspend fun devices(): DevicesResponse
+
+    @DELETE("devices/{id}")
+    suspend fun revokeDevice(
+        @Path("id") id: String,
+    )
 }
 
 /** Optional AI explanations (docs/AI.md). Online only: consent is never queued. */

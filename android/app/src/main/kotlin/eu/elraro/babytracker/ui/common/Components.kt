@@ -80,13 +80,14 @@ fun PasswordField(
     supportingText: String? = null,
     enabled: Boolean = true,
     imeAction: ImeAction = ImeAction.Done,
+    @StringRes label: Int = R.string.field_password,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.field_password)) },
+        label = { Text(stringResource(label)) },
         isError = error != null,
         supportingText = (error?.let { stringResource(it) } ?: supportingText)?.let { { Text(it) } },
         enabled = enabled,

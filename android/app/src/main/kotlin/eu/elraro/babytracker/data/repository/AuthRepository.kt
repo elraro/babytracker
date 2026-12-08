@@ -6,8 +6,10 @@ import eu.elraro.babytracker.data.remote.AccountApi
 import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.remote.AuthApi
 import eu.elraro.babytracker.data.remote.DeviceDto
+import eu.elraro.babytracker.data.remote.FamilyDeviceDto
 import eu.elraro.babytracker.data.remote.InviteDto
 import eu.elraro.babytracker.data.remote.LoginRequest
+import eu.elraro.babytracker.data.remote.PasswordChangeRequest
 import eu.elraro.babytracker.data.remote.RedeemRequest
 import eu.elraro.babytracker.data.remote.SessionResponse
 import eu.elraro.babytracker.data.remote.apiCall
@@ -118,6 +120,36 @@ class AuthRepository
         suspend fun createInvite(): ApiResult<InviteDto> =
             withContext(io) { apiCall(json) { accountApi.createInvite() } }
 
+        /** Needs a connection. The server signs the user's other devices out. */
+        suspend fun changePassword(
+            current: String,
+            new: String,
+        ): ApiResult<Unit> =
+            withContext(io) { apiCall(json) { accountApi.changePassword(PasswordChangeRequest(current, new)) } }
+
+        /** The devices signed in to the family, and the ID of this one. Needs a connection. */
+        suspend fun devices(): ApiResult<FamilyDevices> =
+            withContext(io) {
+                when (val result = apiCall(json) { accountApi.devices() }) {
+                    is ApiResult.Failure -> result
+                    is ApiResult.Ok -> ApiResult.Ok(FamilyDevices(result.value.devices, session.deviceId()))
+                }
+            }
+
+        /**
+         * Signs a device out of the family. Signing this phone out is signing out: the local
+         * data is removed as in [logout].
+         */
+        suspend fun revokeDevice(id: String): ApiResult<Unit> =
+            withContext(io) {
+                val result = apiCall(json) { accountApi.revokeDevice(id) }
+                if (result is ApiResult.Ok && id == session.deviceId()) {
+                    session.signOut()
+                    database.clearAllTables()
+                }
+                result
+            }
+
         /**
          * Signs out and removes all local data. Telling the server is best effort: the device
          * may be offline, and the local sign-out must not depend on it.
@@ -129,6 +161,12 @@ class AuthRepository
                 database.clearAllTables()
             }
     }
+
+/** The family's devices; [current] is the ID of this phone. */
+data class FamilyDevices(
+    val devices: List<FamilyDeviceDto>,
+    val current: String,
+)
 
 /** Human-readable device name shown in the family's device list. */
 fun interface DeviceName {

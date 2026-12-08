@@ -378,4 +378,26 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <!-- Sueño solapado -->
     <string name="merge_sleep_body">Este sueño se solapa con otro registro, a menudo el mismo sueño apuntado en dos móviles. Al unirlos queda un solo sueño desde el inicio más temprano hasta el final más tardío, con las notas de ambos.</string>
     <string name="action_merge_sleep">Unir en un solo sueño</string>
+
+    <!-- Ajustes: dispositivos y contraseña -->
+    <string name="action_devices">Dispositivos conectados</string>
+    <string name="devices_title">Dispositivos conectados</string>
+    <string name="devices_intro">Móviles con sesión abierta en tu familia. Cierra la de uno que ya no uses o hayas perdido.</string>
+    <string name="devices_this_phone">Este móvil</string>
+    <string name="devices_last_seen">Visto por última vez el %1$s</string>
+    <string name="action_sign_out_device">Cerrar sesión</string>
+    <string name="devices_confirm_title">¿Cerrar la sesión de %1$s?</string>
+    <string name="devices_confirm_other">Dejará de sincronizar en menos de 15 minutos y necesitará la contraseña para volver a entrar. Los registros que ya tenga se quedan en él hasta que vuelva a entrar o se desinstale la app.</string>
+    <string name="devices_confirm_this_phone">Se cerrará la sesión de este móvil y se borrará su copia local de los registros. Los cambios aún no subidos se perderán.</string>
+    <string name="action_change_password">Cambiar la contraseña</string>
+    <string name="password_change_title">Cambiar la contraseña</string>
+    <string name="password_change_intro">Se cerrará la sesión de tus otros dispositivos y necesitarán la contraseña nueva.</string>
+    <string name="field_current_password">Contraseña actual</string>
+    <string name="field_new_password">Contraseña nueva</string>
+    <string name="field_repeat_password">Repite la contraseña nueva</string>
+    <string name="error_password_length">Entre 10 y 128 caracteres</string>
+    <string name="error_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="error_current_password">La contraseña actual no es correcta.</string>
+    <string name="password_changed_title">Contraseña cambiada</string>
+    <string name="password_changed_body">Se ha cerrado la sesión de tus otros dispositivos. Entra en ellos con la contraseña nueva.</string>
 </resources>

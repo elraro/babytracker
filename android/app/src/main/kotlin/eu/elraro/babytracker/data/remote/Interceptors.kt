@@ -80,6 +80,8 @@ class TokenAuthenticator
             response: Response,
         ): Request? {
             if (response.priorResponse != null) return null // already retried once
+            // A wrong current password (changing the password) is not an expired token.
+            if (response.peekBody(ERROR_PEEK_BYTES).string().contains(INVALID_CREDENTIALS)) return null
             val sentToken = response.request.header(AUTHORIZATION)?.removePrefix(BEARER)
             val token =
                 synchronized(this) {
@@ -115,6 +117,8 @@ class TokenAuthenticator
     }
 
 private const val AUTHORIZATION = "Authorization"
+private const val INVALID_CREDENTIALS = "\"invalid_credentials\""
+private const val ERROR_PEEK_BYTES = 4096L
 private const val BEARER = "Bearer "
 
 private fun Request.withBearer(token: String): Request = newBuilder().header(AUTHORIZATION, BEARER + token).build()

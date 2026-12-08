@@ -165,4 +165,71 @@ class AuthRepositoryTest {
                     .isEmpty(),
             )
         }
+
+    @Test
+    fun `changing the password sends both and a wrong current one does not refresh the session`() =
+        runTest {
+            backend.signedIn()
+            backend.enqueueJson(204, "")
+            assertEquals(ApiResult.Ok(Unit), auth.changePassword("old-password", "new-password-1"))
+            val request = backend.server.takeRequest()
+            assertEquals("/api/v1/auth/password", request.url.encodedPath)
+            assertEquals("Bearer access-1", request.headers["Authorization"])
+            val body = Json.parseToJsonElement(request.body!!.utf8()).jsonObject
+            assertEquals("old-password", body["current_password"]!!.jsonPrimitive.content)
+            assertEquals("new-password-1", body["new_password"]!!.jsonPrimitive.content)
+
+            backend.enqueueError(401, "invalid_credentials")
+            assertEquals(
+                ApiResult.Failure(ApiError.Server(401, "invalid_credentials")),
+                auth.changePassword("wrong", "new-password-1"),
+            )
+            // One request: the 401 was about the password, not the token, so no refresh followed.
+            assertEquals(2, backend.server.requestCount)
+            assertEquals("refresh-1", backend.session.refreshToken())
+        }
+
+    @Test
+    fun `the device list names this phone and revoking it signs out and clears the data`() =
+        runTest {
+            backend.signedIn()
+            backend.database.babyDao().upsert(baby)
+            val me = backend.session.deviceId()
+            backend.enqueueJson(
+                200,
+                """
+                {"devices":[
+                 {"id":"$me","user_id":"user-1","name":"Pixel","platform":"android","app_version":"1",
+                  "created_at":"2026-10-01T10:00:00Z","last_seen_at":"2026-10-08T10:00:00Z","revoked_at":null},
+                 {"id":"other","user_id":"user-2","name":"Old phone","platform":"android","app_version":"1",
+                  "created_at":"2026-09-01T10:00:00Z","last_seen_at":"2026-09-08T10:00:00Z",
+                  "revoked_at":"2026-09-09T10:00:00Z"}]}
+                """.trimIndent(),
+            )
+            val devices = (auth.devices() as ApiResult.Ok).value
+            assertEquals(me, devices.current)
+            assertEquals(listOf(me, "other"), devices.devices.map { it.id })
+
+            backend.enqueueJson(204, "")
+            assertEquals(ApiResult.Ok(Unit), auth.revokeDevice("other"))
+            assertTrue(auth.sessionState.first() is SessionState.SignedIn)
+            backend.server.takeRequest() // the list
+            assertEquals(
+                "/api/v1/devices/other",
+                backend.server
+                    .takeRequest()
+                    .url.encodedPath,
+            )
+
+            backend.enqueueJson(204, "")
+            assertEquals(ApiResult.Ok(Unit), auth.revokeDevice(me))
+            assertTrue(auth.sessionState.first() is SessionState.SignedOut)
+            assertTrue(
+                backend.database
+                    .babyDao()
+                    .observeAll()
+                    .first()
+                    .isEmpty(),
+            )
+        }
 }

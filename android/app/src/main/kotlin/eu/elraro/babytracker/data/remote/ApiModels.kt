@@ -61,6 +61,30 @@ data class SessionResponse(
 
 /** A single-use code with which another parent joins the family (docs/API.md §2). */
 @Serializable
+data class PasswordChangeRequest(
+    @SerialName("current_password") val currentPassword: String,
+    @SerialName("new_password") val newPassword: String,
+)
+
+/** A device signed in to the family (docs/API.md §2). */
+@Serializable
+data class FamilyDeviceDto(
+    val id: String,
+    @SerialName("user_id") val userId: String,
+    val name: String,
+    val platform: String,
+    @SerialName("app_version") val appVersion: String,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("last_seen_at") val lastSeenAt: String,
+    @SerialName("revoked_at") val revokedAt: String? = null,
+)
+
+@Serializable
+data class DevicesResponse(
+    val devices: List<FamilyDeviceDto>,
+)
+
+@Serializable
 data class InviteDto(
     val code: String,
     @SerialName("expires_at") val expiresAt: String,

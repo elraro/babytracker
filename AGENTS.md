@@ -110,8 +110,9 @@ from a run with skips. Tools: `go install github.com/sqlc-dev/sqlc/cmd/sqlc@late
 ## 8. Android rules
 
 - The UI reads and writes **Room only**. No screen waits for the network to
-  complete a user action. No Retrofit call from a ViewModel except login, AI and
-  the family-settings toggle (documented online-only operations).
+  complete a user action. No Retrofit call from a ViewModel except the documented
+  online-only operations: login, invites, changing the password, the device list, AI
+  and the family-settings toggle. They go through a repository that returns `ApiResult`.
 - Every local write and its `pending_mutations` row go in **one Room transaction**.
 - Layers: `ui` → `domain` (only where logic exists) → `data`. No pass-through use cases.
 - State is exposed as `StateFlow<UiState>`; composables are stateless where practical.

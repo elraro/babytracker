@@ -223,6 +223,13 @@ is open, or on next open.
   `babytracker admin reset-password --email …` issues a new one for an existing user. Other
   parents: an authenticated member generates an invite code (single use, 48 h),
   the new parent redeems it in the app and chooses their own password.
+- **Account in the app** (Settings → Account, `ui/settings/AccountViewModel.kt`), online
+  only like invites: *Signed-in devices* lists the family's devices that are not revoked
+  (`GET /devices`; this phone first) and signs one out (`DELETE /devices/{id}`); signing
+  this phone out is the same as *Sign out* and clears local data. *Change password* asks
+  for the current one and the new one twice (10–128 characters, checked on the phone and
+  on the server); the server revokes the user's other devices. A `401 invalid_credentials`
+  from that call is about the password, so the token authenticator does not refresh on it.
 
 ## 7. Time
 
@@ -331,9 +338,6 @@ local data, and installed again.
 - **One baby in the UI**: the data model, API and sync handle several babies; the app
   shows the first one and has no switcher or "add another baby".
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.
-- **Devices list in the app**: the server can list and revoke devices (`/devices`); the
-  app has no screen for it yet. Changing the password from the app is also not built
-  (`admin reset-password` on the server works).
 - **Next-sleep backtest** (docs/STATISTICS.md §9) is not built.
 - **Instrumented UI tests**: none. Screens were checked by hand on an emulator
   (API 34), in English and Spanish, light and dark.

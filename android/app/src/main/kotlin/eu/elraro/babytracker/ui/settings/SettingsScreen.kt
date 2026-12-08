@@ -65,6 +65,7 @@ fun SettingsScreen(
     account: Account,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
+    accountViewModel: AccountViewModel = hiltViewModel(),
 ) {
     var language by remember { mutableStateOf(AppLanguage.current()) }
     val sync by viewModel.syncStatus.collectAsStateWithLifecycle()
@@ -93,11 +94,19 @@ fun SettingsScreen(
                 onInvite = viewModel::createInvite,
                 onSignOut = viewModel::signOut,
                 onExport = export.start,
+                onDevices = accountViewModel::openDevices,
+                onChangePassword = accountViewModel::openPassword,
             ),
         modifier = modifier,
         export = export.state,
     )
     invite?.let { InviteDialog(it, onDismiss = viewModel::dismissInvite) }
+    val devices by accountViewModel.devices.collectAsStateWithLifecycle()
+    val password by accountViewModel.password.collectAsStateWithLifecycle()
+    devices?.let { DevicesDialog(it, onRevoke = accountViewModel::revoke, onDismiss = accountViewModel::closeDevices) }
+    password?.let {
+        PasswordDialog(it, onSave = accountViewModel::changePassword, onDismiss = accountViewModel::closePassword)
+    }
 }
 
 data class SettingsActions(
@@ -109,6 +118,8 @@ data class SettingsActions(
     val onInvite: () -> Unit,
     val onSignOut: () -> Unit,
     val onExport: () -> Unit = {},
+    val onDevices: () -> Unit = {},
+    val onChangePassword: () -> Unit = {},
 )
 
 @Composable
@@ -175,6 +186,18 @@ fun SettingsContent(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = PrimaryActionHeight),
         ) {
             Text(stringResource(R.string.action_invite))
+        }
+        OutlinedButton(
+            onClick = actions.onDevices,
+            modifier = accountButton,
+        ) {
+            Text(stringResource(R.string.action_devices))
+        }
+        OutlinedButton(
+            onClick = actions.onChangePassword,
+            modifier = accountButton,
+        ) {
+            Text(stringResource(R.string.action_change_password))
         }
         OutlinedButton(
             onClick = { confirmSignOut = true },
@@ -366,6 +389,12 @@ private fun BabyDialog(
 }
 
 private const val MAX_NAME_LENGTH = 100
+
+private val accountButton =
+    Modifier
+        .fillMaxWidth()
+        .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+        .heightIn(min = PrimaryActionHeight)
 
 enum class ExportState { IDLE, WORKING, FAILED }
 

@@ -368,4 +368,26 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <!-- Overlapping sleep -->
     <string name="merge_sleep_body">This sleep overlaps another record, often the same sleep logged on two phones. Merging keeps one sleep from the earliest start to the latest end, with the notes of both.</string>
     <string name="action_merge_sleep">Merge into one sleep</string>
+
+    <!-- Settings: devices and password -->
+    <string name="action_devices">Signed-in devices</string>
+    <string name="devices_title">Signed-in devices</string>
+    <string name="devices_intro">Phones signed in to your family. Sign out one you no longer use or have lost.</string>
+    <string name="devices_this_phone">This phone</string>
+    <string name="devices_last_seen">Last seen %1$s</string>
+    <string name="action_sign_out_device">Sign out</string>
+    <string name="devices_confirm_title">Sign out %1$s?</string>
+    <string name="devices_confirm_other">It will stop syncing within 15 minutes and will need the password to sign in again. Records already on it stay there until it signs in or the app is uninstalled.</string>
+    <string name="devices_confirm_this_phone">This phone will be signed out and its local copy of the records deleted. Changes not yet uploaded will be lost.</string>
+    <string name="action_change_password">Change password</string>
+    <string name="password_change_title">Change password</string>
+    <string name="password_change_intro">Your other devices will be signed out and will need the new password.</string>
+    <string name="field_current_password">Current password</string>
+    <string name="field_new_password">New password</string>
+    <string name="field_repeat_password">Repeat the new password</string>
+    <string name="error_password_length">Between 10 and 128 characters</string>
+    <string name="error_password_mismatch">The passwords do not match</string>
+    <string name="error_current_password">The current password is not correct.</string>
+    <string name="password_changed_title">Password changed</string>
+    <string name="password_changed_body">Your other devices have been signed out. Use the new password to sign in on them.</string>
 </resources>
