@@ -296,9 +296,9 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="value_weight_kg">%1$s kg</string>
     <string name="value_length_cm">%1$s cm</string>
     <string name="value_two_parts">%1$s · %2$s</string>
-    <string name="sleep_chart_title">Sleep day by day</string>
+    <string name="sleep_chart_title">Day by day</string>
     <string name="sleep_chart_open">See sleep day by day</string>
-    <string name="sleep_chart_empty">The chart appears once a sleep or a bottle has been recorded.</string>
+    <string name="sleep_chart_empty">The chart appears once a sleep, a bottle or a diaper has been recorded.</string>
     <string name="sleep_chart_legend_sleep">Sleep</string>
     <string name="sleep_chart_legend_awake">Awake between sleeps</string>
     <string name="sleep_chart_legend_bottle">Bottle</string>
@@ -315,11 +315,26 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
         <item quantity="other">%1$d bottles (%2$d ml)</item>
     </plurals>
     <string name="sleep_chart_share">Share as image</string>
-    <string name="sleep_chart_share_title">Share the sleep chart</string>
+    <string name="sleep_chart_share_title">Share the chart</string>
     <string name="sleep_chart_share_error">The image could not be created.</string>
     <plurals name="sleep_chart_image_limited">
         <item quantity="one">Showing the last %1$d day.</item>
         <item quantity="other">Showing the last %1$d days.</item>
+    </plurals>
+    <string name="day_chart_mode_sleep">Sleep</string>
+    <string name="day_chart_mode_bottles">Bottles</string>
+    <string name="day_chart_mode_diapers">Diapers</string>
+    <string name="day_chart_open_bottles">See bottles day by day</string>
+    <string name="day_chart_open_diapers">See diapers day by day</string>
+    <string name="day_chart_legend_bottle_amount">Bottle (taller = more ml)</string>
+    <string name="day_chart_legend_wet">Wet (top)</string>
+    <string name="day_chart_legend_dirty">Dirty (bottom)</string>
+    <string name="day_chart_ml">%1$d ml</string>
+    <string name="day_chart_detail_pair">%1$s · %2$s</string>
+    <string name="day_chart_note">Times are shown in this phone\'s time zone.</string>
+    <plurals name="day_chart_diapers">
+        <item quantity="one">%1$d diaper</item>
+        <item quantity="other">%1$d diapers</item>
     </plurals>
     <string name="stats_growth">Growth</string>
     <string name="growth_weight">Weight</string>

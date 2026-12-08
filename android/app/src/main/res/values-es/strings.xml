@@ -302,9 +302,9 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="value_weight_kg">%1$s kg</string>
     <string name="value_length_cm">%1$s cm</string>
     <string name="value_two_parts">%1$s · %2$s</string>
-    <string name="sleep_chart_title">Sueño día a día</string>
+    <string name="sleep_chart_title">Día a día</string>
     <string name="sleep_chart_open">Ver el sueño día a día</string>
-    <string name="sleep_chart_empty">La gráfica aparece en cuanto se registra un sueño o un biberón.</string>
+    <string name="sleep_chart_empty">La gráfica aparece en cuanto se registra un sueño, un biberón o un pañal.</string>
     <string name="sleep_chart_legend_sleep">Sueño</string>
     <string name="sleep_chart_legend_awake">Despierto entre sueños</string>
     <string name="sleep_chart_legend_bottle">Biberón</string>
@@ -323,12 +323,28 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
         <item quantity="other">%1$d biberones (%2$d ml)</item>
     </plurals>
     <string name="sleep_chart_share">Compartir como imagen</string>
-    <string name="sleep_chart_share_title">Compartir la gráfica de sueño</string>
+    <string name="sleep_chart_share_title">Compartir la gráfica</string>
     <string name="sleep_chart_share_error">No se ha podido crear la imagen.</string>
     <plurals name="sleep_chart_image_limited">
         <item quantity="one">Se muestra solo %1$d día.</item>
         <item quantity="many">Se muestran los últimos %1$d de días.</item>
         <item quantity="other">Se muestran los últimos %1$d días.</item>
+    </plurals>
+    <string name="day_chart_mode_sleep">Sueño</string>
+    <string name="day_chart_mode_bottles">Biberones</string>
+    <string name="day_chart_mode_diapers">Pañales</string>
+    <string name="day_chart_open_bottles">Ver los biberones día a día</string>
+    <string name="day_chart_open_diapers">Ver los pañales día a día</string>
+    <string name="day_chart_legend_bottle_amount">Biberón (más alto = más ml)</string>
+    <string name="day_chart_legend_wet">Pipí (arriba)</string>
+    <string name="day_chart_legend_dirty">Caca (abajo)</string>
+    <string name="day_chart_ml">%1$d ml</string>
+    <string name="day_chart_detail_pair">%1$s · %2$s</string>
+    <string name="day_chart_note">Las horas se muestran en la zona horaria de este móvil.</string>
+    <plurals name="day_chart_diapers">
+        <item quantity="one">%1$d pañal</item>
+        <item quantity="many">%1$d pañales</item>
+        <item quantity="other">%1$d pañales</item>
     </plurals>
     <string name="stats_growth">Crecimiento</string>
     <string name="growth_weight">Peso</string>

@@ -25,9 +25,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.data.session.Account
 import eu.elraro.babytracker.ui.settings.SettingsScreen
+import eu.elraro.babytracker.ui.stats.ChartMode
 import eu.elraro.babytracker.ui.stats.SleepChartScreen
 import eu.elraro.babytracker.ui.stats.StatsScreen
 import eu.elraro.babytracker.ui.today.TodayScreen
@@ -43,8 +45,11 @@ private data object StatisticsGraph
 @Serializable
 private data object StatisticsRoute
 
+/** The day-by-day chart, opened on [mode] (a [ChartMode] name). */
 @Serializable
-private data object SleepChartRoute
+private data class DayByDayRoute(
+    val mode: String,
+)
 
 @Serializable
 private data object SettingsRoute
@@ -101,10 +106,11 @@ fun HomeScreen(account: Account) {
             }
             navigation<StatisticsGraph>(startDestination = StatisticsRoute) {
                 composable<StatisticsRoute> {
-                    StatsScreen(onOpenSleepChart = { navController.navigate(SleepChartRoute) })
+                    StatsScreen(onOpenDayByDay = { navController.navigate(DayByDayRoute(it.name)) })
                 }
-                composable<SleepChartRoute> {
-                    SleepChartScreen(onBack = { navController.popBackStack() })
+                composable<DayByDayRoute> { entry ->
+                    val mode = ChartMode.valueOf(entry.toRoute<DayByDayRoute>().mode)
+                    SleepChartScreen(initialMode = mode, onBack = { navController.popBackStack() })
                 }
             }
             composable<SettingsRoute> {

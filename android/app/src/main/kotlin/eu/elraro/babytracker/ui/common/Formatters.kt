@@ -81,6 +81,9 @@ class Formatters(
             format(value)
         }
 
+    /** A whole number in the selected language. */
+    fun integer(value: Int): String = NumberFormat.getIntegerInstance(locale).format(value)
+
     /** A number with one decimal in the selected language, from a value in tenths. */
     fun tenths(valueX10: Int): String = String.format(locale, "%.1f", valueX10 / TENTHS)
 

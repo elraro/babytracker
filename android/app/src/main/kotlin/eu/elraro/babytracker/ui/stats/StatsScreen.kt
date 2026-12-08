@@ -60,7 +60,7 @@ private const val MINUTES_PER_DAY = 24 * 60
 
 @Composable
 fun StatsScreen(
-    onOpenSleepChart: () -> Unit,
+    onOpenDayByDay: (ChartMode) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
@@ -72,7 +72,7 @@ fun StatsScreen(
     StatsContent(
         state = state,
         onRange = viewModel::setRange,
-        onOpenSleepChart = onOpenSleepChart,
+        onOpenDayByDay = onOpenDayByDay,
         modifier = modifier,
         aiCard = { AiCard(ai, onKind = viewModel::setAiKind, onExplain = { viewModel.explain(language) }) },
     )
@@ -83,7 +83,7 @@ fun StatsContent(
     state: StatsUiState,
     onRange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    onOpenSleepChart: () -> Unit = {},
+    onOpenDayByDay: (ChartMode) -> Unit = {},
     aiCard: @Composable () -> Unit = {},
 ) {
     val formatters = rememberFormatters()
@@ -108,11 +108,11 @@ fun StatsContent(
                 EmptyState(Icons.Outlined.Insights, R.string.stats_empty_title, R.string.stats_empty_body)
             stats == null -> GrowthCard(state.growth, formatters)
             else -> {
-                FeedingCard(stats.feeding, formatters)
-                SleepCard(stats.sleep, formatters, onOpenSleepChart)
+                FeedingCard(stats.feeding, formatters) { onOpenDayByDay(ChartMode.BOTTLES) }
+                SleepCard(stats.sleep, formatters) { onOpenDayByDay(ChartMode.SLEEP) }
                 WakeWindowsCard(stats.wakeWindows)
                 PatternsCard(stats.patterns, formatters)
-                DiapersCard(stats.diapers, formatters)
+                DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }
                 GrowthCard(state.growth, formatters)
                 aiCard()
             }
@@ -277,6 +277,7 @@ private fun dayLabel(
 private fun FeedingCard(
     feeding: Feeding,
     formatters: Formatters,
+    onOpenDayByDay: () -> Unit,
 ) {
     StatsCard(R.string.stats_feeding) {
         Figure(
@@ -315,6 +316,18 @@ private fun FeedingCard(
             bars = feeding.byHour.map { Bar(it.totalMl.toFloat(), formatters.timeOfDay(it.hour * SECONDS_PER_MINUTE)) },
             formatValue = { ml(it.toInt()) },
         )
+        DayByDayButton(R.string.day_chart_open_bottles, onOpenDayByDay)
+    }
+}
+
+/** Opens the day-by-day chart. */
+@Composable
+private fun DayByDayButton(
+    label: Int,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text(stringResource(label))
     }
 }
 
@@ -322,6 +335,7 @@ private fun FeedingCard(
 private fun DiapersCard(
     diapers: Diapers,
     formatters: Formatters,
+    onOpenDayByDay: () -> Unit,
 ) {
     StatsCard(R.string.stats_diapers) {
         Figure(
@@ -352,6 +366,7 @@ private fun DiapersCard(
             bars = diapers.daily.map { Bar(it.total.toFloat(), dayLabel(it.date, formatters)) },
             formatValue = { it.toInt().toString() },
         )
+        DayByDayButton(R.string.day_chart_open_diapers, onOpenDayByDay)
     }
 }
 
@@ -407,9 +422,7 @@ private fun SleepCard(
             bars = sleep.daily.map { Bar(it.totalS / SECONDS_PER_HOUR, dayLabel(it.date, formatters)) },
             formatValue = { formatters.tenths((it * TENTHS).toInt()) },
         )
-        OutlinedButton(onClick = onOpenSleepChart, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.sleep_chart_open))
-        }
+        DayByDayButton(R.string.sleep_chart_open, onOpenSleepChart)
     }
 }
 

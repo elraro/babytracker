@@ -32,6 +32,17 @@ class SleepChartTest {
         zone: String = madrid.id,
     ) = StatEvent(id = "e${next++}", type = "bottle", startedAt = Instant.parse(at), timezone = zone, amountMl = ml)
 
+    private fun diaper(
+        at: String,
+        kind: String,
+    ) = StatEvent(
+        id = "e${next++}",
+        type = "diaper",
+        startedAt = Instant.parse(at),
+        timezone = madrid.id,
+        diaperKind = kind,
+    )
+
     private fun build(
         events: List<StatEvent>,
         now: String,
@@ -90,7 +101,7 @@ class SleepChartTest {
             )
         val day = days.single()
         assertEquals(LocalDate.of(2026, 10, 11), day.date)
-        assertEquals(listOf(h(0, 30), h(10)), day.bottles)
+        assertEquals(listOf(ChartBottle(h(0, 30), 120), ChartBottle(h(10), 90)), day.bottles)
         assertEquals(210, day.bottleMl)
     }
 
@@ -154,5 +165,40 @@ class SleepChartTest {
         assertEquals(1, SleepChart.ageInMonths(lastOfMonth, LocalDate.of(2026, 3, 30)))
         assertEquals(2, SleepChart.ageInMonths(lastOfMonth, LocalDate.of(2026, 3, 31)))
         assertEquals(0, SleepChart.ageInMonths(born, born))
+    }
+
+    @Test
+    fun `diapers are placed by time and kind, and start the rows on their own`() {
+        // The first record is a diaper: the rows start on its day.
+        val days =
+            build(
+                listOf(
+                    diaper("2026-10-10T22:30:00Z", "wet"),
+                    diaper("2026-10-11T08:00:00Z", "dirty"),
+                    diaper("2026-10-11T09:00:00Z", "both"),
+                ),
+                "2026-10-11T12:00:00Z",
+            )
+        val day = days.single()
+        assertEquals(LocalDate.of(2026, 10, 11), day.date)
+        assertEquals(
+            listOf(
+                ChartDiaper(h(0, 30), wet = true, dirty = false),
+                ChartDiaper(h(10), wet = false, dirty = true),
+                ChartDiaper(h(11), wet = true, dirty = true),
+            ),
+            day.diapers,
+        )
+    }
+
+    @Test
+    fun `a diaper in the repeated hour of the autumn change is placed at its wall-clock time`() {
+        // 25 October 2026: 02:30 CEST (00:30Z) and 02:30 CET (01:30Z) are both 02:30 on the wall.
+        val day =
+            build(
+                listOf(diaper("2026-10-25T00:30:00Z", "wet"), diaper("2026-10-25T01:30:00Z", "wet")),
+                "2026-10-25T12:00:00Z",
+            ).single()
+        assertEquals(listOf(h(2, 30), h(2, 30)), day.diapers.map { it.second })
     }
 }

@@ -17,7 +17,20 @@ data class ChartSpan(
     val toS: Int,
 )
 
-/** One row of the day-by-day sleep chart. */
+/** A bottle on a chart row: wall-clock second and amount. */
+data class ChartBottle(
+    val second: Int,
+    val ml: Int,
+)
+
+/** A diaper on a chart row: wall-clock second and what it held ("both" is wet and dirty). */
+data class ChartDiaper(
+    val second: Int,
+    val wet: Boolean,
+    val dirty: Boolean,
+)
+
+/** One row of the day-by-day charts (sleep, bottles, diapers). */
 data class ChartDay(
     val date: LocalDate,
     /** Whole months of age; it goes up on each monthly birthday. */
@@ -25,9 +38,9 @@ data class ChartDay(
     val sleep: List<ChartSpan>,
     /** Time awake between two sleeps. Before the first and after the last sleep nothing is known. */
     val awake: List<ChartSpan>,
-    /** Wall-clock second of each bottle. */
-    val bottles: List<Int>,
+    val bottles: List<ChartBottle>,
     val bottleMl: Int,
+    val diapers: List<ChartDiaper> = emptyList(),
     /** Real seconds asleep during the day; a sleep still going on counts up to now. */
     val sleepS: Int,
     /** Daytime sleeps that start during the day. */
@@ -35,7 +48,7 @@ data class ChartDay(
 )
 
 /**
- * Lays out recorded sleep and bottles as one row per day, from the first record to today,
+ * Lays out recorded sleep, bottles and diapers as one row per day, from the first record to today,
  * for the day-by-day chart. This draws the records; it computes no statistic.
  *
  * - Sleeps are merged like the statistics do (docs/STATISTICS.md §6), and a gap longer than
@@ -48,6 +61,9 @@ object SleepChart {
     private const val DAY_S = 24 * 60 * 60
     private const val SLEEP = "sleep"
     private const val BOTTLE = "bottle"
+    private const val DIAPER = "diaper"
+    private const val WET = "wet"
+    private const val DIRTY = "dirty"
 
     private class Stretch(
         val start: Instant,
@@ -65,22 +81,15 @@ object SleepChart {
             normalize(events.filter { it.type == SLEEP })
                 .map { Stretch(it.start, it.end ?: now, it.night) }
                 .filter { it.end.isAfter(it.start) }
-        val awake =
-            sleeps.zipWithNext().mapNotNull { (before, after) ->
-                val gap = Duration.between(before.end, after.start)
-                if (gap.isNegative ||
-                    gap.isZero ||
-                    gap > WAKE_WINDOW_MAX
-                ) {
-                    null
-                } else {
-                    Stretch(before.end, after.start, false)
-                }
-            }
+        val awake = awakeBetween(sleeps)
         val bottles = events.filter { it.type == BOTTLE }.sortedBy { it.startedAt }
+        val diapers = events.filter { it.type == DIAPER }.sortedBy { it.startedAt }
 
         val first =
-            (sleeps.map { it.start } + bottles.map { it.startedAt }).minOrNull()?.atZone(zone)?.toLocalDate()
+            (sleeps.map { it.start } + bottles.map { it.startedAt } + diapers.map { it.startedAt })
+                .minOrNull()
+                ?.atZone(zone)
+                ?.toLocalDate()
                 ?: return emptyList()
         val today = now.atZone(zone).toLocalDate()
         val days = mutableListOf<ChartDay>()
@@ -90,14 +99,21 @@ object SleepChart {
             val end = date.plusDays(1).atStartOfDay(zone).toInstant()
             val midnight = date.atStartOfDay()
             val inDay = bottles.filter { !it.startedAt.isBefore(start) && it.startedAt.isBefore(end) }
+            val at = { event: StatEvent ->
+                wallSecond(event.startedAt, zone.rules.getOffset(event.startedAt), midnight)
+            }
             days +=
                 ChartDay(
                     date = date,
                     ageMonths = ageInMonths(dateOfBirth, date),
                     sleep = spans(sleeps, start, end, midnight, zone),
                     awake = spans(awake, start, end, midnight, zone),
-                    bottles = inDay.map { wallSecond(it.startedAt, zone.rules.getOffset(it.startedAt), midnight) },
+                    bottles = inDay.map { ChartBottle(at(it), it.amountMl ?: 0) },
                     bottleMl = inDay.sumOf { it.amountMl ?: 0 },
+                    diapers =
+                        diapers
+                            .filter { !it.startedAt.isBefore(start) && it.startedAt.isBefore(end) }
+                            .map { diaperMark(it, at(it)) },
                     sleepS =
                         sleeps.sumOf {
                             val from = maxOf(it.start, start)
@@ -110,6 +126,18 @@ object SleepChart {
         }
         return days
     }
+
+    /** The gaps between sleeps, except those so long that records are missing. */
+    private fun awakeBetween(sleeps: List<Stretch>): List<Stretch> =
+        sleeps.zipWithNext().mapNotNull { (before, after) ->
+            val gap = Duration.between(before.end, after.start)
+            if (gap.isNegative || gap.isZero || gap > WAKE_WINDOW_MAX) null else Stretch(before.end, after.start, false)
+        }
+
+    private fun diaperMark(
+        event: StatEvent,
+        second: Int,
+    ) = ChartDiaper(second, wet = event.diaperKind != DIRTY, dirty = event.diaperKind != WET)
 
     /**
      * Whole months from [dateOfBirth] to [date]. Each monthly birthday is counted from the
