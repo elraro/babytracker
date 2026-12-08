@@ -190,4 +190,26 @@ type Patterns struct {
 	NapByStartTime  []StartBucket `json:"nap_by_start_time"`
 	// Changes compares the last 7 days of the range with the 7 before; empty for shorter ranges.
 	Changes []Change `json:"changes"`
+	// Trends compares the two halves of the range and tests for a monotonic change.
+	Trends Trends `json:"trends"`
+}
+
+// Trends holds no dates: the halves follow from Range (it is part of the AI context).
+type Trends struct {
+	// HalfDays is the number of complete days in each half; 0 for ranges under 14 days.
+	HalfDays int     `json:"half_days"`
+	Metrics  []Trend `json:"metrics"`
+}
+
+type Trend struct {
+	Metric       string `json:"metric"`
+	First        *int   `json:"first"`
+	Second       *int   `json:"second"`
+	SampleFirst  int    `json:"sample_first"`
+	SampleSecond int    `json:"sample_second"`
+	// SpearmanX1000 is ρ between the day's position and the value; nil below the minimum.
+	SpearmanX1000 *int `json:"spearman_x1000"`
+	// Direction is "up", "down" or "none".
+	Direction  string `json:"direction"`
+	SampleSize int    `json:"sample_size"`
 }

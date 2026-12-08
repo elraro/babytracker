@@ -15,6 +15,11 @@ private const val MIN_WAKE_WINDOWS = 5
 private const val MIN_CORRELATION = 12
 private const val MIN_START_BUCKET = 4
 private const val MIN_CHANGE_SAMPLE = 5
+private const val MIN_TREND_HALF = 5
+private const val MIN_TREND_DAYS = 10
+
+// |ρ|·√(n−1) ≥ 2.5, squared and scaled by 1000²: see docs/STATISTICS.md §8.
+private const val TREND_THRESHOLD = 6_250_000
 
 private const val MAX_NAP_ORDINAL = 5
 
@@ -290,7 +295,43 @@ private class Computation(
                     .toSortedMap()
                     .map { (minute, naps) -> StartBucket(minute, median(naps.map { it.duration }), naps.size) },
             changes = if (days.size >= 2 * CHANGE_PERIOD_DAYS) changes() else emptyList(),
+            trends = if (days.size >= 2 * CHANGE_PERIOD_DAYS) trends() else Trends(0, emptyList()),
         )
+
+    /** The first and second half of the complete days, and each daily value against the day's position. */
+    private fun trends(): Trends {
+        val complete = days.indices.filter { days[it].complete }
+        val half = complete.size / 2
+        val feeding = feeding().daily
+        val sleep = sleepDays()
+        val windows = List(days.size) { mutableListOf<Int>() }
+        for (w in windowsEndingIn(from, to)) {
+            val i = dayIndex(w.end)
+            if (i >= 0) windows[i].add(w.duration)
+        }
+
+        fun trend(
+            metric: String,
+            value: (Int) -> Int?,
+        ): Trend = trendOf(metric, complete, half, value)
+
+        fun slept(get: (SleepDay) -> Int): (Int) -> Int? = { i -> if (sleep[i].totalS > 0) get(sleep[i]) else null }
+
+        fun fed(get: (FeedingDay) -> Int): (Int) -> Int? = { i -> if (feeding[i].feeds > 0) get(feeding[i]) else null }
+        return Trends(
+            half,
+            listOf(
+                trend("daily_sleep_s", slept { it.totalS }),
+                trend("night_sleep_s", slept { it.nightS }),
+                trend("day_sleep_s", slept { it.dayS }),
+                trend("naps_per_day", slept { it.naps }),
+                trend("wake_window_median_s") { i -> windows[i].takeIf { it.isNotEmpty() }?.let(::median) },
+                trend("daily_intake_ml", fed { it.totalMl }),
+                trend("feeds_per_day", fed { it.feeds }),
+                trend("ml_per_feed", fed { meanOf(it.totalMl, it.feeds) }),
+            ),
+        )
+    }
 
     /** Wake window length against the duration of the nap that follows it. */
     private fun correlation(): Correlation {
@@ -356,6 +397,48 @@ private class Computation(
         )
     }
 }
+
+/** One trend from the complete days' indexes (in order) and each day's value, if it has one. */
+private fun trendOf(
+    metric: String,
+    complete: List<Int>,
+    half: Int,
+    value: (Int) -> Int?,
+): Trend {
+    val xs = mutableListOf<Int>()
+    val ys = mutableListOf<Int>()
+    val first = mutableListOf<Int>()
+    val second = mutableListOf<Int>()
+    complete.forEachIndexed { k, i ->
+        val v = value(i) ?: return@forEachIndexed
+        xs.add(i)
+        ys.add(v)
+        if (k < half) first.add(v)
+        if (k >= complete.size - half) second.add(v)
+    }
+    val halves = first.size >= MIN_TREND_HALF && second.size >= MIN_TREND_HALF
+    val rho = if (ys.size >= MIN_TREND_DAYS) spearmanX1000(xs, ys) else null
+    return Trend(
+        metric = metric,
+        first = if (halves) median(first) else null,
+        second = if (halves) median(second) else null,
+        sampleFirst = first.size,
+        sampleSecond = second.size,
+        spearmanX1000 = rho,
+        direction = direction(rho, ys.size),
+        sampleSize = ys.size,
+    )
+}
+
+private fun direction(
+    rho: Int?,
+    n: Int,
+): String =
+    when {
+        rho == null || rho * rho * (n - 1) < TREND_THRESHOLD -> Trend.NONE
+        rho < 0 -> Trend.DOWN
+        else -> Trend.UP
+    }
 
 private const val TENTHS = 10
 private const val WEAK = 200

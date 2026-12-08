@@ -6297,7 +6297,11 @@
      "sample_size": 4
     }
    ],
-   "changes": []
+   "changes": [],
+   "trends": {
+    "half_days": 0,
+    "metrics": []
+   }
   }
  }
 }

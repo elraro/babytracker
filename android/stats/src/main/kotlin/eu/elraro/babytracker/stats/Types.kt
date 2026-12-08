@@ -213,4 +213,34 @@ data class Patterns(
     @SerialName("wake_window_vs_nap") val wakeWindowVsNap: Correlation,
     @SerialName("nap_by_start_time") val napByStartTime: List<StartBucket>,
     val changes: List<Change>,
+    /** The two halves of the range compared; see docs/STATISTICS.md §8. */
+    val trends: Trends,
 )
+
+/** No dates: the halves follow from [Range] (this is part of the AI context on the server). */
+@Serializable
+data class Trends(
+    /** Complete days in each half; 0 for ranges under 14 days. */
+    @SerialName("half_days") val halfDays: Int,
+    val metrics: List<Trend>,
+)
+
+@Serializable
+data class Trend(
+    val metric: String,
+    val first: Int?,
+    val second: Int?,
+    @SerialName("sample_first") val sampleFirst: Int,
+    @SerialName("sample_second") val sampleSecond: Int,
+    /** ρ between the day's position and the value, × 1000; null below the minimum. */
+    @SerialName("spearman_x1000") val spearmanX1000: Int?,
+    /** [Trend.UP], [Trend.DOWN] or [Trend.NONE]. */
+    val direction: String,
+    @SerialName("sample_size") val sampleSize: Int,
+) {
+    companion object {
+        const val UP = "up"
+        const val DOWN = "down"
+        const val NONE = "none"
+    }
+}

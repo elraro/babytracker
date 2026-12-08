@@ -237,6 +237,24 @@
     <string name="stats_pattern_caution">An association in the records does not show that one thing causes the other.</string>
     <string name="stats_nap_by_start">Naps starting %1$s – %2$s</string>
     <string name="stats_nap_by_start_value">%1$s median · %2$s</string>
+    <string name="stats_trends">Trends</string>
+    <string name="stats_trends_short_range">Choose 14 or 30 days to see trends.</string>
+    <string name="stats_trends_halves">From %1$s – %2$s to %3$s – %4$s: the typical day of each half.</string>
+    <string name="stats_trend_value">%1$s → %2$s</string>
+    <string name="stats_trend_detail">%1$s · %2$s</string>
+    <string name="stats_trend_up">Rising</string>
+    <string name="stats_trend_down">Falling</string>
+    <string name="stats_trend_none">No clear change</string>
+    <plurals name="stats_trend_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="stats_trend_night_sleep">Night sleep per day</string>
+    <string name="stats_trend_day_sleep">Daytime sleep per day</string>
+    <string name="stats_trend_naps">Naps per day</string>
+    <string name="stats_trend_feeds">Bottles per day</string>
+    <string name="stats_trend_ml_per_feed">Milk per bottle</string>
+    <string name="stats_trends_caution">“Rising” or “falling” means the measure moved steadily over the days, not why. With eight measures, one may still look like a change by chance. These are patterns in your records, not a medical assessment.</string>
     <string name="stats_changes">Last 7 days compared with the 7 before</string>
     <string name="stats_change_wake">Typical wake window</string>
     <string name="stats_change_nap">Typical nap length</string>

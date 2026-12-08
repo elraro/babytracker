@@ -242,6 +242,25 @@
     <string name="stats_pattern_caution">Que dos cosas aparezcan asociadas en los registros no demuestra que una cause la otra.</string>
     <string name="stats_nap_by_start">Siestas que empiezan entre %1$s y %2$s</string>
     <string name="stats_nap_by_start_value">%1$s de mediana · %2$s</string>
+    <string name="stats_trends">Tendencias</string>
+    <string name="stats_trends_short_range">Elige 14 o 30 días para ver tendencias.</string>
+    <string name="stats_trends_halves">Del %1$s – %2$s al %3$s – %4$s: el día típico de cada mitad.</string>
+    <string name="stats_trend_value">%1$s → %2$s</string>
+    <string name="stats_trend_detail">%1$s · %2$s</string>
+    <string name="stats_trend_up">Al alza</string>
+    <string name="stats_trend_down">A la baja</string>
+    <string name="stats_trend_none">Sin un cambio claro</string>
+    <plurals name="stats_trend_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="stats_trend_night_sleep">Sueño nocturno al día</string>
+    <string name="stats_trend_day_sleep">Sueño diurno al día</string>
+    <string name="stats_trend_naps">Siestas al día</string>
+    <string name="stats_trend_feeds">Biberones al día</string>
+    <string name="stats_trend_ml_per_feed">Leche por biberón</string>
+    <string name="stats_trends_caution">«Al alza» o «a la baja» quiere decir que la medida cambió de forma sostenida a lo largo de los días, no por qué. Con ocho medidas, alguna puede parecer un cambio por azar. Son patrones de tus registros, no una valoración médica.</string>
     <string name="stats_changes">Últimos 7 días frente a los 7 anteriores</string>
     <string name="stats_change_wake">Ventana de vigilia habitual</string>
     <string name="stats_change_nap">Duración habitual de las siestas</string>

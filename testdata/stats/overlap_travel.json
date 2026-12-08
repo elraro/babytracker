@@ -479,7 +479,11 @@
     "terciles": []
    },
    "nap_by_start_time": [],
-   "changes": []
+   "changes": [],
+   "trends": {
+    "half_days": 0,
+    "metrics": []
+   }
   }
  }
 }

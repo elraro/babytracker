@@ -14,6 +14,12 @@ internal fun meanHalfUp(xs: List<Int>): Int {
     return ((2 * sum + n) / (2 * n)).toInt()
 }
 
+/** [sum] / [n] for a non-negative sum, rounded half up as [meanHalfUp]. [n] must be positive. */
+internal fun meanOf(
+    sum: Int,
+    n: Int,
+): Int = ((2L * sum + n) / (2L * n)).toInt()
+
 /**
  * The [pct]-th percentile (0–100) of [sorted], with linear interpolation between closest
  * ranks ("type 7"), rounded half up. [sorted] must not be empty.

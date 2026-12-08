@@ -18,6 +18,10 @@ const (
 	minCorrelation  = 12
 	minStartBucket  = 4
 	minChangeSample = 5
+	minTrendHalf    = 5
+	minTrendDays    = 10
+	// |ρ|·√(n−1) ≥ 2.5, squared and scaled by 1000²: see docs/STATISTICS.md §8.
+	trendThreshold = 6_250_000
 
 	maxNapOrdinal    = 5
 	histogramBinS    = 15 * 60
@@ -359,7 +363,7 @@ func strength(rhoX1000 int) string {
 }
 
 func (c *computation) patterns() Patterns {
-	p := Patterns{NapByStartTime: []StartBucket{}, Changes: []Change{}}
+	p := Patterns{NapByStartTime: []StartBucket{}, Changes: []Change{}, Trends: Trends{Metrics: []Trend{}}}
 
 	// Wake window length against the duration of the nap that follows it.
 	type pair struct{ wake, nap int }
@@ -403,8 +407,95 @@ func (c *computation) patterns() Patterns {
 
 	if len(c.days) >= 2*changePeriodDays {
 		p.Changes = c.changes()
+		p.Trends = c.trends()
 	}
 	return p
+}
+
+// trends compares the first and second half of the complete days of the range and
+// correlates each daily value with the day's position.
+func (c *computation) trends() Trends {
+	var complete []int // indexes of complete days, in order
+	for i, d := range c.days {
+		if d.complete {
+			complete = append(complete, i)
+		}
+	}
+	half := len(complete) / 2
+	out := Trends{HalfDays: half, Metrics: []Trend{}}
+	feeding, sleep := c.feeding(), c.sleep()
+	windows := make([][]int, len(c.days))
+	for _, w := range c.windowsEndingIn(c.from, c.to) {
+		if i := c.dayIndex(w.End); i >= 0 {
+			windows[i] = append(windows[i], w.Duration)
+		}
+	}
+
+	metric := func(name string, value func(i int) (int, bool)) Trend {
+		t := Trend{Metric: name, Direction: "none"}
+		var xs, ys, first, second []int
+		for k, i := range complete {
+			v, ok := value(i)
+			if !ok {
+				continue
+			}
+			xs, ys = append(xs, i), append(ys, v)
+			if k < half {
+				first = append(first, v)
+			}
+			if k >= len(complete)-half {
+				second = append(second, v)
+			}
+		}
+		t.SampleSize, t.SampleFirst, t.SampleSecond = len(ys), len(first), len(second)
+		if len(first) >= minTrendHalf && len(second) >= minTrendHalf {
+			t.First, t.Second = intPtr(median(first)), intPtr(median(second))
+		}
+		if len(ys) >= minTrendDays {
+			if rho, ok := spearmanX1000(xs, ys); ok {
+				t.SpearmanX1000 = &rho
+				if rho*rho*(len(ys)-1) >= trendThreshold {
+					t.Direction = "up"
+					if rho < 0 {
+						t.Direction = "down"
+					}
+				}
+			}
+		}
+		return t
+	}
+	slept := func(get func(SleepDay) int) func(int) (int, bool) {
+		return func(i int) (int, bool) {
+			if sleep.Daily[i].TotalS == 0 {
+				return 0, false
+			}
+			return get(sleep.Daily[i]), true
+		}
+	}
+	fed := func(get func(FeedingDay) int) func(int) (int, bool) {
+		return func(i int) (int, bool) {
+			if feeding.Daily[i].Feeds == 0 {
+				return 0, false
+			}
+			return get(feeding.Daily[i]), true
+		}
+	}
+	out.Metrics = append(out.Metrics,
+		metric("daily_sleep_s", slept(func(d SleepDay) int { return d.TotalS })),
+		metric("night_sleep_s", slept(func(d SleepDay) int { return d.NightS })),
+		metric("day_sleep_s", slept(func(d SleepDay) int { return d.DayS })),
+		metric("naps_per_day", slept(func(d SleepDay) int { return d.Naps })),
+		metric("wake_window_median_s", func(i int) (int, bool) {
+			if len(windows[i]) == 0 {
+				return 0, false
+			}
+			return median(windows[i]), true
+		}),
+		metric("daily_intake_ml", fed(func(d FeedingDay) int { return d.TotalMl })),
+		metric("feeds_per_day", fed(func(d FeedingDay) int { return d.Feeds })),
+		metric("ml_per_feed", fed(func(d FeedingDay) int { return meanOf(d.TotalMl, d.Feeds) })),
+	)
+	return out
 }
 
 // changes compares the last seven days of the range with the seven before them.

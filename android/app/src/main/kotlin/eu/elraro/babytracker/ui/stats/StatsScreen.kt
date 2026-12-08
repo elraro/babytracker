@@ -112,6 +112,7 @@ fun StatsContent(
                 SleepCard(stats.sleep, formatters) { onOpenDayByDay(ChartMode.SLEEP) }
                 WakeWindowsCard(stats.wakeWindows)
                 PatternsCard(stats.patterns, formatters)
+                TrendsCard(stats.patterns.trends, stats.range, formatters)
                 DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }
                 GrowthCard(state.growth, formatters)
                 aiCard()
@@ -205,7 +206,7 @@ private fun aiKindLabel(kind: String): Int =
 // ---- building blocks ----
 
 @Composable
-private fun StatsCard(
+internal fun StatsCard(
     @StringRes title: Int,
     content: @Composable () -> Unit,
 ) {
@@ -223,7 +224,7 @@ private fun StatsCard(
 
 /** A labelled figure. A null [value] is shown as "not enough data", never as zero. */
 @Composable
-private fun Figure(
+internal fun Figure(
     label: String,
     value: String?,
     detail: String? = null,
@@ -249,13 +250,13 @@ private fun Figure(
 }
 
 @Composable
-private fun seconds(value: Int): String = durationText(Duration.ofSeconds(value.toLong()))
+internal fun seconds(value: Int): String = durationText(Duration.ofSeconds(value.toLong()))
 
 @Composable
-private fun ml(value: Int): String = stringResource(R.string.amount_ml, value)
+internal fun ml(value: Int): String = stringResource(R.string.amount_ml, value)
 
 @Composable
-private fun sample(count: Int): String = pluralStringResource(R.plurals.stats_sample, count, count)
+internal fun sample(count: Int): String = pluralStringResource(R.plurals.stats_sample, count, count)
 
 /** "1 h 42 min (usually 1 h 31 min – 1 h 55 min)", or null below the minimum sample. */
 @Composable

@@ -32,6 +32,9 @@ func percentile(sorted []int, pct int) int {
 	return sorted[lo] + (2*diff*frac+100)/200
 }
 
+// meanOf is sum/n for non-negative sum, rounded half up, as meanHalfUp. n must be positive.
+func meanOf(sum, n int) int { return (2*sum + n) / (2 * n) }
+
 func sortedCopy(xs []int) []int {
 	out := append([]int(nil), xs...)
 	sort.Ints(out)

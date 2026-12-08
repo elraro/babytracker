@@ -79,7 +79,7 @@ Built on the server from the Go statistics engine. Structured JSON, three parts:
   },
   "calculated": {         // output of docs/STATISTICS.md, each with sample_size
     "feeding": { "…": "…" }, "sleep": { "…": "…" }, "wake_windows": { "…": "…" },
-    "patterns": [ { "…": "…" } ], "changes": [ { "…": "…" } ]
+    "patterns": { "…": "…", "changes": [ "…" ], "trends": { "half_days": 15, "metrics": [ "…" ] } }
   },
   "prediction": { "…": "next-sleep output incl. basis, or null" }
 }

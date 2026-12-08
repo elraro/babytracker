@@ -6792,7 +6792,92 @@
      "sample_recent": 6,
      "sample_previous": 7
     }
-   ]
+   ],
+   "trends": {
+    "half_days": 14,
+    "metrics": [
+     {
+      "metric": "daily_sleep_s",
+      "first": 52200,
+      "second": 50040,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": -407,
+      "direction": "none",
+      "sample_size": 29
+     },
+     {
+      "metric": "night_sleep_s",
+      "first": 41760,
+      "second": 40380,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": -481,
+      "direction": "down",
+      "sample_size": 29
+     },
+     {
+      "metric": "day_sleep_s",
+      "first": 10080,
+      "second": 10350,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": -95,
+      "direction": "none",
+      "sample_size": 29
+     },
+     {
+      "metric": "naps_per_day",
+      "first": 3,
+      "second": 3,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": 24,
+      "direction": "none",
+      "sample_size": 29
+     },
+     {
+      "metric": "wake_window_median_s",
+      "first": 8250,
+      "second": 8895,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": 525,
+      "direction": "up",
+      "sample_size": 29
+     },
+     {
+      "metric": "daily_intake_ml",
+      "first": 770,
+      "second": 795,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": 207,
+      "direction": "none",
+      "sample_size": 29
+     },
+     {
+      "metric": "feeds_per_day",
+      "first": 5,
+      "second": 6,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": 280,
+      "direction": "none",
+      "sample_size": 29
+     },
+     {
+      "metric": "ml_per_feed",
+      "first": 148,
+      "second": 141,
+      "sample_first": 14,
+      "sample_second": 14,
+      "spearman_x1000": -194,
+      "direction": "none",
+      "sample_size": 29
+     }
+    ]
+   }
   }
  }
 }

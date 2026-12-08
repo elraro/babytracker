@@ -210,6 +210,72 @@ func TestBasicDayByHand(t *testing.T) {
 	}
 }
 
+// TestTrendsByHand: 16 days, the last still in progress. One bottle a day at 09:00 local,
+// 100 ml on the first day and 10 ml more each day; nothing else.
+func TestTrendsByHand(t *testing.T) {
+	loc, _ := time.LoadLocation("Europe/Madrid")
+	in := Input{Timezone: "Europe/Madrid", End: "2026-10-16", Days: 16, Now: time.Date(2026, 10, 16, 12, 0, 0, 0, loc)}
+	for d := 0; d < 16; d++ {
+		if d == 7 {
+			continue // 8 October: no feeds (it is in neither half, and must not divide by zero)
+		}
+		ml := 100 + 10*d
+		in.Events = append(in.Events, Event{
+			ID: "b" + string(rune('a'+d)), Type: "bottle", Timezone: "Europe/Madrid",
+			StartedAt: time.Date(2026, 10, 1+d, 9, 0, 0, 0, loc).UTC(), AmountMl: &ml,
+		})
+	}
+	out, err := Compute(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr := out.Patterns.Trends
+	// 15 complete days: halves of 7 (1–7 October and 9–15 October), the 8th in neither.
+	if tr.HalfDays != 7 || len(tr.Metrics) != 8 {
+		t.Fatalf("trends = %+v", tr)
+	}
+	byName := map[string]Trend{}
+	for _, m := range tr.Metrics {
+		byName[m.Metric] = m
+	}
+	intake := byName["daily_intake_ml"]
+	// Medians: 4 October (130 ml) and 12 October (210 ml); strictly rising, so ρ = 1.
+	if *intake.First != 130 || *intake.Second != 210 || *intake.SpearmanX1000 != 1000 ||
+		intake.Direction != "up" || intake.SampleSize != 14 || intake.SampleFirst != 7 {
+		t.Errorf("daily intake = %+v", intake)
+	}
+	if perFeed := byName["ml_per_feed"]; *perFeed.Second != 210 || perFeed.Direction != "up" {
+		t.Errorf("ml per feed = %+v", perFeed)
+	}
+	// One feed every day: constant, so no correlation and no direction.
+	if feeds := byName["feeds_per_day"]; feeds.SpearmanX1000 != nil || feeds.Direction != "none" || *feeds.First != 1 {
+		t.Errorf("feeds per day = %+v", feeds)
+	}
+	// No sleep recorded: no days, nothing to report.
+	if sleep := byName["daily_sleep_s"]; sleep.SampleSize != 0 || sleep.First != nil || sleep.SpearmanX1000 != nil {
+		t.Errorf("daily sleep = %+v", sleep)
+	}
+
+	// Too short a range: no trends.
+	in.Days = 13
+	out, _ = Compute(in)
+	if out.Patterns.Trends.HalfDays != 0 || len(out.Patterns.Trends.Metrics) != 0 {
+		t.Errorf("13-day trends = %+v", out.Patterns.Trends)
+	}
+}
+
+func TestTrendThreshold(t *testing.T) {
+	// |ρ|·√(n−1) ≥ 2.5: over 14 days ρ = 0.694 passes, 0.693 does not.
+	for _, tc := range []struct {
+		rho, n int
+		want   bool
+	}{{694, 14, true}, {693, 14, false}, {465, 30, true}, {464, 30, false}} {
+		if got := tc.rho*tc.rho*(tc.n-1) >= trendThreshold; got != tc.want {
+			t.Errorf("ρ=%d n=%d: %v", tc.rho, tc.n, got)
+		}
+	}
+}
+
 func TestDaylightSavingDays(t *testing.T) {
 	f, _ := loadFixture(t, "dst_autumn")
 	out, err := Compute(f.Input)

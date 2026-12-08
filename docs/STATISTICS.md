@@ -117,6 +117,41 @@ association.
 The UI text for these labels says "associated with" and includes a fixed note that
 this does not show cause.
 
+### Trends over the range (`patterns.trends`)
+
+Only for ranges of 14 days or more. Each metric is one value per **complete** day of the
+range, taken only on days where it exists:
+
+| Metric | Value of a day | Days used |
+|---|---|---|
+| `daily_sleep_s` | total sleep (§6) | days with any sleep |
+| `night_sleep_s` | night sleep | days with any sleep |
+| `day_sleep_s` | daytime sleep | days with any sleep |
+| `naps_per_day` | naps (§6) | days with any sleep |
+| `wake_window_median_s` | median of the wake windows ending in the day (§7) | days with ≥ 1 window |
+| `daily_intake_ml` | Σ ml (§4) | days with ≥ 1 feed |
+| `feeds_per_day` | feeds | days with ≥ 1 feed |
+| `ml_per_feed` | Σ ml / feeds, rounded half up | days with ≥ 1 feed |
+
+`half_days` = ⌊complete days / 2⌋. The *first half* is the first `half_days` complete days
+of the range, the *second half* the last `half_days` (the middle day of an odd count is in
+neither). Per metric:
+
+- `first`, `second` — median of the values in each half; `null` unless both halves have
+  at least 5 values (`sample_first`, `sample_second`).
+- `spearman_x1000` — ρ between the day's position in the range and its value, over every
+  day with a value (`sample_size`); `null` below 10 days or when either is constant.
+- `direction` — `up` or `down` (the sign of ρ) when |ρ|·√(n − 1) ≥ 2.5, computed in
+  integers as `ρ×1000² · (n − 1) ≥ 6 250 000`; otherwise `none`. That is roughly
+  |ρ| ≥ 0.69 over 14 days and ≥ 0.46 over 30: eight measures are tested at once, so the bar
+  is set high enough that a pattern of chance rarely shows as a change.
+
+A trend says that a measure moved with time in the records, not why. The UI shows the two
+medians side by side, says "rising", "falling" or "no clear change", and repeats that
+with many measures one may still look like a change by chance and that this is not a
+medical assessment. No dates go into the result (the AI receives it): the app derives the
+halves' dates from `range`.
+
 ## 9. Next-sleep prediction (v1)
 
 Implemented by `server/internal/predict` and `android/stats/NextSleep.kt`; fixtures in
