@@ -13,10 +13,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -28,6 +30,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.data.session.Account
+import eu.elraro.babytracker.surfaces.LaunchRequests
 import eu.elraro.babytracker.ui.settings.SettingsScreen
 import eu.elraro.babytracker.ui.stats.ChartMode
 import eu.elraro.babytracker.ui.stats.SleepChartScreen
@@ -73,6 +76,17 @@ fun HomeScreen(account: Account) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
+    // A launcher shortcut or a widget button is handled on Today, wherever the app was.
+    val launch by LaunchRequests.request.collectAsStateWithLifecycle()
+    LaunchedEffect(launch) {
+        if (launch != null) {
+            navController.navigate(TodayRoute) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     Scaffold(
         bottomBar = {

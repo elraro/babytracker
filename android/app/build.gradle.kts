@@ -24,6 +24,14 @@ android {
         androidResources.localeFilters += listOf("en", "es")
     }
 
+    // The app switches language itself (Settings, and text shown outside the app), so an app
+    // bundle must keep every language in the base APK rather than split them by device.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     // The release key is never in the repository. CI writes it from secrets and passes these
     // variables (docs/ARCHITECTURE.md §12); without them `assembleRelease` stays unsigned.
     val releaseStore = providers.environmentVariable("BT_SIGNING_STORE_FILE").orNull

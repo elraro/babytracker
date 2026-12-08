@@ -66,6 +66,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
     accountViewModel: AccountViewModel = hiltViewModel(),
+    notificationsViewModel: NotificationsViewModel = hiltViewModel(),
 ) {
     var language by remember { mutableStateOf(AppLanguage.current()) }
     val sync by viewModel.syncStatus.collectAsStateWithLifecycle()
@@ -74,6 +75,7 @@ fun SettingsScreen(
     val baby by viewModel.baby.collectAsStateWithLifecycle()
     val invite by viewModel.invite.collectAsStateWithLifecycle()
     val export = rememberExport(viewModel::exportCsv)
+    val notifications by notificationsViewModel.settings.collectAsStateWithLifecycle()
     SettingsContent(
         account = account,
         language = language,
@@ -99,6 +101,16 @@ fun SettingsScreen(
             ),
         modifier = modifier,
         export = export.state,
+        notifications = {
+            NotificationsSection(
+                notifications,
+                NotificationActions(
+                    onSleepNotification = notificationsViewModel::setSleepNotification,
+                    onBottleReminder = notificationsViewModel::setBottleReminderMinutes,
+                    onSleepReminder = notificationsViewModel::setSleepReminder,
+                ),
+            )
+        },
     )
     invite?.let { InviteDialog(it, onDismiss = viewModel::dismissInvite) }
     val devices by accountViewModel.devices.collectAsStateWithLifecycle()
@@ -133,6 +145,7 @@ fun SettingsContent(
     actions: SettingsActions,
     modifier: Modifier = Modifier,
     export: ExportState = ExportState.IDLE,
+    notifications: @Composable () -> Unit = {},
 ) {
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -155,6 +168,12 @@ fun SettingsContent(
         if (baby != null) {
             SectionTitle(R.string.settings_baby)
             BabySection(baby, actions.onSaveBaby)
+            HorizontalDivider()
+        }
+
+        if (baby != null) {
+            SectionTitle(R.string.settings_notifications)
+            notifications()
             HorizontalDivider()
         }
 

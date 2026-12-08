@@ -71,6 +71,8 @@ import eu.elraro.babytracker.domain.TimelineKind
 import eu.elraro.babytracker.domain.TimelineRow
 import eu.elraro.babytracker.stats.KIND_NIGHT
 import eu.elraro.babytracker.stats.NextSleepEstimate
+import eu.elraro.babytracker.surfaces.LaunchRequests
+import eu.elraro.babytracker.surfaces.QuickLaunch
 import eu.elraro.babytracker.ui.common.EmptyState
 import eu.elraro.babytracker.ui.common.Formatters
 import eu.elraro.babytracker.ui.common.PrimaryActionHeight
@@ -92,6 +94,20 @@ fun TodayScreen(
     var sheet by rememberSaveable { mutableStateOf(QuickSheet.NONE) }
 
     Messages(state.message, snackbar, onUndo = viewModel::undoDelete, onShown = viewModel::messageShown)
+
+    // A launcher shortcut or a widget button: open its action once the baby is known.
+    val launch by LaunchRequests.request.collectAsStateWithLifecycle()
+    val babyKnown = state.baby != null
+    LaunchedEffect(launch, babyKnown) {
+        val request = launch ?: return@LaunchedEffect
+        if (!babyKnown) return@LaunchedEffect
+        when (request) {
+            QuickLaunch.BOTTLE -> sheet = QuickSheet.BOTTLE
+            QuickLaunch.DIAPER -> sheet = QuickSheet.DIAPER
+            QuickLaunch.SLEEP -> if (state.openSleep != null) viewModel.endSleep() else viewModel.startSleep()
+        }
+        LaunchRequests.consume(request)
+    }
 
     Scaffold(
         modifier = modifier,

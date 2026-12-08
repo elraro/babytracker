@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widget: the latest records and three one-tap buttons. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/widget_bottle"
+        style="@style/BabyWidgetLine" />
+
+    <TextView
+        android:id="@+id/widget_diaper"
+        style="@style/BabyWidgetLine" />
+
+    <TextView
+        android:id="@+id/widget_sleep"
+        style="@style/BabyWidgetLine" />
+
+    <TextView
+        android:id="@+id/widget_next"
+        style="@style/BabyWidgetLine"
+        android:textColor="@color/widget_muted" />
+
+    <LinearLayout
+        android:id="@+id/widget_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/widget_action_bottle"
+            style="@style/BabyWidgetButton"
+            android:layout_marginEnd="6dp"
+            android:text="@string/action_add_bottle" />
+
+        <Button
+            android:id="@+id/widget_action_diaper"
+            style="@style/BabyWidgetButton"
+            android:layout_marginEnd="6dp"
+            android:text="@string/action_add_diaper" />
+
+        <Button
+            android:id="@+id/widget_action_sleep"
+            style="@style/BabyWidgetButton"
+            android:text="@string/action_sleep" />
+    </LinearLayout>
+</LinearLayout>

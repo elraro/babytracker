@@ -188,8 +188,40 @@ can skip them.
 - Sleep records that overlap another one — possible only when two phones recorded the
   same sleep offline — carry a red line asking to correct one of them.
 - Settings holds the baby's profile (name, date of birth, notes), language, sync status,
-  the AI consent switch and the account. Statistics ends with a growth card (latest
+  notifications and reminders, the AI consent switch and the account. Statistics ends with a growth card (latest
   values, change since the previous weighing, weight bars; no percentiles).
+
+### Outside the app (`surfaces/`)
+
+Everything here reads Room through `SurfaceSource` (the first baby, as on Today) and writes
+only through `EventRepository`. `Surfaces`, started by the `Application`, follows that state
+while the process lives (debounced 300 ms), so a change from this phone or from sync
+refreshes all of them; the process also starts for the periodic sync, the widget's
+30-minute update, a button and after a restart (`RestartReceiver`).
+
+- **Launcher shortcuts** (long-press the icon): Bottle, Diaper, Sleep/wake. Published from
+  code, because the staging build has another package. They open Today with the bottle or
+  diaper choices, or start/end the sleep — the same taps as in the app.
+- **Quick Settings tile** *Baby asleep*: on while a sleep is open; tapping starts or ends it.
+- **Home-screen widget** (`RemoteViews`, no Glance): last bottle, last diaper, asleep/awake
+  since, the next-sleep window when the estimate is `ok`; buttons Bottle and Diaper open the
+  app's choices, Sleep/Wake acts directly. Theme colours from resources (system dynamic
+  colours on Android 12+), light and dark.
+- **Notifications** (local only, decision D11), each off until turned on in Settings, per
+  phone (not synced; signing out turns them off). Turning one on asks for the Android 13+
+  permission.
+  - *While asleep*: silent ongoing notification with the elapsed time and *Woke up*. It
+    shows no name or notes, so it is visible on the lock screen.
+  - *Bottle reminder*: 2–4 h after the last bottle, whoever logged it.
+  - *Sleep reminder*: when the estimated next-sleep window opens (status `ok` only), worded
+    as an estimate.
+  Reminders use inexact `AlarmManager` alarms (no exact-alarm permission; Doze may delay
+  them a few minutes), are planned again after every change, and are checked again when
+  they go off (`ReminderPlan.stillDue`): never while the baby is asleep, not after the
+  other parent logged a bottle, not more than an hour late.
+
+Text outside the app follows the language chosen in Settings (`AppText`, also before
+Android 13). Because the app switches language itself, app-bundle language splits are off.
 
 ### Sync triggers
 
@@ -303,7 +335,7 @@ for the record.
 | D8 | Multiple babies | Model and API support several; UI shows a baby switcher only when there is more than one. | Single baby hard-coded. |
 | D9 | AI on/off scope | **Family-level** setting stored on the server, off by default, changeable only online. The data is the family's, so consent is too. | Per-user or per-device toggle. |
 | D10 | Server URL | Entered on the login screen (self-hosted), with a build-time default. | Compiled in only. |
-| D11 | Notifications | The spec lists them under localization but defines none. **None in v1.** Candidate later: local-only "nap window opening" reminder. | — |
+| D11 | Notifications | The spec lists them under localization but defines none. **Local only**, each off by default and chosen per phone: sleep in progress, bottle reminder, next-sleep window (§5 *Outside the app*). No push service. | Push from the server (needs FCM; rejected by §12 of AGENTS.md). |
 | D12 | Realtime between phones | 30 s foreground polling, no FCM. | Server-sent events later if polling feels slow. |
 
 ## 11. Build variants (Android)
@@ -339,6 +371,9 @@ local data, and installed again.
   shows the first one and has no switcher or "add another baby".
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.
 - **Next-sleep backtest** (docs/STATISTICS.md §9) is not built.
+- **Widget, tile, shortcuts and notifications** are tested under Robolectric (state,
+  alarms, notification contents, widget text) and the widget was rendered there; none has
+  been tried on a phone or launcher yet.
 - **Instrumented UI tests**: none. Screens were checked by hand on an emulator
   (API 34), in English and Spanish, light and dark.
 

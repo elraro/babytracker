@@ -3,6 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Local notifications only (sleep in progress, reminders); asked for in Settings. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reminder alarms are lost on restart; the app plans them again. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".BabyTrackerApp"
@@ -26,6 +30,50 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Notification and widget buttons; only this app's PendingIntents reach them. -->
+        <receiver
+            android:name=".surfaces.QuickActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".surfaces.ReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".surfaces.RestartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Exported because the launcher binds to it; it only shows records and takes the two buttons. -->
+        <receiver
+            android:name=".surfaces.BabyWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_baby_info" />
+        </receiver>
+
+        <!-- Only the system can bind to it (BIND_QUICK_SETTINGS_TILE). -->
+        <service
+            android:name=".surfaces.SleepTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_sleep"
+            android:label="@string/tile_sleep"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
 
         <!-- Lets the app share a chart image it wrote to its cache (ChartShare). -->
         <provider

@@ -1,0 +1,90 @@
+package eu.elraro.babytracker.surfaces
+
+import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.data.session.SessionState
+import eu.elraro.babytracker.data.session.SessionStore
+import eu.elraro.babytracker.domain.Event
+import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.TimeSource
+import eu.elraro.babytracker.stats.NextSleep
+import eu.elraro.babytracker.stats.NextSleepEstimate
+import eu.elraro.babytracker.stats.NextSleepInput
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import java.time.Duration
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** What the widget, the notifications, the tile and the reminders show: read from Room only. */
+data class SurfaceState(
+    val signedIn: Boolean = false,
+    /** The first baby, as everywhere in the app; null before one exists. */
+    val babyId: String? = null,
+    val lastBottle: Event? = null,
+    val lastDiaper: Event? = null,
+    val openSleep: Event? = null,
+    val lastSleep: Event? = null,
+    val nextSleep: NextSleepEstimate? = null,
+    val settings: SurfaceSettings = SurfaceSettings(),
+) {
+    val ready: Boolean get() = signedIn && babyId != null
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@Singleton
+class SurfaceSource
+    @Inject
+    constructor(
+        private val session: SessionStore,
+        private val babies: BabyRepository,
+        private val events: EventRepository,
+        private val settings: SurfaceSettingsStore,
+        private val time: TimeSource,
+    ) {
+        /** Changes whenever any of its parts does, wherever the change came from (this phone or sync). */
+        val state: Flow<SurfaceState> =
+            combine(
+                session.state.map { it is SessionState.SignedIn }.distinctUntilChanged(),
+                babies.observeAll().map { it.firstOrNull()?.id }.distinctUntilChanged(),
+                settings.settings,
+            ) { signedIn, babyId, settings -> Triple(signedIn, babyId, settings) }
+                .flatMapLatest { (signedIn, babyId, settings) ->
+                    if (!signedIn ||
+                        babyId == null
+                    ) {
+                        return@flatMapLatest flowOf(SurfaceState(signedIn, babyId, settings = settings))
+                    }
+                    combine(
+                        events.observeLatest(babyId, EventType.BOTTLE),
+                        events.observeLatest(babyId, EventType.DIAPER),
+                        events.observeOpenSleep(babyId),
+                        events.observeLatest(babyId, EventType.SLEEP),
+                        nextSleep(babyId),
+                    ) { bottle, diaper, open, last, next ->
+                        SurfaceState(true, babyId, bottle, diaper, open, last, next, settings)
+                    }
+                }.distinctUntilChanged()
+
+        suspend fun snapshot(): SurfaceState = state.first()
+
+        private fun nextSleep(babyId: String): Flow<NextSleepEstimate?> {
+            val now = time.now()
+            return events
+                // Open-ended: the process may live for days, and every later record must count.
+                .observeForStats(babyId, now.minus(HISTORY), now.plus(FUTURE))
+                .map { NextSleep.estimate(NextSleepInput(time.zone().id, time.now(), it)) }
+        }
+
+        private companion object {
+            // The estimate looks back 30 days; two more so that the first windows are complete.
+            val HISTORY: Duration = Duration.ofDays(NextSleep.LOOKBACK_DAYS + 2L)
+            val FUTURE: Duration = Duration.ofDays(3650)
+        }
+    }

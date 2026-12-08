@@ -390,4 +390,37 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="error_current_password">The current password is not correct.</string>
     <string name="password_changed_title">Password changed</string>
     <string name="password_changed_body">Your other devices have been signed out. Use the new password to sign in on them.</string>
+
+    <!-- Outside the app: notifications, widget, tile, shortcuts -->
+    <string name="channel_sleep">Sleep in progress</string>
+    <string name="channel_sleep_description">Shown while a sleep is being timed, with a button to end it.</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_reminders_description">Reminders you turned on in Settings: time since the last bottle and the usual sleep window.</string>
+    <string name="notif_sleep_nap">Napping</string>
+    <string name="notif_sleep_night">Sleeping (night)</string>
+    <string name="notif_sleep_since">Since %1$s</string>
+    <string name="action_woke_up">Woke up</string>
+    <string name="notif_bottle_title">%1$s since the last bottle</string>
+    <string name="notif_bottle_text">Last bottle at %1$s, %2$d ml.</string>
+    <string name="notif_sleep_window_title">The usual time for the next sleep has come</string>
+    <string name="notif_sleep_window_text">Estimated %1$s–%2$s from past records. An estimate, not a schedule.</string>
+    <string name="widget_name">Baby Tracker</string>
+    <string name="widget_description">Latest bottle, diaper and sleep, with one-tap buttons.</string>
+    <string name="widget_open_app">Open the app to sign in and add your baby.</string>
+    <string name="widget_bottle">Bottle: %1$s · %2$d ml</string>
+    <string name="widget_diaper">Diaper: %1$s · %2$s</string>
+    <string name="widget_next">Next sleep: %1$s–%2$s</string>
+    <string name="tile_sleep">Baby asleep</string>
+    <string name="shortcut_sleep">Sleep / wake</string>
+    <string name="settings_notifications">Notifications and reminders</string>
+    <string name="settings_sleep_notification">Notification while asleep</string>
+    <string name="settings_sleep_notification_detail">Shows how long the baby has been asleep, with a Woke up button. Also on the lock screen; it shows no name.</string>
+    <string name="settings_bottle_reminder">Remind me after the last bottle</string>
+    <string name="settings_reminder_off">Off</string>
+    <string name="settings_reminder_hours">%1$s h</string>
+    <string name="settings_sleep_reminder">Remind me when the usual sleep time comes</string>
+    <string name="settings_sleep_reminder_detail">From the estimate on Today. Not while the baby is asleep.</string>
+    <string name="settings_notifications_note">Each phone chooses its own. Reminders are never shown while the baby is asleep.</string>
+    <string name="settings_notifications_blocked">Notifications are turned off for this app in Android settings.</string>
+    <string name="action_open_android_settings">Open Android settings</string>
 </resources>

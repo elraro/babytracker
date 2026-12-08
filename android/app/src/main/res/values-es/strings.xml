@@ -400,4 +400,37 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="error_current_password">La contraseña actual no es correcta.</string>
     <string name="password_changed_title">Contraseña cambiada</string>
     <string name="password_changed_body">Se ha cerrado la sesión de tus otros dispositivos. Entra en ellos con la contraseña nueva.</string>
+
+    <!-- Fuera de la app: notificaciones, widget, ajustes rápidos, accesos directos -->
+    <string name="channel_sleep">Sueño en curso</string>
+    <string name="channel_sleep_description">Se muestra mientras se cronometra un sueño, con un botón para terminarlo.</string>
+    <string name="channel_reminders">Recordatorios</string>
+    <string name="channel_reminders_description">Los recordatorios que activaste en Ajustes: tiempo desde el último biberón y la hora habitual de dormir.</string>
+    <string name="notif_sleep_nap">Durmiendo la siesta</string>
+    <string name="notif_sleep_night">Durmiendo (noche)</string>
+    <string name="notif_sleep_since">Desde las %1$s</string>
+    <string name="action_woke_up">Se ha despertado</string>
+    <string name="notif_bottle_title">%1$s desde el último biberón</string>
+    <string name="notif_bottle_text">Último biberón a las %1$s, %2$d ml.</string>
+    <string name="notif_sleep_window_title">Ha llegado la hora habitual del próximo sueño</string>
+    <string name="notif_sleep_window_text">Estimada entre %1$s y %2$s a partir de los registros. Es una estimación, no un horario.</string>
+    <string name="widget_name">Baby Tracker</string>
+    <string name="widget_description">Último biberón, pañal y sueño, con botones de un toque.</string>
+    <string name="widget_open_app">Abre la app para iniciar sesión y añadir a tu bebé.</string>
+    <string name="widget_bottle">Biberón: %1$s · %2$d ml</string>
+    <string name="widget_diaper">Pañal: %1$s · %2$s</string>
+    <string name="widget_next">Próximo sueño: %1$s–%2$s</string>
+    <string name="tile_sleep">Bebé dormido</string>
+    <string name="shortcut_sleep">Dormir / despertar</string>
+    <string name="settings_notifications">Notificaciones y recordatorios</string>
+    <string name="settings_sleep_notification">Notificación mientras duerme</string>
+    <string name="settings_sleep_notification_detail">Muestra cuánto lleva durmiendo, con un botón «Se ha despertado». También en la pantalla de bloqueo; no muestra ningún nombre.</string>
+    <string name="settings_bottle_reminder">Avisarme tras el último biberón</string>
+    <string name="settings_reminder_off">No</string>
+    <string name="settings_reminder_hours">%1$s h</string>
+    <string name="settings_sleep_reminder">Avisarme cuando llegue la hora habitual de dormir</string>
+    <string name="settings_sleep_reminder_detail">Según la estimación de Hoy. No mientras el bebé duerme.</string>
+    <string name="settings_notifications_note">Cada móvil elige los suyos. Los recordatorios nunca se muestran mientras el bebé duerme.</string>
+    <string name="settings_notifications_blocked">Las notificaciones de esta app están desactivadas en los ajustes de Android.</string>
+    <string name="action_open_android_settings">Abrir los ajustes de Android</string>
 </resources>
