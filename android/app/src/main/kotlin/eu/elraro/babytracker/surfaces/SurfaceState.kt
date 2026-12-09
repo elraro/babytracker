@@ -3,6 +3,7 @@ package eu.elraro.babytracker.surfaces
 import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.data.repository.namesWhenSeveral
 import eu.elraro.babytracker.data.session.SessionState
 import eu.elraro.babytracker.data.session.SessionStore
 import eu.elraro.babytracker.domain.Event
@@ -36,6 +37,8 @@ data class SurfaceState(
     val settings: SurfaceSettings = SurfaceSettings(),
     /** Medicines recorded in the last few days, for the medicine reminders. */
     val recentMedicines: List<Event> = emptyList(),
+    /** Each baby's name by ID when the family has more than one, for the medicine reminders. */
+    val babyNames: Map<String, String> = emptyMap(),
     /** Signed out on purpose (not an expired session, which keeps the account for the login form). */
     val signedOut: Boolean = false,
 ) {
@@ -60,13 +63,24 @@ class SurfaceSource
                 session.state.distinctUntilChanged(),
                 selection.baby.map { it?.id }.distinctUntilChanged(),
                 settings.settings,
-            ) { session, babyId, settings -> Triple(session, babyId, settings) }
-                .flatMapLatest { (session, babyId, settings) ->
+                selection.all.map(::namesWhenSeveral).distinctUntilChanged(),
+            ) { session, babyId, settings, names -> Parts(session, babyId, settings, names) }
+                .flatMapLatest { parts ->
+                    val session = parts.session
+                    val babyId = parts.babyId
+                    val settings = parts.settings
+                    val names = parts.babyNames
                     val signedIn = session is SessionState.SignedIn
                     if (!signedIn || babyId == null) {
                         val signedOut = session is SessionState.SignedOut && session.lastAccount == null
                         return@flatMapLatest flowOf(
-                            SurfaceState(signedIn, babyId, settings = settings, signedOut = signedOut),
+                            SurfaceState(
+                                signedIn,
+                                babyId,
+                                settings = settings,
+                                babyNames = names,
+                                signedOut = signedOut,
+                            ),
                         )
                     }
                     combine(
@@ -80,7 +94,7 @@ class SurfaceSource
                             ::Pair,
                         ),
                     ) { bottle, diaper, open, last, (next, medicines) ->
-                        SurfaceState(true, babyId, bottle, diaper, open, last, next, settings, medicines)
+                        SurfaceState(true, babyId, bottle, diaper, open, last, next, settings, medicines, names)
                     }
                 }.distinctUntilChanged()
 
@@ -112,3 +126,10 @@ class SurfaceSource
             val FUTURE: Duration = Duration.ofDays(3650)
         }
     }
+
+private data class Parts(
+    val session: SessionState,
+    val babyId: String?,
+    val settings: SurfaceSettings,
+    val babyNames: Map<String, String>,
+)

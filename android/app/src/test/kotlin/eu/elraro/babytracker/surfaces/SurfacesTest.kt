@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -191,6 +192,29 @@ class SurfacesTest {
                 shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.map { it.triggerAtMs },
             )
             assertNull(actions.medicineGiven(0))
+        }
+
+    @Test
+    fun `a reminder for the baby not shown still rings, names that baby, and only its dose withdraws it`() =
+        runBlocking {
+            val vera = signedInWithBaby()
+            val ada = babies.create("Ada", LocalDate.of(2026, 7, 2)).id
+            settings.updateMedicineReminders { listOf(MedicineReminder(ada, "Vitamin D", 11 * 60)) }
+            // Vera, the oldest, is shown; her dose does not count for Ada.
+            events.create(events.newEvent(vera, EventType.MEDICATION).copy(name = "Vitamin D"))
+            time.advance(Duration.ofMinutes(45))
+            val state =
+                await { it.babyId == vera && it.babyNames.size == 2 && it.settings.medicineReminders.size == 1 }
+            assertTrue(state.recentMedicines.isEmpty())
+            assertTrue(ReminderPlan.stillDue(ReminderKind.MEDICINE, state, time.now, time.zone()))
+            reminders.show(ReminderKind.MEDICINE, state, 0)
+            val title = posted(Notifications.ID_MEDICINE_REMINDER)?.extras?.getCharSequence(Notification.EXTRA_TITLE)
+            assertEquals("Medicine for Ada: Vitamin D", title.toString())
+
+            actions.medicineGiven(0)
+            val after = await { it.recentMedicines.size == 1 }
+            assertEquals(ada, after.recentMedicines.single().babyId)
+            assertFalse(ReminderPlan.stillDue(ReminderKind.MEDICINE, after, time.now, time.zone()))
         }
 
     @Test

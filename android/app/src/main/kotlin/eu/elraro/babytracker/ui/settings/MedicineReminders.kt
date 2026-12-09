@@ -39,6 +39,7 @@ import java.time.LocalTime
 internal fun MedicineReminders(
     reminders: List<MedicineReminder>,
     names: List<String>,
+    babyNames: Map<String, String>,
     onAdd: (name: String, minuteOfDay: Int) -> Unit,
     onRemove: (index: Int) -> Unit,
 ) {
@@ -56,6 +57,10 @@ internal fun MedicineReminders(
         val time = formatters.timeOfDay(reminder.minuteOfDay)
         ListItem(
             headlineContent = { Text(stringResource(R.string.settings_medicine_reminder_row, reminder.name, time)) },
+            supportingContent =
+                babyNames[reminder.babyId]?.let { baby ->
+                    { Text(stringResource(R.string.settings_medicine_reminder_for, baby)) }
+                },
             trailingContent = {
                 IconButton(onClick = { onRemove(index) }) {
                     Icon(

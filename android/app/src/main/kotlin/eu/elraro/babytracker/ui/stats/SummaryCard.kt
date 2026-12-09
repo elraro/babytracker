@@ -93,7 +93,12 @@ private fun PeriodRow(
             stringResource(R.string.stats_summary_spoken_value, stringResource(column.label), value ?: notEnough)
         }
     // Read as one item: "1–7 Mar. Feeds: 6.2. Bottle ml: 780…"
-    val description = stringResource(R.string.stats_summary_spoken, name, spoken.joinToString(". "))
+    val description =
+        stringResource(
+            R.string.stats_summary_spoken,
+            name,
+            spoken.joinToString(stringResource(R.string.stats_summary_spoken_separator)),
+        )
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }) {
         Text(name, style = MaterialTheme.typography.labelLarge)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -566,6 +566,8 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="report_breastfeed_length">Length of a breastfeed, median</string>
 
     <!-- Medicine reminders -->
+    <string name="notif_medicine_title_for">Medicine for %2$s: %1$s</string>
+    <string name="settings_medicine_reminder_for">For %1$s</string>
     <string name="notif_medicine_title">Medicine: %1$s</string>
     <string name="notif_medicine_text">Not recorded today yet.</string>
     <string name="action_medicine_given">Given</string>
@@ -622,6 +624,7 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="stats_summary_hours_minutes">%1$d h %2$02d</string>
     <string name="stats_summary_note">Only complete days count. A dash means fewer than 3 days with records of that kind.</string>
     <string name="stats_summary_spoken_value">%1$s: %2$s</string>
+    <string name="stats_summary_spoken_separator">".\u0020"</string>
     <string name="stats_summary_spoken">%1$s. %2$s</string>
 
     <!-- Import -->

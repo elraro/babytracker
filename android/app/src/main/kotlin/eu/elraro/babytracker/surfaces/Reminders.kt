@@ -105,8 +105,11 @@ class Reminders
                 ReminderKind.MEDICINE -> {
                     val reminder = state.settings.medicineReminders.getOrNull(slot) ?: return
                     builder
-                        .setContentTitle(text.getString(R.string.notif_medicine_title, reminder.name))
-                        .setContentText(text.getString(R.string.notif_medicine_text))
+                        .setContentTitle(
+                            state.babyNames[reminder.babyId]?.let { baby ->
+                                text.getString(R.string.notif_medicine_title_for, reminder.name, baby)
+                            } ?: text.getString(R.string.notif_medicine_title, reminder.name),
+                        ).setContentText(text.getString(R.string.notif_medicine_text))
                         .addAction(
                             R.drawable.ic_stat_reminder,
                             text.getString(R.string.action_medicine_given),

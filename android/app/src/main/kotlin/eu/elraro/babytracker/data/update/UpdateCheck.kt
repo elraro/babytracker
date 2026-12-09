@@ -115,15 +115,35 @@ class UpdateChecker(
         BuildConfig.VERSION_NAME,
     )
 
-    enum class Outcome { UP_TO_DATE, NEWER, FAILED }
+    /**
+     * [NO_RELEASE]: GitHub answered, but there is no usable release (none published yet, or not a
+     * version): asking again soon would not change that. [FAILED]: unreachable or a server error,
+     * worth one more try.
+     */
+    enum class Outcome { UP_TO_DATE, NEWER, NO_RELEASE, FAILED }
 
     suspend fun check(): Outcome {
-        val tag = latestTag() ?: return Outcome.FAILED
+        val tag =
+            when (val latest = latestTag()) {
+                Latest.Unreachable -> return Outcome.FAILED
+                Latest.None -> return Outcome.NO_RELEASE
+                is Latest.Tag -> latest.tag
+            }
         store.setLatest(tag)
         return if (Versions.newer(tag, installed)) Outcome.NEWER else Outcome.UP_TO_DATE
     }
 
-    private suspend fun latestTag(): String? =
+    private sealed interface Latest {
+        data class Tag(
+            val tag: String,
+        ) : Latest
+
+        data object None : Latest
+
+        data object Unreachable : Latest
+    }
+
+    private suspend fun latestTag(): Latest =
         withContext(Dispatchers.IO) {
             val request =
                 Request
@@ -134,7 +154,8 @@ class UpdateChecker(
                     .build()
             try {
                 client.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) return@withContext null
+                    if (response.code >= SERVER_ERROR) return@withContext Latest.Unreachable
+                    if (!response.isSuccessful) return@withContext Latest.None
                     val tag =
                         runCatching {
                             Json
@@ -144,15 +165,16 @@ class UpdateChecker(
                                 ?.contentOrNull
                         }.getOrNull()
                     // Only a version-shaped tag is kept: it ends up in a link and on screen.
-                    tag?.takeIf { Versions.parse(it) != null }
+                    tag?.takeIf { Versions.parse(it) != null }?.let(Latest::Tag) ?: Latest.None
                 }
             } catch (_: IOException) {
-                null
+                Latest.Unreachable
             }
         }
 
     companion object {
         private const val TIMEOUT_S = 20L
+        private const val SERVER_ERROR = 500
 
         /** The release page; built here, never taken from the response. */
         fun releasePage(tag: String): String = "https://github.com/${BuildConfig.UPDATE_REPOSITORY}/releases/tag/$tag"

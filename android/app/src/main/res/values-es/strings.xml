@@ -581,6 +581,8 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="report_breastfeed_length">Duración de una toma de pecho, mediana</string>
 
     <!-- Recordatorios de medicinas -->
+    <string name="notif_medicine_title_for">Medicina para %2$s: %1$s</string>
+    <string name="settings_medicine_reminder_for">Para %1$s</string>
     <string name="notif_medicine_title">Medicina: %1$s</string>
     <string name="notif_medicine_text">Aún no está anotada hoy.</string>
     <string name="action_medicine_given">Dada</string>
@@ -637,6 +639,7 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="stats_summary_hours_minutes">%1$d h %2$02d</string>
     <string name="stats_summary_note">Solo cuentan los días completos. Un guion indica que hay menos de 3 días con registros de ese tipo.</string>
     <string name="stats_summary_spoken_value">%1$s: %2$s</string>
+    <string name="stats_summary_spoken_separator">".\u0020"</string>
     <string name="stats_summary_spoken">%1$s. %2$s</string>
 
     <!-- Importar -->

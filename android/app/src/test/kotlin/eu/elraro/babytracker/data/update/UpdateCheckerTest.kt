@@ -87,11 +87,15 @@ class UpdateCheckerTest {
     @Test
     fun `errors, garbage and odd tags fail without storing anything`() =
         runBlocking {
+            // No release yet, or nothing usable: not worth retrying before the next daily run.
             reply("", code = 404)
-            assertEquals(UpdateChecker.Outcome.FAILED, checker.check())
+            assertEquals(UpdateChecker.Outcome.NO_RELEASE, checker.check())
             reply("not json")
-            assertEquals(UpdateChecker.Outcome.FAILED, checker.check())
+            assertEquals(UpdateChecker.Outcome.NO_RELEASE, checker.check())
             reply("""{"tag_name":"<script>"}""")
+            assertEquals(UpdateChecker.Outcome.NO_RELEASE, checker.check())
+            // A server error or no connection is worth one more try.
+            reply("", code = 503)
             assertEquals(UpdateChecker.Outcome.FAILED, checker.check())
             server.close()
             assertEquals(UpdateChecker.Outcome.FAILED, checker.check())

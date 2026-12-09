@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
+import eu.elraro.babytracker.data.repository.namesWhenSeveral
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.MAX_NAME_LENGTH
 import eu.elraro.babytracker.surfaces.MedicineReminder
@@ -13,6 +14,7 @@ import eu.elraro.babytracker.surfaces.SurfaceSettingsStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -34,6 +36,8 @@ class NotificationActions(
 data class MedicineChoices(
     val babyId: String? = null,
     val names: List<String> = emptyList(),
+    /** Each baby's name by ID when the family has more than one, so a reminder says whose it is. */
+    val babyNames: Map<String, String> = emptyMap(),
 )
 
 /** This phone's notification and reminder choices (not synced: each parent chooses). */
@@ -56,6 +60,8 @@ class NotificationsViewModel
                     } else {
                         lookups.observeNames(baby, EventType.MEDICATION).map { MedicineChoices(baby, it) }
                     }
+                }.combine(selection.all) { choices, babies ->
+                    choices.copy(babyNames = namesWhenSeveral(babies))
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MedicineChoices())
 
         fun addMedicineReminder(

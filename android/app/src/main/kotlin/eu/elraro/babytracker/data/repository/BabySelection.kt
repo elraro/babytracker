@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Each baby's name by ID, or nothing for a single baby: names only matter to tell babies apart. */
+fun namesWhenSeveral(babies: List<Baby>): Map<String, String> =
+    if (babies.size > 1) babies.associate { it.id to it.name } else emptyMap()
+
 /**
  * Which of the family's babies this phone is showing; per phone, not synced, so each parent
  * can look at a different baby. Everything that shows or records for "the baby" (screens,

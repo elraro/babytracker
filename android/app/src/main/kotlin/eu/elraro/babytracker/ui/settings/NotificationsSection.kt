@@ -116,6 +116,7 @@ fun NotificationsSection(
         MedicineReminders(
             reminders = settings.medicineReminders,
             names = medicines.names,
+            babyNames = medicines.babyNames,
             onAdd = { name, minute ->
                 ensurePermission()
                 actions.onAddMedicine(name, minute)

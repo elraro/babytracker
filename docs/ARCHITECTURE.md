@@ -113,7 +113,9 @@ That is what makes them deterministic and testable.
 | Settings | DataStore (Preferences) | Language is handled by the platform, see §8. |
 | Token storage | DataStore, values encrypted with an Android Keystore AES-GCM key | `security-crypto` is deprecated; this is the same mechanism without the dependency. |
 | Export | Settings → *Your data* → *Export all records* (`domain/EventsCsv.kt`) | Every live record of the baby as RFC 4180 CSV, built from Room on the phone, written to `cache/shared/` and offered through the share sheet (`ui/common/SharedFiles.kt`, the same `FileProvider` as the chart image). The first seven columns match `tools/sleep-chart/export.sh`, so the chart script reads it; local times are in each event's recorded zone, instants also in UTC. Notes are included (the screen says so) and a note starting with `= + - @` is prefixed with `'` so spreadsheets do not run it as a formula. |
-| Import | Settings → *Your data* → *Import records from a file* (`domain/EventsCsvReader.kt`, `EventRepository.import`) | Reads a file made by *Export* (columns by header name; instants from `started_at`/`ended_at`; the `'` added before formula-like text is removed) through the system file picker, at most 20 MB. Every record gets a new ID and is written like a typed one: validated, sleep overlaps refused, stored with its queued creation, all in one Room transaction, then one sync request. A record with the same type and start, to the second, as one already on the phone (or earlier in the file) is skipped, so importing a file twice, or on the other parent's phone, adds nothing. The screen reports how many were added, already there, or unusable. For moving a family's history to a new server; not a backup of the server (that is `deploy/`). |
+| Import | Settings → *Your data* → *Import records from a file* (`domain/EventsCsvReader.kt`, `EventRepository.import`) | Reads a file made by *Export* (columns by header name; instants from `started_at`/`ended_at`; the `'` added before formula-like text is removed) through the system file picker, at most 20 MB. Every record gets a new ID and is written like a typed one: validated, sleep overlaps refused, stored with its queued creation, all in one Room transaction, then one sync request. A record with the same type and start, to the second, as one already on the phone (or earlier in the file) is skipped, so importing a file twice adds nothing; on the other parent's phone it adds
+nothing once the first import has synced there (two imports made offline on two phones
+duplicate the records, to be deleted by hand). The screen reports how many were added, already there, or unusable. For moving a family's history to a new server; not a backup of the server (that is `deploy/`). |
 | Paediatrician report | Statistics → *Report for the paediatrician (PDF)* (`ui/stats/PediatricianReport.kt`, `ReportPdf.kt`) | An A4 PDF made on the phone with Android's `PdfDocument` (no library): the period, age and sex, the averages of the selected range exactly as the statistics engine reports them ("not enough data" stays so), the last 12 measurements and their WHO percentiles, and every vaccine and milestone recorded (date and name; up to 40 each). No baby's name, no notes, no other event list. Pages break as needed. Written to `cache/shared/` and offered through the share sheet like the CSV; nothing leaves the phone unless the user picks an app. |
 | Charts | Compose `Canvas` bar charts (`ui/stats/BarChart.kt`) | The statistics only need single-series bars; a chart library would be the largest dependency in the app for that. Each chart is one screen-reader element with a text summary; tapping or dragging across a chart shows the touched bar's label and value in its header. The Sleep, Feeding and Diapers cards open *Day by day* (`ui/stats/SleepChartScreen.kt`) in the matching view: every day since the first record as a 24-hour row, newest first, grouped by months of age. *Sleep* shows sleep, time awake between sleeps and bottles as dots; *Bottles* shows each bottle as a bar as tall as its share of the largest bottle on the chart, with the day's ml; *Diapers* shows wet on the upper half of the row and dirty on the lower half (so kind is told by position, not only colour), with the day's count. Its layout (`domain/SleepChart.kt`) draws records and computes no new statistic: sleeps are merged as in STATISTICS.md §6, gaps over 16 h are left blank (§7), positions are wall-clock time in the phone's zone, durations real time. Each row is one screen-reader element with the day's totals. Its share button draws the whole chart in the current view (up to 366 days) with Android `Canvas` in the colours and language on screen (`ui/stats/SleepChartImage.kt`), writes it to `cache/shared/` and opens the system share sheet through a `FileProvider` limited to that folder; nothing leaves the phone unless the user picks an app. |
 | Min / target / compile SDK | 26 / 36 / 37 | 26 gives `java.time` without desugaring; current AndroidX requires compiling against 37. |
@@ -236,14 +238,17 @@ Only a version-shaped `tag_name` (`v1.2.3`) is used; the link the app opens is b
 it, never taken from the response. A newer version than `BuildConfig.VERSION_NAME` posts one
 low-importance notification per release (channel *New versions*) and shows a line in
 Settings. The app never downloads or installs anything itself: the user opens the release
-page and installs the APK. Turning the check off cancels the jobs.
+page and installs the APK. Turning the check off cancels the jobs. Only an unreachable
+GitHub or a 5xx is retried (WorkManager back-off); a 404 (nothing published yet) or an
+unusable answer waits for the next daily run.
 
 Releases come from CI: pushing a tag `vX.Y.Z` builds the signed APK with
-`versionName = X.Y.Z` and publishes it as a GitHub Release with its SHA-256 (§11).
+`versionName = X.Y.Z` (the `v` is dropped) and publishes it as a GitHub Release with its SHA-256 (§11).
 
 ### Outside the app (`surfaces/`)
 
-Everything here reads Room through `SurfaceSource` (the first baby, as on Today) and writes
+Everything here reads Room through `SurfaceSource` (the baby shown on this phone, as on
+Today; medicine reminders for any baby they were set for) and writes
 only through `EventRepository`. `Surfaces`, started by the `Application`, follows that state
 while the process lives (debounced 300 ms), so a change from this phone or from sync
 refreshes all of them; the process also starts for the periodic sync, the widget's
@@ -433,7 +438,9 @@ local data, and installed again.
   API; the release job has not run yet (no tag has been pushed).
 - **Several babies** work as decided in D8, but the widget, tile, notifications and the
   sleep and bottle reminders follow the baby shown on that phone, one at a time; twins get
-  no combined widget. Tested in unit tests only.
+  no combined widget. Medicine reminders ring for the baby they were set for, and with
+  more than one baby their notification and Settings row name that baby. Tested in unit
+  and Robolectric tests only.
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.
 - **Paediatrician report**: its content is tested and its layout was drawn on bitmaps
   under Robolectric (which has no `PdfDocument`); the PDF file itself has not been

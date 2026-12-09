@@ -77,7 +77,8 @@ class UpdateWorker(
         if (!store.state.first().enabled) return Result.success()
         return when (deps.checker().check()) {
             UpdateChecker.Outcome.FAILED -> Result.retry()
-            UpdateChecker.Outcome.UP_TO_DATE -> Result.success()
+            // Nothing published (GitHub answers 404 until the first release): tomorrow's run asks again.
+            UpdateChecker.Outcome.UP_TO_DATE, UpdateChecker.Outcome.NO_RELEASE -> Result.success()
             UpdateChecker.Outcome.NEWER -> {
                 val state = store.state.first()
                 val tag = state.latest
