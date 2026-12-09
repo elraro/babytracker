@@ -118,7 +118,7 @@ fun DatePickerDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TimePickerDialog(
+internal fun TimePickerDialog(
     initial: LocalTime,
     is24Hour: Boolean,
     onDismiss: () -> Unit,

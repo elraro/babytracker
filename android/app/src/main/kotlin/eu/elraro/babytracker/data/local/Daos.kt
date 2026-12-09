@@ -70,6 +70,33 @@ interface EventDao {
     @Query(
         """
         SELECT * FROM events
+        WHERE baby_id = :babyId AND type = :type AND deleted_at IS NULL AND started_at >= :from
+        ORDER BY started_at, id
+        """,
+    )
+    fun observeSince(
+        babyId: String,
+        type: String,
+        from: Long,
+    ): Flow<List<EventEntity>>
+
+    /** The latest live event of [type] named [name], letters compared without case. */
+    @Query(
+        """
+        SELECT * FROM events
+        WHERE baby_id = :babyId AND type = :type AND deleted_at IS NULL AND lower(trim(name)) = lower(trim(:name))
+        ORDER BY started_at DESC, id DESC LIMIT 1
+        """,
+    )
+    suspend fun latestNamed(
+        babyId: String,
+        type: String,
+        name: String,
+    ): EventEntity?
+
+    @Query(
+        """
+        SELECT * FROM events
         WHERE baby_id = :babyId AND type = 'sleep' AND ended_at IS NULL AND deleted_at IS NULL
         ORDER BY started_at DESC, id DESC LIMIT 1
         """,

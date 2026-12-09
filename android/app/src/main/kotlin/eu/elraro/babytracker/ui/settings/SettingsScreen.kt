@@ -79,6 +79,7 @@ fun SettingsScreen(
     val invite by viewModel.invite.collectAsStateWithLifecycle()
     val export = rememberExport(viewModel::exportCsv)
     val notifications by notificationsViewModel.settings.collectAsStateWithLifecycle()
+    val medicines by notificationsViewModel.medicines.collectAsStateWithLifecycle()
     SettingsContent(
         account = account,
         language = language,
@@ -111,7 +112,10 @@ fun SettingsScreen(
                     onSleepNotification = notificationsViewModel::setSleepNotification,
                     onBottleReminder = notificationsViewModel::setBottleReminderMinutes,
                     onSleepReminder = notificationsViewModel::setSleepReminder,
+                    onAddMedicine = notificationsViewModel::addMedicineReminder,
+                    onRemoveMedicine = notificationsViewModel::removeMedicineReminder,
                 ),
+                medicines,
             )
         },
     )

@@ -224,10 +224,18 @@ refreshes all of them; the process also starts for the periodic sync, the widget
   - *Bottle reminder*: 2–4 h after the last bottle, whoever logged it.
   - *Sleep reminder*: when the estimated next-sleep window opens (status `ok` only), worded
     as an estimate.
+  - *Medicine reminders* (up to five, e.g. vitamin D): daily at a local time of day, for a
+    medicine name, unless a medicine of that name (compared without case or surrounding
+    spaces) is already recorded that local day, by either parent. *Given* records it now with
+    the dose it was last recorded with, through `EventRepository`. Stored with the baby's id
+    in this phone's settings: each parent sets their own; they are not synced.
   Reminders use inexact `AlarmManager` alarms (no exact-alarm permission; Doze may delay
-  them a few minutes), are planned again after every change, and are checked again when
-  they go off (`ReminderPlan.stillDue`): never while the baby is asleep, not after the
-  other parent logged a bottle, not more than an hour late.
+  them a few minutes), are planned again after every change and after every alarm (so that
+  tomorrow's dose has its alarm), and are checked again when they go off
+  (`ReminderPlan.stillDue`): bottle and sleep reminders never while the baby is asleep, not
+  after the other parent logged a bottle, not more than an hour late; a medicine reminder
+  also during a nap, up to six hours late. The time of day follows the phone's current zone
+  with calendar arithmetic (a time skipped by the spring clock change moves forward with it).
 
 Text outside the app follows the language chosen in Settings (`AppText`, also before
 Android 13). Because the app switches language itself, app-bundle language splits are off.
@@ -344,7 +352,7 @@ for the record.
 | D8 | Multiple babies | Model and API support several; UI shows a baby switcher only when there is more than one. | Single baby hard-coded. |
 | D9 | AI on/off scope | **Family-level** setting stored on the server, off by default, changeable only online. The data is the family's, so consent is too. | Per-user or per-device toggle. |
 | D10 | Server URL | Entered on the login screen (self-hosted), with a build-time default. | Compiled in only. |
-| D11 | Notifications | The spec lists them under localization but defines none. **Local only**, each off by default and chosen per phone: sleep in progress, bottle reminder, next-sleep window (§5 *Outside the app*). No push service. | Push from the server (needs FCM; rejected by §12 of AGENTS.md). |
+| D11 | Notifications | The spec lists them under localization but defines none. **Local only**, each off by default and chosen per phone: sleep in progress, bottle reminder, next-sleep window, daily medicine reminders (§5 *Outside the app*). No push service. | Push from the server (needs FCM; rejected by §12 of AGENTS.md). |
 | D12 | Realtime between phones | 30 s foreground polling, no FCM. | Server-sent events later if polling feels slow. |
 
 ## 11. Build variants (Android)

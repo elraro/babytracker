@@ -47,6 +47,7 @@ import eu.elraro.babytracker.ui.common.rememberFormatters
 fun NotificationsSection(
     settings: SurfaceSettings,
     actions: NotificationActions,
+    medicines: MedicineChoices = MedicineChoices(),
 ) {
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(Notifications.allowed(context)) }
@@ -110,6 +111,17 @@ fun NotificationsSection(
     ) {
         if (it) ensurePermission()
         actions.onSleepReminder(it)
+    }
+    if (medicines.babyId != null) {
+        MedicineReminders(
+            reminders = settings.medicineReminders,
+            names = medicines.names,
+            onAdd = { name, minute ->
+                ensurePermission()
+                actions.onAddMedicine(name, minute)
+            },
+            onRemove = actions.onRemoveMedicine,
+        )
     }
     Text(
         text = stringResource(R.string.settings_notifications_note),

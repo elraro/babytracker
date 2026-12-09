@@ -36,12 +36,28 @@ class QuickActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_WAKE -> work { actions.wake() }
             ACTION_TOGGLE_SLEEP -> work { actions.toggleSleep() }
+            ACTION_MEDICINE_GIVEN -> work { actions.medicineGiven(intent.getIntExtra(SLOT, -1)) }
         }
     }
 
     companion object {
         const val ACTION_WAKE = "eu.elraro.babytracker.action.WAKE"
         const val ACTION_TOGGLE_SLEEP = "eu.elraro.babytracker.action.TOGGLE_SLEEP"
+        const val ACTION_MEDICINE_GIVEN = "eu.elraro.babytracker.action.MEDICINE_GIVEN"
+        private const val SLOT = "slot"
+        private const val MEDICINE_REQUEST = 100
+
+        /** "Given" on a medicine reminder: one PendingIntent per slot. */
+        fun medicineGiven(
+            context: Context,
+            slot: Int,
+        ): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                MEDICINE_REQUEST + slot,
+                Intent(context, QuickActionReceiver::class.java).setAction(ACTION_MEDICINE_GIVEN).putExtra(SLOT, slot),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
 
         fun intent(
             context: Context,
@@ -65,21 +81,27 @@ class ReminderReceiver : BroadcastReceiver() {
 
     @Inject lateinit var time: TimeSource
 
+    @Inject lateinit var surfaces: Surfaces
+
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
         if (intent.action != ACTION) return
         val kind = ReminderKind.entries.firstOrNull { it.name == intent.getStringExtra(KIND) } ?: return
+        val slot = intent.getIntExtra(SLOT, 0)
         work {
             val state = source.snapshot()
-            if (ReminderPlan.stillDue(kind, state, time.now())) reminders.show(kind, state)
+            if (ReminderPlan.stillDue(kind, state, time.now(), time.zone(), slot)) reminders.show(kind, state, slot)
+            // Nothing in Room changes at a reminder's time: plan again, so that tomorrow's dose has its alarm.
+            surfaces.refreshNow()
         }
     }
 
     companion object {
         const val ACTION = "eu.elraro.babytracker.action.REMINDER"
         const val KIND = "kind"
+        const val SLOT = "slot"
     }
 }
 

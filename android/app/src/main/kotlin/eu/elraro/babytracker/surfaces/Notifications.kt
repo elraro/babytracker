@@ -23,6 +23,9 @@ object Notifications {
     const val ID_BOTTLE_REMINDER = 2
     const val ID_SLEEP_REMINDER = 3
 
+    /** Medicine reminders use this plus their slot (0 until [SurfaceSettings.MAX_MEDICINE_REMINDERS]). */
+    const val ID_MEDICINE_REMINDER = 10
+
     /** (Re)creates the channels; their names follow the app's language. */
     fun createChannels(base: Context) {
         val context = AppText.context(base)

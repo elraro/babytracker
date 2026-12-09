@@ -562,4 +562,16 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="stats_bottle_ml_per_day">Bottle milk per day</string>
     <string name="report_breast_per_day">Time at the breast per day, average</string>
     <string name="report_breastfeed_length">Length of a breastfeed, median</string>
+
+    <!-- Medicine reminders -->
+    <string name="notif_medicine_title">Medicine: %1$s</string>
+    <string name="notif_medicine_text">Not recorded today yet.</string>
+    <string name="action_medicine_given">Given</string>
+    <string name="settings_medicine_reminders">Medicine reminders</string>
+    <string name="settings_medicine_reminders_detail">Once a day at the time you choose, unless it is already recorded that day. Each phone sets its own.</string>
+    <string name="settings_medicine_reminder_row">%1$s · %2$s</string>
+    <string name="action_add_medicine_reminder">Add a reminder</string>
+    <string name="action_remove_medicine_reminder">Remove the reminder for %1$s</string>
+    <string name="medicine_reminder_title">New medicine reminder</string>
+    <string name="field_reminder_time">Time</string>
 </resources>

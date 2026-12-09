@@ -5,11 +5,12 @@ import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Read-only views of the events that the Today screen needs besides the timeline.
+ * Read-only views of the events that the Today screen and the reminders need besides the timeline.
  * Writes go through [EventRepository].
  */
 @Singleton
@@ -31,6 +32,22 @@ class EventLookups
 
         /** IDs of the food records that were the first time that food was eaten. */
         fun observeFirstFoods(babyId: String): Flow<Set<String>> = events.observeFirstFoods(babyId).map { it.toSet() }
+
+        suspend fun lastNamed(
+            babyId: String,
+            type: EventType,
+            name: String,
+        ): Event? = events.latestNamed(babyId, type.wire, name)?.toDomain()
+
+        /** Live events of [type] that started at or after [from], oldest first. */
+        fun observeSince(
+            babyId: String,
+            type: EventType,
+            from: Instant,
+        ): Flow<List<Event>> =
+            events.observeSince(babyId, type.wire, from.toEpochMilli()).map { rows ->
+                rows.mapNotNull { it.toDomain() }
+            }
 
         private companion object {
             const val MAX_SUGGESTED_NAMES = 8

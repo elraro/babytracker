@@ -29,24 +29,37 @@ class Reminders
         /** Replaces every pending alarm with [plan]. */
         fun schedule(plan: List<PlannedReminder>) {
             val manager = alarms ?: return
-            ReminderKind.entries.forEach { manager.cancel(alarm(it)) }
-            plan.forEach { manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it.at.toEpochMilli(), alarm(it.kind)) }
+            manager.cancel(alarm(ReminderKind.BOTTLE))
+            manager.cancel(alarm(ReminderKind.SLEEP))
+            // Every slot, so that a reminder removed in Settings stops too.
+            repeat(SurfaceSettings.MAX_MEDICINE_REMINDERS) { manager.cancel(alarm(ReminderKind.MEDICINE, it)) }
+            plan.forEach {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it.at.toEpochMilli(), alarm(it.kind, it.slot))
+            }
         }
 
         /** Removes reminders that no longer apply, e.g. after a bottle was logged. */
         fun withdraw(state: SurfaceState) {
             val now = time.now()
-            if (!ReminderPlan.stillDue(ReminderKind.BOTTLE, state, now)) {
+            val zone = time.zone()
+            if (!ReminderPlan.stillDue(ReminderKind.BOTTLE, state, now, zone)) {
                 Notifications.cancel(context, Notifications.ID_BOTTLE_REMINDER)
             }
-            if (!ReminderPlan.stillDue(ReminderKind.SLEEP, state, now)) {
+            if (!ReminderPlan.stillDue(ReminderKind.SLEEP, state, now, zone)) {
                 Notifications.cancel(context, Notifications.ID_SLEEP_REMINDER)
+            }
+            // Given (on this phone or the other), or removed: the notification goes.
+            repeat(SurfaceSettings.MAX_MEDICINE_REMINDERS) { slot ->
+                if (!ReminderPlan.stillDue(ReminderKind.MEDICINE, state, now, zone, slot)) {
+                    Notifications.cancel(context, Notifications.ID_MEDICINE_REMINDER + slot)
+                }
             }
         }
 
         fun show(
             kind: ReminderKind,
             state: SurfaceState,
+            slot: Int = 0,
         ) {
             val text = AppText.context(context)
             val formatters = AppText.formatters(text, time.zone())
@@ -89,17 +102,37 @@ class Reminders
                         )
                     Notifications.post(context, Notifications.ID_SLEEP_REMINDER, builder)
                 }
+                ReminderKind.MEDICINE -> {
+                    val reminder = state.settings.medicineReminders.getOrNull(slot) ?: return
+                    builder
+                        .setContentTitle(text.getString(R.string.notif_medicine_title, reminder.name))
+                        .setContentText(text.getString(R.string.notif_medicine_text))
+                        .addAction(
+                            R.drawable.ic_stat_reminder,
+                            text.getString(R.string.action_medicine_given),
+                            QuickActionReceiver.medicineGiven(context, slot),
+                        )
+                    Notifications.post(context, Notifications.ID_MEDICINE_REMINDER + slot, builder)
+                }
             }
         }
 
-        private fun alarm(kind: ReminderKind): PendingIntent =
+        private fun alarm(
+            kind: ReminderKind,
+            slot: Int = 0,
+        ): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
-                kind.ordinal,
-                Intent(
-                    context,
-                    ReminderReceiver::class.java,
-                ).setAction(ReminderReceiver.ACTION).putExtra(ReminderReceiver.KIND, kind.name),
+                // Bottle 0, sleep 1, medicines from MEDICINE_REQUEST on: one alarm each.
+                if (kind == ReminderKind.MEDICINE) MEDICINE_REQUEST + slot else kind.ordinal,
+                Intent(context, ReminderReceiver::class.java)
+                    .setAction(ReminderReceiver.ACTION)
+                    .putExtra(ReminderReceiver.KIND, kind.name)
+                    .putExtra(ReminderReceiver.SLOT, slot),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
+
+        private companion object {
+            const val MEDICINE_REQUEST = 10
+        }
     }

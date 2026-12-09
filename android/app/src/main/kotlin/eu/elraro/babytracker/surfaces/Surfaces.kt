@@ -48,7 +48,7 @@ class Surfaces
             // Signed out (not merely expired): the next account on this phone starts with everything off.
             if (state.signedOut && state.settings != SurfaceSettings()) settings.clear()
             sleepNotification.update(state)
-            reminders.schedule(ReminderPlan.plan(state, time.now()))
+            reminders.schedule(ReminderPlan.plan(state, time.now(), time.zone()))
             reminders.withdraw(state)
             widget.update(state)
             SleepTileService.requestUpdate(context)

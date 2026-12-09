@@ -1,6 +1,7 @@
 package eu.elraro.babytracker.surfaces
 
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.session.SessionState
 import eu.elraro.babytracker.data.session.SessionStore
@@ -33,6 +34,8 @@ data class SurfaceState(
     val lastSleep: Event? = null,
     val nextSleep: NextSleepEstimate? = null,
     val settings: SurfaceSettings = SurfaceSettings(),
+    /** Medicines recorded in the last few days, for the medicine reminders. */
+    val recentMedicines: List<Event> = emptyList(),
     /** Signed out on purpose (not an expired session, which keeps the account for the login form). */
     val signedOut: Boolean = false,
 ) {
@@ -47,6 +50,7 @@ class SurfaceSource
         private val session: SessionStore,
         private val babies: BabyRepository,
         private val events: EventRepository,
+        private val lookups: EventLookups,
         private val settings: SurfaceSettingsStore,
         private val time: TimeSource,
     ) {
@@ -70,9 +74,9 @@ class SurfaceSource
                         events.observeLatest(babyId, EventType.DIAPER),
                         events.observeOpenSleep(babyId),
                         events.observeLatest(babyId, EventType.SLEEP),
-                        nextSleep(babyId),
-                    ) { bottle, diaper, open, last, next ->
-                        SurfaceState(true, babyId, bottle, diaper, open, last, next, settings)
+                        combine(nextSleep(babyId), recentMedicines(babyId), ::Pair),
+                    ) { bottle, diaper, open, last, (next, medicines) ->
+                        SurfaceState(true, babyId, bottle, diaper, open, last, next, settings, medicines)
                     }
                 }.distinctUntilChanged()
 
@@ -86,7 +90,13 @@ class SurfaceSource
                 .map { NextSleep.estimate(NextSleepInput(time.zone().id, time.now(), it)) }
         }
 
+        /** A lower bound only: the process may live for days, and later records keep arriving. */
+        private fun recentMedicines(babyId: String): Flow<List<Event>> =
+            lookups.observeSince(babyId, EventType.MEDICATION, time.now().minus(MEDICINE_LOOKBACK))
+
         private companion object {
+            val MEDICINE_LOOKBACK: Duration = Duration.ofDays(2)
+
             // The estimate looks back 30 days; two more so that the first windows are complete.
             val HISTORY: Duration = Duration.ofDays(NextSleep.LOOKBACK_DAYS + 2L)
             val FUTURE: Duration = Duration.ofDays(3650)

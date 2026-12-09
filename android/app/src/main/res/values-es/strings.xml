@@ -577,4 +577,16 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="stats_bottle_ml_per_day">Biberón al día</string>
     <string name="report_breast_per_day">Pecho al día, media</string>
     <string name="report_breastfeed_length">Duración de una toma de pecho, mediana</string>
+
+    <!-- Recordatorios de medicinas -->
+    <string name="notif_medicine_title">Medicina: %1$s</string>
+    <string name="notif_medicine_text">Aún no está anotada hoy.</string>
+    <string name="action_medicine_given">Dada</string>
+    <string name="settings_medicine_reminders">Recordatorios de medicinas</string>
+    <string name="settings_medicine_reminders_detail">Una vez al día a la hora que elijas, salvo que ese día ya esté anotada. Cada móvil configura los suyos.</string>
+    <string name="settings_medicine_reminder_row">%1$s · %2$s</string>
+    <string name="action_add_medicine_reminder">Añadir un recordatorio</string>
+    <string name="action_remove_medicine_reminder">Quitar el recordatorio de %1$s</string>
+    <string name="medicine_reminder_title">Nuevo recordatorio de medicina</string>
+    <string name="field_reminder_time">Hora</string>
 </resources>

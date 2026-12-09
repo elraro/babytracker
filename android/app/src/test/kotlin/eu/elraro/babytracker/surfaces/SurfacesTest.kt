@@ -13,8 +13,10 @@ import eu.elraro.babytracker.FakeTime
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.TestBackend
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.SaveResult
+import eu.elraro.babytracker.domain.EventType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,6 +26,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -53,12 +56,13 @@ class SurfacesTest {
         SurfaceSettingsStore(
             PreferenceDataStoreFactory.create(scope = storeScope) { File(dir, "surfaces.preferences_pb") },
         )
-    private val source = SurfaceSource(backend.session, babies, events, settings, time)
+    private val lookups = EventLookups(backend.database)
+    private val source = SurfaceSource(backend.session, babies, events, lookups, settings, time)
     private val sleepNotification = SleepNotification(context, time)
     private val reminders = Reminders(context, time)
     private val widget = WidgetUpdater(context, time)
     private val surfaces = Surfaces(context, source, sleepNotification, reminders, widget, settings, time)
-    private val actions = QuickActions(source, events)
+    private val actions = QuickActions(source, events, lookups, time)
     private val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
 
     @Before
@@ -143,7 +147,7 @@ class SurfacesTest {
 
             time.advance(Duration.ofHours(3))
             val state = source.snapshot()
-            assertTrue(ReminderPlan.stillDue(ReminderKind.BOTTLE, state, time.now))
+            assertTrue(ReminderPlan.stillDue(ReminderKind.BOTTLE, state, time.now, time.zone()))
             reminders.show(ReminderKind.BOTTLE, state)
             val shown = requireNotNull(posted(Notifications.ID_BOTTLE_REMINDER))
             assertEquals(Notifications.CHANNEL_REMINDERS, shown.channelId)
@@ -153,6 +157,39 @@ class SurfacesTest {
             await { it.lastBottle?.amountMl == 90 }
             surfaces.refreshNow()
             assertNull(posted(Notifications.ID_BOTTLE_REMINDER))
+        }
+
+    @Test
+    fun `a medicine reminder is shown at its time, Given records it with the last dose and withdraws it`() =
+        runBlocking {
+            val baby = signedInWithBaby()
+            // Recorded yesterday with a dose; the reminder is at 11:00 (09:00Z), now is 10:15.
+            time.advance(Duration.ofDays(-1))
+            events.create(events.newEvent(baby, EventType.MEDICATION).copy(name = "Vitamin D", dose = "1 drop"))
+            time.advance(Duration.ofDays(1))
+            settings.updateMedicineReminders { listOf(MedicineReminder(baby, "vitamin d", 11 * 60)) }
+            await { it.settings.medicineReminders.size == 1 && it.recentMedicines.size == 1 }
+            surfaces.refreshNow()
+            val alarms = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms
+            assertEquals(listOf(Instant.parse("2026-10-08T09:00:00Z").toEpochMilli()), alarms.map { it.triggerAtMs })
+
+            time.advance(Duration.ofMinutes(45))
+            val state = source.snapshot()
+            assertTrue(ReminderPlan.stillDue(ReminderKind.MEDICINE, state, time.now, time.zone()))
+            reminders.show(ReminderKind.MEDICINE, state, 0)
+            assertNotNull(posted(Notifications.ID_MEDICINE_REMINDER))
+
+            actions.medicineGiven(0)
+            val after = await { it.recentMedicines.size == 2 }
+            assertEquals("1 drop", after.recentMedicines.last().dose)
+            surfaces.refreshNow()
+            assertNull(posted(Notifications.ID_MEDICINE_REMINDER))
+            // Tomorrow's alarm, and a second tap records nothing more.
+            assertEquals(
+                listOf(Instant.parse("2026-10-09T09:00:00Z").toEpochMilli()),
+                shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.map { it.triggerAtMs },
+            )
+            assertNull(actions.medicineGiven(0))
         }
 
     @Test
