@@ -51,6 +51,10 @@ fun RemoteEvent.toEntity() =
         notes = notes,
         version = version,
         deletedAt = millis(deletedAt),
+        breastSide = breastSide,
+        temperatureC10 = temperatureC10,
+        name = name,
+        dose = dose,
     )
 
 fun PendingMutationEntity.fields(): JsonObject =
@@ -100,6 +104,10 @@ private fun EventEntity.withField(
         "weight_g" -> copy(weightG = value.int())
         "height_mm" -> copy(heightMm = value.int())
         "head_mm" -> copy(headMm = value.int())
+        "breast_side" -> copy(breastSide = value.text())
+        "temperature_c10" -> copy(temperatureC10 = value.int())
+        "name" -> copy(name = value.text())
+        "dose" -> copy(dose = value.text())
         "notes" -> copy(notes = value.text())
         // baby_id and type cannot change after creation.
         else -> this

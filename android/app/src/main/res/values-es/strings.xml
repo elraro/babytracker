@@ -523,4 +523,43 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="report_percentiles">Percentiles de la OMS</string>
     <string name="report_percentile_note">Percentiles de las últimas medidas, según los patrones de crecimiento infantil de la OMS para su edad y sexo.</string>
     <string name="report_footer">Hecho con Baby Tracker el %1$s a partir de los registros de la familia, introducidos a mano. Es un resumen de lo registrado, no una valoración médica.</string>
+
+    <!-- Lactancia, medicamentos, temperatura, alimentos, hitos, vacunas -->
+    <string name="card_breastfeed">Pecho</string>
+    <string name="card_no_breastfeed">Sin tomas de pecho registradas</string>
+    <string name="breast_left">Izquierdo</string>
+    <string name="breast_right">Derecho</string>
+    <string name="breast_both">Ambos</string>
+    <string name="row_breast_left">Pecho izquierdo</string>
+    <string name="row_breast_right">Pecho derecho</string>
+    <string name="row_breast_both">Ambos pechos</string>
+    <string name="breastfeed_since">Desde: %1$s</string>
+    <string name="breastfeed_ongoing">en curso</string>
+    <string name="action_switch_breast">Cambiar de pecho</string>
+    <string name="action_end_breastfeed">Terminar</string>
+    <string name="action_start_left">Empezar con el izquierdo</string>
+    <string name="action_start_right">Empezar con el derecho</string>
+    <string name="action_add_past_breastfeed">Añadir una toma pasada</string>
+    <string name="filter_breastfeed">Pecho</string>
+    <string name="field_breast">Pecho</string>
+    <string name="row_medication">Medicamento</string>
+    <string name="row_temperature">Temperatura</string>
+    <string name="row_food">Alimento</string>
+    <string name="row_milestone">Hito</string>
+    <string name="row_vaccine">Vacuna</string>
+    <string name="action_add_medicine">Medicina</string>
+    <string name="action_more_records">Más…</string>
+    <string name="other_records_title">Añadir un registro</string>
+    <string name="field_medicine">Medicamento</string>
+    <string name="field_dose">Dosis (opcional)</string>
+    <string name="field_food">Alimento</string>
+    <string name="field_milestone">Qué ha pasado</string>
+    <string name="field_vaccine">Vacuna</string>
+    <string name="field_temperature">Temperatura (°C)</string>
+    <string name="error_temperature">Introduce una temperatura entre 30 y 45 °C.</string>
+    <string name="value_temperature">%1$s °C</string>
+    <string name="row_food_first">%1$s · primera vez</string>
+    <string name="row_milestone_value">Hito: %1$s</string>
+    <string name="row_vaccine_value">Vacuna: %1$s</string>
+    <string name="names_recent">Usados antes</string>
 </resources>

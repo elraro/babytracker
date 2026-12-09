@@ -6,9 +6,11 @@ import eu.elraro.babytracker.FakeTime
 import eu.elraro.babytracker.data.local.AppDatabase
 import eu.elraro.babytracker.data.local.PendingMutationEntity
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.SaveResult
 import eu.elraro.babytracker.data.repository.toEntity
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventProblem
@@ -43,6 +45,7 @@ class EventRepositoryTest {
     private val time = FakeTime()
     private var syncRequests = 0
     private val repo = EventRepository(db, time) { syncRequests++ }
+    private val lookups = EventLookups(db)
     private val baby = "baby-1"
 
     @After
@@ -375,5 +378,68 @@ class EventRepositoryTest {
                 SaveResult.Invalid(EventProblem.MEASUREMENT_OUT_OF_RANGE),
                 repo.create(weighing("2026-10-20", 20)),
             )
+        }
+
+    @Test
+    fun `switching sides ends the feed going on and starts the other side at the same moment`() =
+        runTest {
+            val left = repo.startBreastfeed(baby, BreastSide.LEFT).event()
+            time.advance(Duration.ofMinutes(12))
+            val right = repo.startBreastfeed(baby, BreastSide.RIGHT).event()
+            val ended = db.eventDao().get(left.id)!!
+            assertEquals(right.startedAt.toEpochMilli(), ended.endedAt)
+            assertEquals(right.id, lookups.observeOpenBreastfeed(baby).first()?.id)
+
+            time.advance(Duration.ofMinutes(8))
+            val finished = repo.endBreastfeed(baby).event()
+            assertEquals(Duration.ofMinutes(8), Duration.between(finished.startedAt, finished.endedAt))
+            assertNull(lookups.observeOpenBreastfeed(baby).first())
+            assertEquals(SaveResult.NotFound, repo.endBreastfeed(baby))
+
+            // Two creations and the two ends, each with only its own fields.
+            val queued = queue()
+            assertEquals(4, queued.size)
+            assertEquals("left", queued[0].fields()["breast_side"]?.jsonPrimitive?.content)
+            assertEquals(setOf("ended_at"), queued[1].fields().keys)
+        }
+
+    @Test
+    fun `names are offered most recent first, and the first time of each food is derived`() =
+        runTest {
+            suspend fun food(name: String) {
+                repo.create(repo.newEvent(baby, EventType.FOOD).copy(name = name))
+                time.advance(Duration.ofDays(1))
+            }
+            food("Banana")
+            food("Pear")
+            food("banana")
+            val all = repo.all(baby)
+            assertEquals(listOf("banana", "Pear", "Banana"), lookups.observeNames(baby, EventType.FOOD).first())
+            // "banana" is the same food as "Banana": only the first one is a first time.
+            assertEquals(setOf(all[0].id, all[1].id), lookups.observeFirstFoods(baby).first())
+        }
+
+    @Test
+    fun `the later types are validated like the server does`() =
+        runTest {
+            val temperature = repo.newEvent(baby, EventType.TEMPERATURE)
+            assertEquals(
+                SaveResult.Invalid(EventProblem.TEMPERATURE_OUT_OF_RANGE),
+                repo.create(temperature.copy(temperatureC10 = 470)),
+            )
+            assertEquals(SaveResult.Invalid(EventProblem.MISSING_DETAILS), repo.create(temperature))
+            assertEquals(
+                SaveResult.Invalid(EventProblem.MISSING_DETAILS),
+                repo.create(repo.newEvent(baby, EventType.VACCINE).copy(name = "  ")),
+            )
+            val medicine =
+                repo
+                    .create(
+                        repo.newEvent(baby, EventType.MEDICATION).copy(name = " Vitamin D ", dose = ""),
+                    ).event()
+            // Trimmed, and an empty dose is no dose.
+            assertEquals("Vitamin D", medicine.name)
+            assertNull(medicine.dose)
+            assertEquals(setOf("baby_id", "type", "started_at", "timezone", "name"), queue().last().fields().keys)
         }
 }

@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.elraro.babytracker.R
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.MAX_AMOUNT_ML
@@ -134,8 +135,17 @@ fun EventEditorSheet(
                     }
                 EventType.MEASUREMENT -> MeasurementFields(state, onChange)
                 EventType.NOTE -> Unit
+                EventType.BREASTFEED -> {
+                    Text(stringResource(R.string.field_breast), style = MaterialTheme.typography.labelLarge)
+                    ChoiceChips(BreastSide.entries, state.breastSide, { it.label }) { side ->
+                        onChange { it.copy(breastSide = side) }
+                    }
+                }
+                EventType.TEMPERATURE -> TemperatureField(state, onChange)
+                EventType.MEDICATION, EventType.FOOD, EventType.MILESTONE, EventType.VACCINE ->
+                    NameFields(state, onChange)
             }
-            val hasEnd = state.type == EventType.SLEEP || state.type == EventType.BOTTLE
+            val hasEnd = state.type in EditorState.TYPES_WITH_END
             DateTimeField(
                 label = if (hasEnd) R.string.field_start else R.string.field_time,
                 value = state.start,
@@ -297,7 +307,7 @@ private fun defaultEnd(start: LocalDateTime): LocalDateTime =
     maxOf(start, LocalDateTime.now().withSecond(0).withNano(0))
 
 @Composable
-private fun <T> ChoiceChips(
+internal fun <T> ChoiceChips(
     options: List<T>,
     selected: T?,
     label: (T) -> Int,
@@ -335,14 +345,3 @@ private fun SheetColumn(
         content()
     }
 }
-
-@get:StringRes
-private val EventType.title: Int
-    get() =
-        when (this) {
-            EventType.BOTTLE -> R.string.action_add_bottle
-            EventType.DIAPER -> R.string.action_add_diaper
-            EventType.SLEEP -> R.string.card_sleep
-            EventType.MEASUREMENT -> R.string.row_measurement
-            EventType.NOTE -> R.string.row_note
-        }

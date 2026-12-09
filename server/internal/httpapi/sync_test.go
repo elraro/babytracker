@@ -293,6 +293,28 @@ func TestEventTypesRoundTrip(t *testing.T) {
 	if n := len(body["events"].([]any)); n != 2 {
 		t.Errorf("type filter returned %d events, want 2", n)
 	}
+
+	// The types added later reach the database, which agrees with the validation, and
+	// come back with their fields.
+	added := []map[string]any{
+		{"type": "breastfeed", "breast_side": "left", "ended_at": "2026-10-08T21:50:00Z"},
+		{"type": "medication", "name": "Vitamin D", "dose": "2 drops"},
+		{"type": "temperature", "temperature_c10": float64(376)},
+		{"type": "food", "name": "Banana"},
+		{"type": "milestone", "name": "Rolls over"},
+		{"type": "vaccine", "name": "Hexavalent, 1st dose"},
+	}
+	for _, fields := range added {
+		got := data(a.mustApply(mutation("event", uuid.Must(uuid.NewV7()).String(), "upsert", 0, common(fields)))[0])
+		for k, v := range fields {
+			if k == "ended_at" {
+				continue
+			}
+			if got[k] != v {
+				t.Errorf("%v: %s = %v, want %v", fields["type"], k, got[k], v)
+			}
+		}
+	}
 }
 
 func TestBabyLifecycle(t *testing.T) {

@@ -8,6 +8,7 @@ import eu.elraro.babytracker.R
 import eu.elraro.babytracker.data.local.AppDatabase
 import eu.elraro.babytracker.data.local.SyncStateEntity
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.toEntity
 import eu.elraro.babytracker.data.sync.SyncMonitor
@@ -84,7 +85,7 @@ class TodayViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
-        vm = TodayViewModel(babies, EventRepository(db, time) {}, time, SyncMonitor(db), runner)
+        vm = TodayViewModel(babies, EventRepository(db, time) {}, EventLookups(db), time, SyncMonitor(db), runner)
     }
 
     @After
@@ -110,7 +111,7 @@ class TodayViewModelTest {
     fun `after signing in the screen waits for the first download before asking for a baby`() =
         runBlocking {
             runner.outcome = SyncOutcome.RETRY
-            vm = TodayViewModel(babies, EventRepository(db, time) {}, time, SyncMonitor(db), runner)
+            vm = TodayViewModel(babies, EventRepository(db, time) {}, EventLookups(db), time, SyncMonitor(db), runner)
 
             // Offline: we cannot know whether the other parent already added the baby.
             val waiting = await { it.firstSyncFailed }

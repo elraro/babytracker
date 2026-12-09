@@ -85,6 +85,19 @@ individual records. With `ollama` the model runs on your own machine. See
 For HTTPS, point a DNS name at the host, set `BT_PUBLIC_HOSTNAME` and
 `BT_TRUSTED_PROXIES`, and start with `docker compose --profile proxy up -d`.
 
+### Updating
+
+Update the server before the phones: a newer app can record things (breastfeeds,
+medicines…) that an older server refuses, and a refused change stays on the phone marked
+as failed. The CI publishes the server image on every push to `main`:
+
+```sh
+docker compose pull && docker compose up -d     # migrations run when the API starts
+```
+
+Then install the new app on both phones. A phone still on the old app keeps working; it
+hides records it does not understand and shows them once it is updated.
+
 ### Backups
 
 From the directory with `docker-compose.yml`, while the stack is running:

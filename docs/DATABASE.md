@@ -126,7 +126,8 @@ CREATE TABLE events (
   id          uuid PRIMARY KEY,
   family_id   uuid        NOT NULL,
   baby_id     uuid        NOT NULL,
-  type        text        NOT NULL CHECK (type IN ('bottle','diaper','sleep','measurement','note')),
+  type        text        NOT NULL CHECK (type IN ('bottle','diaper','sleep','measurement','note',
+                            'breastfeed','medication','temperature','food','milestone','vaccine')),
   started_at  timestamptz NOT NULL,               -- when it happened / began
   ended_at    timestamptz,                        -- sleep end, optional bottle end
   timezone    text        NOT NULL,               -- IANA zone of the recording device
@@ -142,6 +143,14 @@ CREATE TABLE events (
   weight_g    int         CHECK (weight_g  BETWEEN 200 AND 60000),
   height_mm   int         CHECK (height_mm BETWEEN 200 AND 2000),
   head_mm     int         CHECK (head_mm   BETWEEN 100 AND 800),
+  -- breastfeed (started_at/ended_at give its length; open while it lasts)
+  breast_side     text    CHECK (breast_side IN ('left','right','both')),
+  -- temperature, in tenths of a degree Celsius (375 = 37.5 °C)
+  temperature_c10 int     CHECK (temperature_c10 BETWEEN 300 AND 450),
+  -- medication, food, milestone, vaccine: what was given, eaten, reached or administered
+  name        text        CHECK (length(name) BETWEEN 1 AND 100),
+  -- medication only, optional ("2 drops")
+  dose        text        CHECK (length(dose) BETWEEN 1 AND 100),
 
   notes       text        CHECK (length(notes) <= 4000),
 
@@ -156,17 +165,18 @@ CREATE TABLE events (
 
   FOREIGN KEY (baby_id, family_id) REFERENCES babies (id, family_id),
   CHECK (ended_at IS NULL OR ended_at >= started_at),
+  -- events_type_fields: each type carries its own columns and every other
+  -- type-specific column is NULL (migration 00003 spells out the full list).
   CHECK (
-    (type = 'bottle'      AND amount_ml IS NOT NULL
-        AND num_nonnulls(diaper_kind, sleep_kind, weight_g, height_mm, head_mm) = 0) OR
-    (type = 'diaper'      AND diaper_kind IS NOT NULL AND ended_at IS NULL
-        AND num_nonnulls(amount_ml, milk_kind, sleep_kind, weight_g, height_mm, head_mm) = 0) OR
-    (type = 'sleep'       AND sleep_kind IS NOT NULL
-        AND num_nonnulls(amount_ml, milk_kind, diaper_kind, weight_g, height_mm, head_mm) = 0) OR
-    (type = 'measurement' AND num_nonnulls(weight_g, height_mm, head_mm) >= 1 AND ended_at IS NULL
-        AND num_nonnulls(amount_ml, milk_kind, diaper_kind, sleep_kind) = 0) OR
-    (type = 'note'        AND notes IS NOT NULL AND ended_at IS NULL
-        AND num_nonnulls(amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm) = 0)
+    (type = 'bottle'      AND amount_ml IS NOT NULL) OR
+    (type = 'diaper'      AND diaper_kind IS NOT NULL AND ended_at IS NULL) OR
+    (type = 'sleep'       AND sleep_kind IS NOT NULL) OR
+    (type = 'measurement' AND num_nonnulls(weight_g, height_mm, head_mm) >= 1 AND ended_at IS NULL) OR
+    (type = 'note'        AND notes IS NOT NULL AND ended_at IS NULL) OR
+    (type = 'breastfeed'  AND breast_side IS NOT NULL) OR
+    (type = 'medication'  AND name IS NOT NULL AND ended_at IS NULL) OR          -- dose optional
+    (type = 'temperature' AND temperature_c10 IS NOT NULL AND ended_at IS NULL) OR
+    (type IN ('food','milestone','vaccine') AND name IS NOT NULL AND ended_at IS NULL)
   )
 );
 
@@ -215,6 +225,11 @@ CREATE TABLE ai_analyses (                        -- migration 00002
   An open sleep session is a `sleep` row with `ended_at IS NULL`.
 - **Sleep/Wake in the timeline** are two rendered rows derived from one session,
   not two events. This makes "wake without sleep" unrepresentable.
+- **Breastfeeding, medicines, temperature, foods, milestones and vaccines are events**
+  (migration 00003) for the same reasons: they sit on the timeline, sync, and are
+  edited and deleted like the rest. "First time a food was eaten" is not stored: it is
+  the earliest live `food` event with that name. A name is free text the family
+  types; like `notes`, it is never sent to an AI provider.
 - **Measurements are events** so they appear on the timeline and sync like
   everything else. Integers in base units (g, mm, ml) avoid float drift.
 - **Composite FK `(baby_id, family_id)`** makes it impossible at the database

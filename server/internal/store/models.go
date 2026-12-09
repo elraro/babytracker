@@ -92,6 +92,10 @@ type Event struct {
 	CreatedByDeviceID uuid.UUID
 	UpdatedByUserID   uuid.UUID
 	UpdatedByDeviceID uuid.UUID
+	BreastSide        *string
+	TemperatureC10    *int32
+	Name              *string
+	Dose              *string
 }
 
 type Family struct {

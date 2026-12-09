@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import eu.elraro.babytracker.data.local.AppDatabase
 import eu.elraro.babytracker.data.local.EventEntity
 import eu.elraro.babytracker.data.sync.SyncRequester
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventProblem
@@ -97,6 +98,34 @@ class EventRepository
 
         fun observeOpenSleep(babyId: String): Flow<Event?> = events.observeOpenSleep(babyId).map { it?.toDomain() }
 
+        /**
+         * Starts feeding on [side] now. A feed still going on is ended at the same moment,
+         * so switching sides is one tap and leaves one record per side.
+         */
+        suspend fun startBreastfeed(
+            babyId: String,
+            side: BreastSide,
+        ): SaveResult {
+            val started = newEvent(babyId, EventType.BREASTFEED).copy(breastSide = side)
+            return db
+                .withTransaction {
+                    events.openBreastfeed(babyId)?.let { open -> write(open.closedAt(time.now()), open) }
+                    val new = started.toEntity()
+                    write(new, null)
+                    SaveResult.Saved(new.toDomain()!!)
+                }.also(::requestSyncIfSaved)
+        }
+
+        /** Ends the feed going on now; [SaveResult.NotFound] if there is none. */
+        suspend fun endBreastfeed(babyId: String): SaveResult =
+            db
+                .withTransaction {
+                    val open = events.openBreastfeed(babyId) ?: return@withTransaction SaveResult.NotFound
+                    val closed = open.closedAt(time.now())
+                    write(closed, open)
+                    SaveResult.Saved(closed.toDomain()!!)
+                }.also(::requestSyncIfSaved)
+
         suspend fun logBottle(
             babyId: String,
             amountMl: Int,
@@ -118,10 +147,7 @@ class EventRepository
             db
                 .withTransaction {
                     val open = events.openSleep(babyId) ?: return@withTransaction SaveResult.NotFound
-                    // A start time in the future (edited, or a clock that moved) must not produce
-                    // a negative duration.
-                    val end = maxOf(time.now(), Instant.ofEpochMilli(open.startedAt))
-                    val closed = open.copy(endedAt = end.toEpochMilli())
+                    val closed = open.closedAt(time.now())
                     write(closed, open)
                     SaveResult.Saved(closed.toDomain()!!)
                 }.also(::requestSyncIfSaved)
@@ -266,3 +292,7 @@ class EventRepository
             )
         }
     }
+
+/** The session ended at [now], or at its start if that lies in the future (edited, or a clock that moved). */
+private fun EventEntity.closedAt(now: Instant): EventEntity =
+    copy(endedAt = maxOf(now, Instant.ofEpochMilli(startedAt)).toEpochMilli())

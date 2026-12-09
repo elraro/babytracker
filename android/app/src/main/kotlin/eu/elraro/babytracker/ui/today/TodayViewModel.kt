@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.SaveResult
 import eu.elraro.babytracker.data.sync.SyncMonitor
@@ -13,10 +14,12 @@ import eu.elraro.babytracker.data.sync.SyncOutcome
 import eu.elraro.babytracker.data.sync.SyncRunner
 import eu.elraro.babytracker.data.sync.SyncStatus
 import eu.elraro.babytracker.domain.Baby
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventProblem
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.NAMED_TYPES
 import eu.elraro.babytracker.domain.SleepRules
 import eu.elraro.babytracker.domain.TimeSource
 import eu.elraro.babytracker.domain.Timeline
@@ -79,6 +82,11 @@ data class TodayUiState(
     val firstSyncFailed: Boolean = false,
     /** When the baby is expected to fall asleep next; null until computed or without a baby. */
     val nextSleep: NextSleepEstimate? = null,
+    /** The breastfeed going on, if any, and the latest one. */
+    val openBreastfeed: Event? = null,
+    val lastBreastfeed: Event? = null,
+    /** Food records that were the first time that food was eaten. */
+    val firstFoods: Set<String> = emptySet(),
 ) {
     /**
      * Nothing has been downloaded yet, so we cannot know whether the family already has a
@@ -94,6 +102,7 @@ class TodayViewModel
     constructor(
         private val babies: BabyRepository,
         private val events: EventRepository,
+        private val lookups: EventLookups,
         private val time: TimeSource,
         monitor: SyncMonitor,
         private val sync: SyncRunner,
@@ -157,8 +166,22 @@ class TodayViewModel
                 }
             }
 
+        /** Breastfeeding and first foods, which do not depend on the day shown. */
+        private val withFeeding: Flow<TodayUiState> =
+            combine(tracking, baby) { tracking, baby -> tracking to baby }
+                .flatMapLatest { (tracking, baby) ->
+                    if (baby == null) return@flatMapLatest flowOf(tracking)
+                    combine(
+                        lookups.observeOpenBreastfeed(baby.id),
+                        events.observeLatest(baby.id, EventType.BREASTFEED),
+                        lookups.observeFirstFoods(baby.id),
+                    ) { open, last, firstFoods ->
+                        tracking.copy(openBreastfeed = open, lastBreastfeed = last, firstFoods = firstFoods)
+                    }
+                }
+
         private val screen: Flow<TodayUiState> =
-            combine(tracking, filter, editor, message) { tracking, filter, editor, message ->
+            combine(withFeeding, filter, editor, message) { tracking, filter, editor, message ->
                 tracking.copy(
                     rows = tracking.rows.filter { filter == null || it.event.type == filter },
                     filter = filter,
@@ -232,6 +255,11 @@ class TodayViewModel
 
         fun endSleep() = track { events.endSleep(it) }
 
+        /** Starts a feed on [side]; one going on is ended at the same moment (switching sides). */
+        fun startBreastfeed(side: BreastSide) = track { events.startBreastfeed(it, side) }
+
+        fun endBreastfeed() = track { events.endBreastfeed(it) }
+
         /** Runs a one-tap action for the current baby and reports a failure. */
         private fun track(action: suspend (babyId: String) -> SaveResult) {
             val babyId = state.value.baby?.id ?: return
@@ -244,6 +272,18 @@ class TodayViewModel
         fun openNew(type: EventType) {
             val babyId = state.value.baby?.id ?: return
             var event = events.newEvent(babyId, type)
+            if (type == EventType.BREASTFEED) {
+                // "Add a past feed": a finished feed on the next side, ending now.
+                event =
+                    event.copy(
+                        startedAt = event.startedAt.minus(DEFAULT_PAST_FEED),
+                        endedAt = event.startedAt,
+                        breastSide =
+                            state.value.lastBreastfeed
+                                ?.breastSide
+                                ?.opposite ?: BreastSide.LEFT,
+                    )
+            }
             if (type == EventType.SLEEP) {
                 // "Add past sleep": a finished session ending now is the likeliest starting point.
                 val start = event.startedAt.minus(DEFAULT_PAST_SLEEP)
@@ -255,6 +295,12 @@ class TodayViewModel
                     )
             }
             editor.value = EditorState.of(event, isNew = true, zone = time.zone())
+            if (type in NAMED_TYPES) {
+                viewModelScope.launch {
+                    val names = lookups.observeNames(babyId, type).first()
+                    editor.update { form -> form?.takeIf { it.base.id == event.id }?.copy(suggestions = names) }
+                }
+            }
         }
 
         fun openEdit(event: Event) {
@@ -287,8 +333,7 @@ class TodayViewModel
             val form = editor.value ?: return
             val event = form.toEvent(time.zone())
             if (event == null) {
-                val measurement = form.type == EventType.MEASUREMENT
-                editor.value = form.copy(amountInvalid = !measurement, measurementInvalid = measurement)
+                editor.value = unreadable(form)
                 return
             }
             viewModelScope.launch {
@@ -303,12 +348,22 @@ class TodayViewModel
                                     form.copy(timeError = R.string.error_end_before_start)
                                 form.type == EventType.MEASUREMENT -> form.copy(measurementInvalid = true)
                                 form.type == EventType.NOTE -> form.copy(notesMissing = true)
+                                form.type == EventType.TEMPERATURE -> form.copy(temperatureInvalid = true)
+                                form.type in NAMED_TYPES -> form.copy(nameMissing = true)
                                 else -> form.copy(amountInvalid = true)
                             }
                     }
                 if (result == SaveResult.NotFound) message.value = TodayMessage.Error(R.string.error_not_saved)
             }
         }
+
+        /** The form with the field that could not be read as a number marked. */
+        private fun unreadable(form: EditorState): EditorState =
+            when (form.type) {
+                EventType.MEASUREMENT -> form.copy(measurementInvalid = true)
+                EventType.TEMPERATURE -> form.copy(temperatureInvalid = true)
+                else -> form.copy(amountInvalid = true)
+            }
 
         fun deleteEdited() {
             val form = editor.value?.takeIf { !it.isNew } ?: return
@@ -340,5 +395,6 @@ class TodayViewModel
             // The estimate looks back 30 days; two more so that the first windows are complete.
             val ESTIMATE_HISTORY: Duration = Duration.ofDays(NextSleep.LOOKBACK_DAYS + 2L)
             val DEFAULT_PAST_SLEEP: Duration = Duration.ofHours(1)
+            val DEFAULT_PAST_FEED: Duration = Duration.ofMinutes(15)
         }
     }

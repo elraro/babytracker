@@ -116,11 +116,13 @@ Entity payloads (`data` in pull, `fields` subset in push):
   "version": 1, "seq": 3, "created_at": "…", "updated_at": "…", "deleted_at": null }
 
 // event
-{ "id": "…", "baby_id": "…", "type": "bottle|diaper|sleep|measurement|note",
+{ "id": "…", "baby_id": "…",
+  "type": "bottle|diaper|sleep|measurement|note|breastfeed|medication|temperature|food|milestone|vaccine",
   "started_at": "…", "ended_at": null, "timezone": "Europe/Madrid",
   "amount_ml": 120, "milk_kind": null,
   "diaper_kind": null, "sleep_kind": null,
   "weight_g": null, "height_mm": null, "head_mm": null,
+  "breast_side": null, "temperature_c10": null, "name": null, "dose": null,
   "notes": null,
   "version": 1, "seq": 812, "created_at": "…", "updated_at": "…", "deleted_at": null,
   "created_by_user_id": "…", "created_by_device_id": "…",
@@ -130,6 +132,10 @@ Entity payloads (`data` in pull, `fields` subset in push):
 Writable event fields: `baby_id` (create only), `type` (create only), `started_at`,
 `ended_at`, `timezone`, the type-specific columns, `notes`. Everything else is
 server-assigned and rejected if sent.
+
+A server older than the app refuses the newer types (`validation_failed`, `type: invalid`),
+and the app keeps the refused change marked as failed: **update the server before the
+phones** (README, "Updating").
 
 ## 5. Statistics and prediction
 

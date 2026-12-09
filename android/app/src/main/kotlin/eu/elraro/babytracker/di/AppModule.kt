@@ -14,6 +14,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import eu.elraro.babytracker.data.local.AppDatabase
+import eu.elraro.babytracker.data.local.MIGRATION_1_2
 import eu.elraro.babytracker.data.remote.AccessTokenInterceptor
 import eu.elraro.babytracker.data.remote.AccountApi
 import eu.elraro.babytracker.data.remote.AiApi
@@ -84,7 +85,11 @@ object AppModule {
     @Singleton
     fun database(
         @ApplicationContext context: Context,
-    ): AppDatabase = Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME).build()
+    ): AppDatabase =
+        Room
+            .databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     fun deviceName(): DeviceName = DeviceName { "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(MAX_DEVICE_NAME) }

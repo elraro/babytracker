@@ -85,6 +85,56 @@ interface EventDao {
     )
     suspend fun openSleep(babyId: String): EventEntity?
 
+    @Query(
+        """
+        SELECT * FROM events
+        WHERE baby_id = :babyId AND type = 'breastfeed' AND ended_at IS NULL AND deleted_at IS NULL
+        ORDER BY started_at DESC, id DESC LIMIT 1
+        """,
+    )
+    fun observeOpenBreastfeed(babyId: String): Flow<EventEntity?>
+
+    @Query(
+        """
+        SELECT * FROM events
+        WHERE baby_id = :babyId AND type = 'breastfeed' AND ended_at IS NULL AND deleted_at IS NULL
+        ORDER BY started_at DESC, id DESC LIMIT 1
+        """,
+    )
+    suspend fun openBreastfeed(babyId: String): EventEntity?
+
+    /** The names used for [type] (medicines, foods…), most recently used first. */
+    @Query(
+        """
+        SELECT name FROM events
+        WHERE baby_id = :babyId AND type = :type AND deleted_at IS NULL AND name IS NOT NULL
+        GROUP BY name ORDER BY MAX(started_at) DESC LIMIT :limit
+        """,
+    )
+    fun observeNames(
+        babyId: String,
+        type: String,
+        limit: Int,
+    ): Flow<List<String>>
+
+    /**
+     * The first time each food was eaten: the earliest live `food` event of each name
+     * (letters compared without case). Derived, never stored (docs/DATABASE.md).
+     */
+    @Query(
+        """
+        SELECT e.id FROM events e
+        WHERE e.baby_id = :babyId AND e.type = 'food' AND e.deleted_at IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM events o
+            WHERE o.baby_id = e.baby_id AND o.type = 'food' AND o.deleted_at IS NULL
+              AND lower(o.name) = lower(e.name)
+              AND (o.started_at < e.started_at OR (o.started_at = e.started_at AND o.id < e.id))
+          )
+        """,
+    )
+    fun observeFirstFoods(babyId: String): Flow<List<String>>
+
     /**
      * Another sleep session whose interval intersects [start, end). An open session counts
      * as never ending; pass Long.MAX_VALUE as [end] for a session that is itself open.

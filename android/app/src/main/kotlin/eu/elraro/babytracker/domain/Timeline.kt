@@ -9,6 +9,12 @@ enum class TimelineKind {
     SLEEP_END,
     MEASUREMENT,
     NOTE,
+    BREASTFEED,
+    MEDICATION,
+    TEMPERATURE,
+    FOOD,
+    MILESTONE,
+    VACCINE,
 }
 
 /** One line of the timeline. A sleep session produces two: falling asleep and waking up. */
@@ -61,6 +67,13 @@ object Timeline {
                     EventType.DIAPER -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.DIAPER, event))
                     EventType.MEASUREMENT -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.MEASUREMENT, event))
                     EventType.NOTE -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.NOTE, event))
+                    // A feed is one line at its start; its length is shown on it.
+                    EventType.BREASTFEED -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.BREASTFEED, event))
+                    EventType.MEDICATION -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.MEDICATION, event))
+                    EventType.TEMPERATURE -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.TEMPERATURE, event))
+                    EventType.FOOD -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.FOOD, event))
+                    EventType.MILESTONE -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.MILESTONE, event))
+                    EventType.VACCINE -> sequenceOf(TimelineRow(event.startedAt, TimelineKind.VACCINE, event))
                     EventType.SLEEP ->
                         sequenceOf(
                             TimelineRow(event.startedAt, TimelineKind.SLEEP_START, event),

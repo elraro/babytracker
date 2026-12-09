@@ -184,8 +184,15 @@ can skip them.
 - Tapping a row opens the editor (time, details, notes, delete). Delete is undoable
   from the snackbar.
 - The first run asks for the baby's name and date of birth.
-- *Measurement* (weight, height, head circumference; comma or point decimals) and
-  *Note* are entered from two smaller buttons under the cards and edited like any event.
+- A *Breastfeeding* card under the bottle card: *Left* / *Right* start a timed feed (the
+  side opposite to the last one is the filled button); while it runs, *Switch side* ends
+  it and starts the other side at the same instant (one record per side), *Finish* ends
+  it. A past feed is added from the card.
+- Under the cards, three smaller buttons: *Measurement* (weight, height, head
+  circumference; comma or point decimals), *Medicine* and *More…*, a sheet with
+  temperature, food, milestone, vaccine and note. Medicines, foods, milestones and
+  vaccines offer the names used before as one-tap choices; a food's first time is marked
+  on its row (derived: the earliest record with that name). All are edited like any event.
 - Sleep records that overlap another one — possible only when two phones recorded the
   same sleep offline — carry a red line asking to correct one of them.
 - Settings holds the baby's profile (name, date of birth, notes), language, sync status,
@@ -383,5 +390,6 @@ local data, and installed again.
 
 ## 13. Out of scope for v1 (model allows adding later)
 
-Imperial units, breastfeeding/solids/medication events,
-photo attachments, roles/permissions inside a family.
+Imperial units, photo attachments, roles/permissions inside a family.
+(Breastfeeding, medicines, temperature, foods, milestones and vaccines were added as
+event types in December 2026: DATABASE.md, migration 00003.)

@@ -103,7 +103,7 @@ func (q *Queries) GetBabyForUpdate(ctx context.Context, arg GetBabyForUpdatePara
 }
 
 const getEvent = `-- name: GetEvent :one
-SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM events WHERE id = $1 AND family_id = $2
+SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, breast_side, temperature_c10, name, dose FROM events WHERE id = $1 AND family_id = $2
 `
 
 type GetEventParams struct {
@@ -139,12 +139,16 @@ func (q *Queries) GetEvent(ctx context.Context, arg GetEventParams) (Event, erro
 		&i.CreatedByDeviceID,
 		&i.UpdatedByUserID,
 		&i.UpdatedByDeviceID,
+		&i.BreastSide,
+		&i.TemperatureC10,
+		&i.Name,
+		&i.Dose,
 	)
 	return i, err
 }
 
 const getEventForUpdate = `-- name: GetEventForUpdate :one
-SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM events WHERE id = $1 AND family_id = $2 FOR UPDATE
+SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, breast_side, temperature_c10, name, dose FROM events WHERE id = $1 AND family_id = $2 FOR UPDATE
 `
 
 type GetEventForUpdateParams struct {
@@ -180,6 +184,10 @@ func (q *Queries) GetEventForUpdate(ctx context.Context, arg GetEventForUpdatePa
 		&i.CreatedByDeviceID,
 		&i.UpdatedByUserID,
 		&i.UpdatedByDeviceID,
+		&i.BreastSide,
+		&i.TemperatureC10,
+		&i.Name,
+		&i.Dose,
 	)
 	return i, err
 }
@@ -254,9 +262,11 @@ func (q *Queries) InsertBaby(ctx context.Context, arg InsertBabyParams) (int64, 
 const insertEvent = `-- name: InsertEvent :execrows
 INSERT INTO events (id, family_id, baby_id, type, started_at, ended_at, timezone,
                     amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm,
+                    breast_side, temperature_c10, name, dose,
                     notes, seq,
                     created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $17, $18)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
+        $19, $20, $21, $22, $21, $22)
 ON CONFLICT (id) DO NOTHING
 `
 
@@ -275,6 +285,10 @@ type InsertEventParams struct {
 	WeightG           *int32
 	HeightMm          *int32
 	HeadMm            *int32
+	BreastSide        *string
+	TemperatureC10    *int32
+	Name              *string
+	Dose              *string
 	Notes             *string
 	Seq               int64
 	CreatedByUserID   uuid.UUID
@@ -297,6 +311,10 @@ func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) (int64
 		arg.WeightG,
 		arg.HeightMm,
 		arg.HeadMm,
+		arg.BreastSide,
+		arg.TemperatureC10,
+		arg.Name,
+		arg.Dose,
 		arg.Notes,
 		arg.Seq,
 		arg.CreatedByUserID,
@@ -395,7 +413,7 @@ func (q *Queries) ListBabyChanges(ctx context.Context, arg ListBabyChangesParams
 }
 
 const listEventChanges = `-- name: ListEventChanges :many
-SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM events WHERE family_id = $1 AND seq > $2 ORDER BY seq LIMIT $3
+SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, breast_side, temperature_c10, name, dose FROM events WHERE family_id = $1 AND seq > $2 ORDER BY seq LIMIT $3
 `
 
 type ListEventChangesParams struct {
@@ -438,6 +456,10 @@ func (q *Queries) ListEventChanges(ctx context.Context, arg ListEventChangesPara
 			&i.CreatedByDeviceID,
 			&i.UpdatedByUserID,
 			&i.UpdatedByDeviceID,
+			&i.BreastSide,
+			&i.TemperatureC10,
+			&i.Name,
+			&i.Dose,
 		); err != nil {
 			return nil, err
 		}
@@ -450,7 +472,7 @@ func (q *Queries) ListEventChanges(ctx context.Context, arg ListEventChangesPara
 }
 
 const listEvents = `-- name: ListEvents :many
-SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM events
+SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, breast_side, temperature_c10, name, dose FROM events
 WHERE family_id = $1
   AND baby_id = $2
   AND ($3::boolean OR deleted_at IS NULL)
@@ -520,6 +542,10 @@ func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event
 			&i.CreatedByDeviceID,
 			&i.UpdatedByUserID,
 			&i.UpdatedByDeviceID,
+			&i.BreastSide,
+			&i.TemperatureC10,
+			&i.Name,
+			&i.Dose,
 		); err != nil {
 			return nil, err
 		}
@@ -532,7 +558,7 @@ func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event
 }
 
 const listEventsTouching = `-- name: ListEventsTouching :many
-SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM events
+SELECT id, family_id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, breast_side, temperature_c10, name, dose FROM events
 WHERE family_id = $1
   AND baby_id = $2
   AND deleted_at IS NULL
@@ -590,6 +616,10 @@ func (q *Queries) ListEventsTouching(ctx context.Context, arg ListEventsTouching
 			&i.CreatedByDeviceID,
 			&i.UpdatedByUserID,
 			&i.UpdatedByDeviceID,
+			&i.BreastSide,
+			&i.TemperatureC10,
+			&i.Name,
+			&i.Dose,
 		); err != nil {
 			return nil, err
 		}
@@ -642,9 +672,11 @@ const updateEvent = `-- name: UpdateEvent :exec
 UPDATE events
 SET started_at = $3, ended_at = $4, timezone = $5,
     amount_ml = $6, milk_kind = $7, diaper_kind = $8, sleep_kind = $9,
-    weight_g = $10, height_mm = $11, head_mm = $12, notes = $13, deleted_at = $14,
-    seq = $15, version = version + 1, updated_at = now(),
-    updated_by_user_id = $16, updated_by_device_id = $17
+    weight_g = $10, height_mm = $11, head_mm = $12,
+    breast_side = $13, temperature_c10 = $14, name = $15, dose = $16,
+    notes = $17, deleted_at = $18,
+    seq = $19, version = version + 1, updated_at = now(),
+    updated_by_user_id = $20, updated_by_device_id = $21
 WHERE id = $1 AND family_id = $2
 `
 
@@ -661,6 +693,10 @@ type UpdateEventParams struct {
 	WeightG           *int32
 	HeightMm          *int32
 	HeadMm            *int32
+	BreastSide        *string
+	TemperatureC10    *int32
+	Name              *string
+	Dose              *string
 	Notes             *string
 	DeletedAt         *time.Time
 	Seq               int64
@@ -682,6 +718,10 @@ func (q *Queries) UpdateEvent(ctx context.Context, arg UpdateEventParams) error 
 		arg.WeightG,
 		arg.HeightMm,
 		arg.HeadMm,
+		arg.BreastSide,
+		arg.TemperatureC10,
+		arg.Name,
+		arg.Dose,
 		arg.Notes,
 		arg.DeletedAt,
 		arg.Seq,

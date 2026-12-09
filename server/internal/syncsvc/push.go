@@ -199,8 +199,10 @@ func (s *Service) applyEvent(ctx context.Context, q *store.Queries, actor auth.C
 			ID: next.ID, FamilyID: next.FamilyID, BabyID: next.BabyID, Type: next.Type,
 			StartedAt: next.StartedAt, EndedAt: next.EndedAt, Timezone: next.Timezone,
 			AmountMl: next.AmountMl, MilkKind: next.MilkKind, DiaperKind: next.DiaperKind, SleepKind: next.SleepKind,
-			WeightG: next.WeightG, HeightMm: next.HeightMm, HeadMm: next.HeadMm, Notes: next.Notes,
-			Seq: seq, CreatedByUserID: actor.UserID, CreatedByDeviceID: actor.DeviceID,
+			WeightG: next.WeightG, HeightMm: next.HeightMm, HeadMm: next.HeadMm,
+			BreastSide: next.BreastSide, TemperatureC10: next.TemperatureC10, Name: next.Name, Dose: next.Dose,
+			Notes: next.Notes,
+			Seq:   seq, CreatedByUserID: actor.UserID, CreatedByDeviceID: actor.DeviceID,
 		})
 		if err != nil {
 			return outcome{}, err
@@ -238,7 +240,9 @@ func (s *Service) applyEvent(ctx context.Context, q *store.Queries, actor auth.C
 			ID: next.ID, FamilyID: next.FamilyID,
 			StartedAt: next.StartedAt, EndedAt: next.EndedAt, Timezone: next.Timezone,
 			AmountMl: next.AmountMl, MilkKind: next.MilkKind, DiaperKind: next.DiaperKind, SleepKind: next.SleepKind,
-			WeightG: next.WeightG, HeightMm: next.HeightMm, HeadMm: next.HeadMm, Notes: next.Notes,
+			WeightG: next.WeightG, HeightMm: next.HeightMm, HeadMm: next.HeadMm,
+			BreastSide: next.BreastSide, TemperatureC10: next.TemperatureC10, Name: next.Name, Dose: next.Dose,
+			Notes:     next.Notes,
 			DeletedAt: next.DeletedAt, Seq: seq, UpdatedByUserID: actor.UserID, UpdatedByDeviceID: actor.DeviceID,
 		})
 		if err != nil {

@@ -59,6 +59,12 @@ GET /api/v1/sync?cursor=<opaque>&limit=500
   snapshot are removed — unless they carry local changes the server never confirmed
   (queued or rejected). Those, and events that were never uploaded, are queued again
   as new rows in their current state, **babies before their events**, and pushed at once.
+- **Types and columns from a newer version.** An app keeps an event whose `type` it does
+  not know (hidden, never edited) and drops columns it has no place for. When an update
+  adds those columns, its Room migration sets `version = 0` on rows of the types it now
+  understands but did not before, and clears the cursor: the next pull fetches them
+  again, complete, through the normal upsert (rows with local changes are rebased on
+  top as always). Room 1→2 does this for the types of server migration 00003.
 
 ## 4. Push
 

@@ -32,18 +32,22 @@ SELECT * FROM events WHERE id = $1 AND family_id = $2 FOR UPDATE;
 -- name: InsertEvent :execrows
 INSERT INTO events (id, family_id, baby_id, type, started_at, ended_at, timezone,
                     amount_ml, milk_kind, diaper_kind, sleep_kind, weight_g, height_mm, head_mm,
+                    breast_side, temperature_c10, name, dose,
                     notes, seq,
                     created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $17, $18)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
+        $19, $20, $21, $22, $21, $22)
 ON CONFLICT (id) DO NOTHING;
 
 -- name: UpdateEvent :exec
 UPDATE events
 SET started_at = $3, ended_at = $4, timezone = $5,
     amount_ml = $6, milk_kind = $7, diaper_kind = $8, sleep_kind = $9,
-    weight_g = $10, height_mm = $11, head_mm = $12, notes = $13, deleted_at = $14,
-    seq = $15, version = version + 1, updated_at = now(),
-    updated_by_user_id = $16, updated_by_device_id = $17
+    weight_g = $10, height_mm = $11, head_mm = $12,
+    breast_side = $13, temperature_c10 = $14, name = $15, dose = $16,
+    notes = $17, deleted_at = $18,
+    seq = $19, version = version + 1, updated_at = now(),
+    updated_by_user_id = $20, updated_by_device_id = $21
 WHERE id = $1 AND family_id = $2;
 
 -- name: ListEventChanges :many

@@ -36,7 +36,10 @@ data class BabyEntity(
 data class EventEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "baby_id") val babyId: String,
-    /** bottle | diaper | sleep | measurement | note */
+    /**
+     * bottle | diaper | sleep | measurement | note |
+     * breastfeed | medication | temperature | food | milestone | vaccine
+     */
     val type: String,
     @ColumnInfo(name = "started_at") val startedAt: Long,
     @ColumnInfo(name = "ended_at") val endedAt: Long?,
@@ -52,6 +55,11 @@ data class EventEntity(
     val notes: String?,
     val version: Int,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+    // Added in database version 2 (server migration 00003).
+    @ColumnInfo(name = "breast_side") val breastSide: String? = null,
+    @ColumnInfo(name = "temperature_c10") val temperatureC10: Int? = null,
+    val name: String? = null,
+    val dose: String? = null,
 )
 
 /** One queued change waiting to be pushed (docs/SYNC.md §6). Rows are sent in [sequence] order. */

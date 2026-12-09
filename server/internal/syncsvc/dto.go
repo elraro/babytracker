@@ -66,6 +66,10 @@ type EventDTO struct {
 	WeightG           *int32     `json:"weight_g"`
 	HeightMm          *int32     `json:"height_mm"`
 	HeadMm            *int32     `json:"head_mm"`
+	BreastSide        *string    `json:"breast_side"`
+	TemperatureC10    *int32     `json:"temperature_c10"`
+	Name              *string    `json:"name"`
+	Dose              *string    `json:"dose"`
 	Notes             *string    `json:"notes"`
 	Version           int32      `json:"version"`
 	Seq               int64      `json:"seq"`
@@ -83,7 +87,9 @@ func EventFrom(e store.Event) EventDTO {
 		ID: e.ID, BabyID: e.BabyID, Type: e.Type,
 		StartedAt: e.StartedAt.UTC(), EndedAt: utcPtr(e.EndedAt), Timezone: e.Timezone,
 		AmountMl: e.AmountMl, MilkKind: e.MilkKind, DiaperKind: e.DiaperKind, SleepKind: e.SleepKind,
-		WeightG: e.WeightG, HeightMm: e.HeightMm, HeadMm: e.HeadMm, Notes: e.Notes,
+		WeightG: e.WeightG, HeightMm: e.HeightMm, HeadMm: e.HeadMm,
+		BreastSide: e.BreastSide, TemperatureC10: e.TemperatureC10, Name: e.Name, Dose: e.Dose,
+		Notes:   e.Notes,
 		Version: e.Version, Seq: e.Seq,
 		CreatedAt: e.CreatedAt.UTC(), UpdatedAt: e.UpdatedAt.UTC(), DeletedAt: utcPtr(e.DeletedAt),
 		CreatedByUserID: e.CreatedByUserID, CreatedByDeviceID: e.CreatedByDeviceID,

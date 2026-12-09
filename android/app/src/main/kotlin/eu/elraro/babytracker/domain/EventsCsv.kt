@@ -32,6 +32,10 @@ object EventsCsv {
             "weight_g",
             "height_mm",
             "head_mm",
+            "breast_side",
+            "temperature_c10",
+            "name",
+            "dose",
             "notes",
         )
 
@@ -69,6 +73,10 @@ object EventsCsv {
                     event.weightG?.toString(),
                     event.heightMm?.toString(),
                     event.headMm?.toString(),
+                    event.breastSide?.wire,
+                    event.temperatureC10?.toString(),
+                    event.name?.let(::defuse),
+                    event.dose?.let(::defuse),
                     event.notes?.let(::defuse),
                 ),
             )

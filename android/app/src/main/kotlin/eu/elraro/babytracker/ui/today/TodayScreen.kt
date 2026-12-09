@@ -65,6 +65,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.data.sync.SyncStatus
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.TimelineKind
@@ -82,7 +83,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
-private enum class QuickSheet { NONE, BOTTLE, DIAPER }
+private enum class QuickSheet { NONE, BOTTLE, DIAPER, OTHER }
 
 @Composable
 fun TodayScreen(
@@ -137,8 +138,14 @@ fun TodayScreen(
                                 onSleep = viewModel::startSleep,
                                 onWake = viewModel::endSleep,
                                 onAddPastSleep = { viewModel.openNew(EventType.SLEEP) },
-                                onAddMeasurement = { viewModel.openNew(EventType.MEASUREMENT) },
-                                onAddNote = { viewModel.openNew(EventType.NOTE) },
+                                onAdd = viewModel::openNew,
+                                onMore = { sheet = QuickSheet.OTHER },
+                                breastfeed =
+                                    BreastfeedActions(
+                                        onStart = viewModel::startBreastfeed,
+                                        onEnd = viewModel::endBreastfeed,
+                                        onAddPast = { viewModel.openNew(EventType.BREASTFEED) },
+                                    ),
                                 onFilter = viewModel::setFilter,
                                 onEdit = viewModel::openEdit,
                             ),
@@ -166,6 +173,14 @@ fun TodayScreen(
                 onKind = {
                     sheet = QuickSheet.NONE
                     viewModel.logDiaper(it)
+                },
+                onDismiss = { sheet = QuickSheet.NONE },
+            )
+        QuickSheet.OTHER ->
+            OtherRecordsSheet(
+                onType = {
+                    sheet = QuickSheet.NONE
+                    viewModel.openNew(it)
                 },
                 onDismiss = { sheet = QuickSheet.NONE },
             )
@@ -258,6 +273,13 @@ private fun SyncNotice(status: SyncStatus) {
     }
 }
 
+/** What the breastfeeding card can do. */
+data class BreastfeedActions(
+    val onStart: (BreastSide) -> Unit,
+    val onEnd: () -> Unit,
+    val onAddPast: () -> Unit,
+)
+
 data class TodayActions(
     val onPreviousDay: () -> Unit,
     val onNextDay: () -> Unit,
@@ -266,8 +288,11 @@ data class TodayActions(
     val onSleep: () -> Unit,
     val onWake: () -> Unit,
     val onAddPastSleep: () -> Unit,
-    val onAddMeasurement: () -> Unit,
-    val onAddNote: () -> Unit,
+    /** Opens the form for a new record of a type. */
+    val onAdd: (EventType) -> Unit,
+    /** Opens the list of less frequent records. */
+    val onMore: () -> Unit,
+    val breastfeed: BreastfeedActions,
     val onFilter: (EventType?) -> Unit,
     val onEdit: (Event) -> Unit,
 )
@@ -297,19 +322,20 @@ fun TodayContent(
                 )
                 SyncNotice(state.sync)
                 FeedCard(state.lastBottle, formatters, today, actions.onAddBottle)
+                BreastfeedCard(state.openBreastfeed, state.lastBreastfeed, formatters, today, actions.breastfeed)
                 DiaperCard(state.lastDiaper, formatters, today, actions.onAddDiaper)
                 SleepCard(state, formatters, today, actions)
                 NextSleepCard(state.nextSleep, formatters, today)
                 // Less frequent records: smaller, but still comfortable to hit.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = actions.onAddMeasurement,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.row_measurement))
-                    }
-                    OutlinedButton(onClick = actions.onAddNote, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.row_note))
+                    listOf(
+                        R.string.row_measurement to { actions.onAdd(EventType.MEASUREMENT) },
+                        R.string.action_add_medicine to { actions.onAdd(EventType.MEDICATION) },
+                        R.string.action_more_records to actions.onMore,
+                    ).forEach { (label, onClick) ->
+                        OutlinedButton(onClick = onClick, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            Text(stringResource(label), maxLines = 1)
+                        }
                     }
                 }
             }
@@ -333,6 +359,7 @@ fun TodayContent(
                 row = row,
                 formatters = formatters,
                 overlaps = row.event.id in state.overlapping,
+                firstFood = row.event.id in state.firstFoods,
                 onClick = { actions.onEdit(row.event) },
                 // Rows slide into place when something is added, edited or removed.
                 modifier = Modifier.animateItem(),
@@ -581,6 +608,7 @@ private fun FilterRow(
         listOf(
             null to R.string.filter_all,
             EventType.BOTTLE to R.string.filter_bottles,
+            EventType.BREASTFEED to R.string.filter_breastfeed,
             EventType.DIAPER to R.string.filter_diapers,
             EventType.SLEEP to R.string.filter_sleep,
         )
@@ -604,12 +632,20 @@ private fun TimelineItem(
     row: TimelineRow,
     formatters: Formatters,
     overlaps: Boolean,
+    firstFood: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val event = row.event
     val (icon, text) =
         when (row.kind) {
+            TimelineKind.BREASTFEED,
+            TimelineKind.MEDICATION,
+            TimelineKind.TEMPERATURE,
+            TimelineKind.FOOD,
+            TimelineKind.MILESTONE,
+            TimelineKind.VACCINE,
+            -> event.type.icon to recordText(event, formatters, firstFood)
             TimelineKind.BOTTLE -> Icons.Outlined.LocalDrink to stringResource(R.string.amount_ml, event.amountMl ?: 0)
             TimelineKind.DIAPER ->
                 Icons.Outlined.BabyChangingStation to

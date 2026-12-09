@@ -13,7 +13,10 @@ import (
 	"babytracker/internal/store"
 )
 
-const maxNotesLen = 4000
+const (
+	maxNotesLen = 4000
+	maxNameLen  = 100
+)
 
 // decode parses a JSON value into T. A JSON null yields (nil, true).
 func decode[T any](raw json.RawMessage) (*T, bool) {
@@ -93,6 +96,14 @@ func patchEvent(ev *store.Event, fields map[string]json.RawMessage, creating boo
 			setOptional(&ev.HeightMm, raw, key, errs)
 		case "head_mm":
 			setOptional(&ev.HeadMm, raw, key, errs)
+		case "breast_side":
+			setOptional(&ev.BreastSide, raw, key, errs)
+		case "temperature_c10":
+			setOptional(&ev.TemperatureC10, raw, key, errs)
+		case "name":
+			setOptional(&ev.Name, raw, key, errs)
+		case "dose":
+			setOptional(&ev.Dose, raw, key, errs)
 		case "notes":
 			setOptional(&ev.Notes, raw, key, errs)
 		default:
@@ -107,6 +118,8 @@ func patchEvent(ev *store.Event, fields map[string]json.RawMessage, creating boo
 func validateEvent(ev *store.Event) map[string]string {
 	errs := map[string]string{}
 	ev.Notes = normalizeNotes(ev.Notes, errs)
+	ev.Name = normalizeShort(ev.Name, "name", errs)
+	ev.Dose = normalizeShort(ev.Dose, "dose", errs)
 
 	if ev.BabyID == uuid.Nil {
 		errs["baby_id"] = "required"
@@ -156,6 +169,22 @@ func validateEvent(ev *store.Event) map[string]string {
 		if ev.Notes == nil {
 			errs["notes"] = "required"
 		}
+	case "breastfeed":
+		allowed["breast_side"], allowed["ended_at"] = true, true
+		if ev.BreastSide == nil {
+			errs["breast_side"] = "required"
+		}
+	case "medication":
+		allowed["name"], allowed["dose"] = true, true
+		requireName(ev, errs)
+	case "temperature":
+		allowed["temperature_c10"] = true
+		if ev.TemperatureC10 == nil {
+			errs["temperature_c10"] = "required"
+		}
+	case "food", "milestone", "vaccine":
+		allowed["name"] = true
+		requireName(ev, errs)
 	case "":
 		errs["type"] = "required"
 		return errs
@@ -168,6 +197,8 @@ func validateEvent(ev *store.Event) map[string]string {
 		"ended_at": ev.EndedAt != nil, "amount_ml": ev.AmountMl != nil, "milk_kind": ev.MilkKind != nil,
 		"diaper_kind": ev.DiaperKind != nil, "sleep_kind": ev.SleepKind != nil,
 		"weight_g": ev.WeightG != nil, "height_mm": ev.HeightMm != nil, "head_mm": ev.HeadMm != nil,
+		"breast_side": ev.BreastSide != nil, "temperature_c10": ev.TemperatureC10 != nil,
+		"name": ev.Name != nil, "dose": ev.Dose != nil,
 	}
 	for key, set := range present {
 		if set && !allowed[key] {
@@ -179,10 +210,18 @@ func validateEvent(ev *store.Event) map[string]string {
 	checkRange(errs, "weight_g", ev.WeightG, 200, 60000)
 	checkRange(errs, "height_mm", ev.HeightMm, 200, 2000)
 	checkRange(errs, "head_mm", ev.HeadMm, 100, 800)
+	checkRange(errs, "temperature_c10", ev.TemperatureC10, 300, 450)
 	checkEnum(errs, "milk_kind", ev.MilkKind, "formula", "breast_milk", "mixed")
 	checkEnum(errs, "diaper_kind", ev.DiaperKind, "wet", "dirty", "both")
 	checkEnum(errs, "sleep_kind", ev.SleepKind, "nap", "night")
+	checkEnum(errs, "breast_side", ev.BreastSide, "left", "right", "both")
 	return errs
+}
+
+func requireName(ev *store.Event, errs map[string]string) {
+	if ev.Name == nil && errs["name"] == "" {
+		errs["name"] = "required"
+	}
 }
 
 // patchBaby applies the client's changed fields to b.
@@ -242,6 +281,22 @@ func normalizeNotes(notes *string, errs map[string]string) *string {
 		errs["notes"] = "too_long"
 	}
 	return notes
+}
+
+// normalizeShort trims a one-line text (a name or a dose), turns blank into NULL and
+// checks the length limit of the migration.
+func normalizeShort(v *string, key string, errs map[string]string) *string {
+	if v == nil {
+		return nil
+	}
+	t := strings.TrimSpace(*v)
+	if t == "" {
+		return nil
+	}
+	if utf8.RuneCountInString(t) > maxNameLen {
+		errs[key] = "too_long"
+	}
+	return &t
 }
 
 // plausibleInstant rejects garbage without second-guessing a device whose clock is off:

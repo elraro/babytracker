@@ -4,6 +4,7 @@ import eu.elraro.babytracker.data.local.BabyEntity
 import eu.elraro.babytracker.data.local.EventEntity
 import eu.elraro.babytracker.data.local.PendingMutationEntity
 import eu.elraro.babytracker.domain.Baby
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
@@ -39,6 +40,10 @@ fun EventEntity.toDomain(): Event? {
         headMm = headMm,
         notes = notes,
         version = version,
+        breastSide = BreastSide.fromWire(breastSide),
+        temperatureC10 = temperatureC10,
+        name = name,
+        dose = dose,
     )
 }
 
@@ -60,6 +65,10 @@ fun Event.toEntity(deletedAt: Long? = null): EventEntity =
         notes = notes?.takeIf { it.isNotBlank() },
         version = version,
         deletedAt = deletedAt,
+        breastSide = breastSide?.wire,
+        temperatureC10 = temperatureC10,
+        name = name?.trim()?.takeIf { it.isNotEmpty() },
+        dose = dose?.trim()?.takeIf { it.isNotEmpty() },
     )
 
 fun BabyEntity.toDomain(): Baby = Baby(id, name, LocalDate.parse(dateOfBirth), notes, Sex.of(sex))
@@ -86,6 +95,10 @@ private fun EventEntity.fields(): Map<String, JsonElement> =
         "weight_g" to number(weightG),
         "height_mm" to number(heightMm),
         "head_mm" to number(headMm),
+        "breast_side" to text(breastSide),
+        "temperature_c10" to number(temperatureC10),
+        "name" to text(name),
+        "dose" to text(dose),
         "notes" to text(notes),
     )
 

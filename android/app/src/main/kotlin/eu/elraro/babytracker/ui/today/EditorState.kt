@@ -1,11 +1,14 @@
 package eu.elraro.babytracker.ui.today
 
 import androidx.annotation.StringRes
+import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.MAX_NAME_LENGTH
 import eu.elraro.babytracker.domain.MAX_NOTES_LENGTH
 import eu.elraro.babytracker.domain.MilkKind
+import eu.elraro.babytracker.domain.NAMED_TYPES
 import eu.elraro.babytracker.domain.SleepKind
 import java.math.RoundingMode
 import java.time.LocalDateTime
@@ -38,10 +41,26 @@ data class EditorState(
     @param:StringRes val timeError: Int? = null,
     /** A saved sleep that overlaps another one: the form offers to merge them. */
     val overlaps: Boolean = false,
+    val breastSide: BreastSide = BreastSide.LEFT,
+    /** Medicine, food, milestone or vaccine, as typed. */
+    val name: String = "",
+    val dose: String = "",
+    /** Degrees Celsius as typed, with a comma or a point. */
+    val temperature: String = "",
+    val nameMissing: Boolean = false,
+    val temperatureInvalid: Boolean = false,
+    /** Names used before for this type, offered as one-tap choices. */
+    val suggestions: List<String> = emptyList(),
 ) {
     val type: EventType get() = base.type
 
     fun withNotes(value: String) = copy(notes = value.take(MAX_NOTES_LENGTH), notesMissing = false)
+
+    fun withName(value: String) = copy(name = value.take(MAX_NAME_LENGTH), nameMissing = false)
+
+    fun withDose(value: String) = copy(dose = value.take(MAX_NAME_LENGTH))
+
+    fun withTemperature(value: String) = copy(temperature = decimalInput(value), temperatureInvalid = false)
 
     fun withWeight(value: String) = copy(weightKg = decimalInput(value), measurementInvalid = false)
 
@@ -61,12 +80,19 @@ data class EditorState(
         val weight = if (measured) scaled(weightKg, GRAMS_PER_KG) ?: return null else UNMEASURED
         val height = if (measured) scaled(heightCm, MM_PER_CM) ?: return null else UNMEASURED
         val head = if (measured) scaled(headCm, MM_PER_CM) ?: return null else UNMEASURED
+        val temperatureC10 =
+            if (type == EventType.TEMPERATURE) scaled(temperature, TENTHS)?.value ?: return null else null
+        val named = type in NAMED_TYPES
         return base.copy(
+            breastSide = breastSide.takeIf { type == EventType.BREASTFEED },
+            temperatureC10 = temperatureC10,
+            name = name.trim().takeIf { named && it.isNotEmpty() },
+            dose = dose.trim().takeIf { type == EventType.MEDICATION && it.isNotEmpty() },
             weightG = weight.value,
             heightMm = height.value,
             headMm = head.value,
             startedAt = start.atZone(zone).toInstant(),
-            endedAt = end?.takeIf { type == EventType.SLEEP || type == EventType.BOTTLE }?.atZone(zone)?.toInstant(),
+            endedAt = end?.takeIf { type in TYPES_WITH_END }?.atZone(zone)?.toInstant(),
             amountMl = amountMl,
             milkKind = milkKind.takeIf { type == EventType.BOTTLE },
             diaperKind = diaperKind.takeIf { type == EventType.DIAPER },
@@ -81,6 +107,10 @@ data class EditorState(
     )
 
     companion object {
+        /** Types with a duration: the form offers an end time. */
+        val TYPES_WITH_END = setOf(EventType.SLEEP, EventType.BOTTLE, EventType.BREASTFEED)
+
+        private const val TENTHS = 10
         private const val MAX_AMOUNT_DIGITS = 4
         private const val MAX_DECIMAL_INPUT = 6
         private const val GRAMS_PER_KG = 1000
@@ -137,6 +167,10 @@ data class EditorState(
             weightKg = unscaled(event.weightG, GRAMS_PER_KG),
             heightCm = unscaled(event.heightMm, MM_PER_CM),
             headCm = unscaled(event.headMm, MM_PER_CM),
+            breastSide = event.breastSide ?: BreastSide.LEFT,
+            name = event.name.orEmpty(),
+            dose = event.dose.orEmpty(),
+            temperature = unscaled(event.temperatureC10, TENTHS),
         )
     }
 }
