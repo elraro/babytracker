@@ -591,4 +591,8 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="action_remove_medicine_reminder">Quitar el recordatorio de %1$s</string>
     <string name="medicine_reminder_title">Nuevo recordatorio de medicina</string>
     <string name="field_reminder_time">Hora</string>
+
+    <!-- Hojas rápidas: cuándo fue -->
+    <string name="when_now">Ahora</string>
+    <string name="when_minutes_ago">Hace %1$d min</string>
 </resources>

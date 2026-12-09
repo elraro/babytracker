@@ -177,7 +177,9 @@ can skip them.
 
 - **Today** shows the latest feed, diaper and sleep state with one action each, then
   the day's timeline, newest first, with a type filter and previous/next day.
-  A bottle or diaper is two taps (action, then amount or kind); sleep and wake are one.
+  A bottle or diaper is two taps (action, then amount or kind); sleep and wake are one. The bottle and
+  diaper sheets also offer *Now · 5 · 10 · 15 min ago* (Now is preselected), for a record
+  made a moment late without opening the full form.
 - The summary cards always describe *now*; only the timeline follows the day being browsed.
 - A sleep session is one row in the database and two rows in the timeline (fell asleep,
   woke up), each on the day it happened.

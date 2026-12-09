@@ -158,9 +158,9 @@ fun TodayScreen(
         QuickSheet.NONE -> Unit
         QuickSheet.BOTTLE ->
             BottleSheet(
-                onAmount = {
+                onAmount = { amount, minutesAgo ->
                     sheet = QuickSheet.NONE
-                    viewModel.logBottle(it)
+                    viewModel.logBottle(amount, minutesAgo)
                 },
                 onOtherAmount = {
                     sheet = QuickSheet.NONE
@@ -170,9 +170,9 @@ fun TodayScreen(
             )
         QuickSheet.DIAPER ->
             DiaperSheet(
-                onKind = {
+                onKind = { kind, minutesAgo ->
                     sheet = QuickSheet.NONE
-                    viewModel.logDiaper(it)
+                    viewModel.logDiaper(kind, minutesAgo)
                 },
                 onDismiss = { sheet = QuickSheet.NONE },
             )

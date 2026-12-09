@@ -18,6 +18,7 @@ import eu.elraro.babytracker.domain.problem
 import eu.elraro.babytracker.stats.StatEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -126,15 +127,18 @@ class EventRepository
                     SaveResult.Saved(closed.toDomain()!!)
                 }.also(::requestSyncIfSaved)
 
+        /** A bottle now, or [ago] before now ("5 min ago" in the quick sheet). */
         suspend fun logBottle(
             babyId: String,
             amountMl: Int,
-        ): SaveResult = create(newEvent(babyId, EventType.BOTTLE).copy(amountMl = amountMl))
+            ago: Duration = Duration.ZERO,
+        ): SaveResult = create(newEvent(babyId, EventType.BOTTLE, ago).copy(amountMl = amountMl))
 
         suspend fun logDiaper(
             babyId: String,
             kind: DiaperKind,
-        ): SaveResult = create(newEvent(babyId, EventType.DIAPER).copy(diaperKind = kind))
+            ago: Duration = Duration.ZERO,
+        ): SaveResult = create(newEvent(babyId, EventType.DIAPER, ago).copy(diaperKind = kind))
 
         /** Opens a sleep session now. Fails with [SaveResult.OverlapsSleep] if one is already open. */
         suspend fun startSleep(babyId: String): SaveResult {
@@ -156,13 +160,14 @@ class EventRepository
         fun newEvent(
             babyId: String,
             type: EventType,
+            ago: Duration = Duration.ZERO,
         ): Event {
             val now = time.now()
             return Event(
                 id = Ids.uuidV7(now),
                 babyId = babyId,
                 type = type,
-                startedAt = now,
+                startedAt = now.minus(ago),
                 timezone = time.zone().id,
             )
         }

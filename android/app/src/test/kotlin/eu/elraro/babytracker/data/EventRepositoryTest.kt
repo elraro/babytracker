@@ -58,6 +58,17 @@ class EventRepositoryTest {
     private fun SaveResult.event(): Event = (this as SaveResult.Saved).event
 
     @Test
+    fun `a bottle or diaper logged a few minutes ago starts then and is queued with that time`() =
+        runTest {
+            val bottle = repo.logBottle(baby, 90, Duration.ofMinutes(10)).event()
+            assertEquals(time.now.minus(Duration.ofMinutes(10)), bottle.startedAt)
+            val diaper = repo.logDiaper(baby, DiaperKind.WET, Duration.ofMinutes(5)).event()
+            assertEquals(time.now.minus(Duration.ofMinutes(5)), diaper.startedAt)
+            val sent = queue().first { it.entityId == bottle.id }.fields()
+            assertEquals(bottle.startedAt.toString(), sent["started_at"]!!.jsonPrimitive.content)
+        }
+
+    @Test
     fun `a bottle is stored and queued with exactly the fields the server needs`() =
         runTest {
             val saved = repo.logBottle(baby, 120).event()

@@ -26,6 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -55,12 +59,14 @@ private val QuickButtonHeight = 64.dp
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun BottleSheet(
-    onAmount: (Int) -> Unit,
+    onAmount: (amountMl: Int, minutesAgo: Int) -> Unit,
     onOtherAmount: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var minutesAgo by rememberSaveable { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         SheetColumn(title = R.string.bottle_sheet_title) {
+            WhenChips(minutesAgo) { minutesAgo = it }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -68,7 +74,7 @@ fun BottleSheet(
             ) {
                 QuickBottleAmounts.forEach { amount ->
                     FilledTonalButton(
-                        onClick = { onAmount(amount) },
+                        onClick = { onAmount(amount, minutesAgo) },
                         modifier = Modifier.weight(1f).heightIn(min = QuickButtonHeight),
                     ) {
                         Text(stringResource(R.string.amount_ml, amount), style = MaterialTheme.typography.titleMedium)
@@ -88,14 +94,16 @@ fun BottleSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiaperSheet(
-    onKind: (DiaperKind) -> Unit,
+    onKind: (kind: DiaperKind, minutesAgo: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var minutesAgo by rememberSaveable { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         SheetColumn(title = R.string.diaper_sheet_title) {
+            WhenChips(minutesAgo) { minutesAgo = it }
             DiaperKind.entries.forEach { kind ->
                 FilledTonalButton(
-                    onClick = { onKind(kind) },
+                    onClick = { onKind(kind, minutesAgo) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = QuickButtonHeight),
                 ) {
                     Text(stringResource(kind.label), style = MaterialTheme.typography.titleMedium)

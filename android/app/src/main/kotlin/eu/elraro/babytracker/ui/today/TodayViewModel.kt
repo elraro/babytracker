@@ -247,9 +247,15 @@ class TodayViewModel
             viewModelScope.launch { babies.create(name, dateOfBirth) }
         }
 
-        fun logBottle(amountMl: Int) = track { events.logBottle(it, amountMl) }
+        fun logBottle(
+            amountMl: Int,
+            minutesAgo: Int = 0,
+        ) = track { events.logBottle(it, amountMl, Duration.ofMinutes(minutesAgo.toLong())) }
 
-        fun logDiaper(kind: DiaperKind) = track { events.logDiaper(it, kind) }
+        fun logDiaper(
+            kind: DiaperKind,
+            minutesAgo: Int = 0,
+        ) = track { events.logDiaper(it, kind, Duration.ofMinutes(minutesAgo.toLong())) }
 
         fun startSleep() = track { events.startSleep(it) }
 

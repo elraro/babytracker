@@ -576,4 +576,8 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="action_remove_medicine_reminder">Remove the reminder for %1$s</string>
     <string name="medicine_reminder_title">New medicine reminder</string>
     <string name="field_reminder_time">Time</string>
+
+    <!-- Quick sheets: when it happened -->
+    <string name="when_now">Now</string>
+    <string name="when_minutes_ago">%1$d min ago</string>
 </resources>
