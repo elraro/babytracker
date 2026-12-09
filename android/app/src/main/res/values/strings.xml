@@ -641,4 +641,21 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
         <item quantity="one">%1$d could not be added: it is unreadable, incomplete or overlaps a sleep.</item>
         <item quantity="other">%1$d could not be added: they are unreadable, incomplete or overlap a sleep.</item>
     </plurals>
+
+    <!-- Growth curves -->
+    <string name="growth_curves_weight">Weight for age</string>
+    <string name="growth_curves_length">Length or height for age</string>
+    <string name="growth_curves_head">Head circumference for age</string>
+    <string name="growth_age_birth">Birth</string>
+    <string name="growth_curves_measurements">Measurements</string>
+    <string name="growth_curves_lines">WHO percentiles 3, 15, 50, 85, 97</string>
+    <string name="growth_curves_description">%1$s over the WHO percentile lines 3, 15, 50, 85 and 97. Latest: %2$s at %3$s.</string>
+    <plurals name="growth_age_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="growth_age_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
 </resources>

@@ -17,6 +17,8 @@ import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.Baby
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.GrowthCurve
+import eu.elraro.babytracker.domain.GrowthCurves
 import eu.elraro.babytracker.domain.GrowthMeasure
 import eu.elraro.babytracker.domain.GrowthPercentiles
 import eu.elraro.babytracker.domain.TimeSource
@@ -58,6 +60,8 @@ data class StatsUiState(
     val backtest: BacktestOutput? = null,
     /** WHO percentile of the latest weight, length and head; empty until the baby's sex is set. */
     val percentiles: Map<GrowthMeasure, Double> = emptyMap(),
+    /** The WHO curves around each kind of measurement; empty until the baby's sex is set. */
+    val curves: Map<GrowthMeasure, GrowthCurve> = emptyMap(),
     /** Whether the baby's sex is missing, so percentiles cannot be shown. */
     val sexMissing: Boolean = false,
     /** The baby the figures are about (the report needs the date of birth and sex). */
@@ -183,6 +187,14 @@ class StatsViewModel
                             growth = growth,
                             backtest = backtest,
                             percentiles = GrowthPercentiles.latest(growthTables.reference, baby, growth),
+                            curves =
+                                GrowthMeasure.entries
+                                    .mapNotNull { m ->
+                                        GrowthCurves.of(growthTables.reference, baby, growth, m)?.let {
+                                            m to
+                                                it
+                                        }
+                                    }.toMap(),
                             sexMissing = baby.sex == null,
                             baby = baby,
                             vaccines = vaccines,

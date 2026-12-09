@@ -67,6 +67,20 @@ class GrowthReference(
         }
     }
 
+    /** The last age in days the table for [measure] and [sex] covers, or null without one. */
+    fun lastDay(
+        measure: GrowthMeasure,
+        sex: Sex,
+    ): Int? = tables[measure to sex]?.lastIndex
+
+    /** The value at z-score [z] for [ageDays] (a WHO line such as percentile 3 or 97), or null outside the tables. */
+    fun valueAt(
+        measure: GrowthMeasure,
+        sex: Sex,
+        ageDays: Int,
+        z: Double,
+    ): Double? = tables[measure to sex]?.getOrNull(ageDays)?.sd(z)
+
     private fun Lms.sd(k: Double): Double = if (l == 0.0) m * exp(s * k) else m * (1 + l * s * k).pow(1 / l)
 
     companion object {
@@ -143,7 +157,8 @@ object GrowthPercentiles {
             }.toMap()
     }
 
-    private fun value(
+    /** The measurement of [measure] in [event], in the table's unit (kg or cm), or null. */
+    internal fun value(
         measure: GrowthMeasure,
         event: Event,
     ): Double? =
@@ -152,4 +167,59 @@ object GrowthPercentiles {
             GrowthMeasure.LENGTH -> event.heightMm?.div(MM_PER_CM)
             GrowthMeasure.HEAD -> event.headMm?.div(MM_PER_CM)
         }
+}
+
+/** What the growth-curve chart draws for one measurement kind. */
+class GrowthCurve(
+    val measure: GrowthMeasure,
+    /** Ages, in days from birth, at which [lines] are sampled; from 0, ascending. */
+    val ages: List<Int>,
+    /** The WHO lines by percentile (3, 15, 50, 85, 97), one value per age, in the table's unit. */
+    val lines: Map<Int, List<Double>>,
+    /** The baby's measurements as (age in days, value), oldest first; only ages inside [ages]. */
+    val points: List<Pair<Int, Double>>,
+) {
+    val lowest: Double get() = (lines.values.flatten() + points.map { it.second }).min()
+    val highest: Double get() = (lines.values.flatten() + points.map { it.second }).max()
+}
+
+/** The WHO curves around the baby's measurements (docs/STATISTICS.md §10). */
+object GrowthCurves {
+    /** Percentiles drawn, with their z-scores (Φ⁻¹(p/100), WHO's chart lines). */
+    val PERCENTILES = linkedMapOf(3 to -1.880794, 15 to -1.036433, 50 to 0.0, 85 to 1.036433, 97 to 1.880794)
+
+    private const val MIN_SPAN_DAYS = 91
+    private const val MARGIN_DAYS = 30
+    private const val SAMPLES = 60
+
+    /**
+     * The chart of [measure] for [baby], or null without [Baby.sex] or without a
+     * measurement of that kind inside the tables. It starts at birth and ends a month after
+     * the latest measurement, at least three months, at most the end of the tables.
+     */
+    fun of(
+        reference: GrowthReference,
+        baby: Baby,
+        measurements: List<Event>,
+        measure: GrowthMeasure,
+    ): GrowthCurve? {
+        val sex = baby.sex ?: return null
+        val last = reference.lastDay(measure, sex) ?: return null
+        val points =
+            measurements.mapNotNull { event ->
+                val value = GrowthPercentiles.value(measure, event) ?: return@mapNotNull null
+                val zone = runCatching { ZoneId.of(event.timezone) }.getOrNull() ?: return@mapNotNull null
+                val age = ChronoUnit.DAYS.between(baby.dateOfBirth, event.startedAt.atZone(zone).toLocalDate())
+                if (age in 0..last) age.toInt() to value else null
+            }
+        if (points.isEmpty()) return null
+        val span = (points.maxOf { it.first } + MARGIN_DAYS).coerceIn(MIN_SPAN_DAYS, last)
+        val step = maxOf(1, span / SAMPLES)
+        val ages = ((0..span step step).toList() + span).distinct()
+        val lines =
+            PERCENTILES.mapValues { (_, z) ->
+                ages.map { requireNotNull(reference.valueAt(measure, sex, it, z)) }
+            }
+        return GrowthCurve(measure, ages, lines, points)
+    }
 }

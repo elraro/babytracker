@@ -659,4 +659,23 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
         <item quantity="many">%1$d no se han podido añadir: son ilegibles, están incompletos o se solapan con un sueño.</item>
         <item quantity="other">%1$d no se han podido añadir: son ilegibles, están incompletos o se solapan con un sueño.</item>
     </plurals>
+
+    <!-- Curvas de crecimiento -->
+    <string name="growth_curves_weight">Peso para la edad</string>
+    <string name="growth_curves_length">Longitud o talla para la edad</string>
+    <string name="growth_curves_head">Perímetro cefálico para la edad</string>
+    <string name="growth_age_birth">Nacimiento</string>
+    <string name="growth_curves_measurements">Mediciones</string>
+    <string name="growth_curves_lines">Percentiles OMS 3, 15, 50, 85, 97</string>
+    <string name="growth_curves_description">%1$s sobre las líneas de los percentiles 3, 15, 50, 85 y 97 de la OMS. Última: %2$s a los %3$s.</string>
+    <plurals name="growth_age_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="growth_age_months">
+        <item quantity="one">%1$d mes</item>
+        <item quantity="many">%1$d meses</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
 </resources>

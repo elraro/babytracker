@@ -35,6 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.domain.Event
+import eu.elraro.babytracker.domain.GrowthCurve
 import eu.elraro.babytracker.domain.GrowthMeasure
 import eu.elraro.babytracker.stats.Change
 import eu.elraro.babytracker.stats.Correlation
@@ -111,7 +112,7 @@ fun StatsContent(
             stats == null && state.growth.isEmpty() ->
                 EmptyState(Icons.Outlined.Insights, R.string.stats_empty_title, R.string.stats_empty_body)
             stats == null -> {
-                GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
+                GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing), state.curves)
                 ReportButton(state)
             }
             else -> {
@@ -123,7 +124,7 @@ fun StatsContent(
                 TrendsCard(stats.patterns.trends, stats.range, formatters)
                 SummaryCard(stats.summary, state.days, formatters)
                 DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }
-                GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
+                GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing), state.curves)
                 ReportButton(state)
                 // The server explains 7, 14 or 30 days.
                 if (state.days in StatsViewModel.AI_RANGES) aiCard()
@@ -392,14 +393,16 @@ private fun SleepCard(
 }
 
 /**
- * The history of measurements: latest values, the change since the previous weighing, and
- * the weights as bars. No percentiles: those need a reference dataset (docs/STATISTICS.md §10).
+ * The history of measurements: latest values with their WHO percentile, the change since the
+ * previous weighing, and the measurements over the WHO curves ([GrowthCurves]); without the
+ * baby's sex, the weights as bars (docs/STATISTICS.md §10).
  */
 @Composable
 private fun GrowthCard(
     measurements: List<Event>,
     formatters: Formatters,
     notes: GrowthNotes,
+    curves: Map<GrowthMeasure, GrowthCurve> = emptyMap(),
 ) {
     if (measurements.isEmpty()) return
     val zone = formatters.zone
@@ -439,7 +442,9 @@ private fun GrowthCard(
                 detail = withPercentile(measuredOn(it, formatters), notes.percentiles[GrowthMeasure.HEAD]),
             )
         }
-        if (weights.size >= 2) {
+        if (curves.isNotEmpty()) {
+            GrowthCurvesChart(curves, formatters)
+        } else if (weights.size >= 2) {
             BarChart(
                 title = stringResource(R.string.growth_chart_weight),
                 bars =

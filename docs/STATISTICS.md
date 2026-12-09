@@ -274,6 +274,13 @@ date (0–1856 days; outside, nothing is shown):
   The test checks that every published SD line (−4 … +4) comes out at its whole z-score.
 - Percentile = 100·Φ(z), shown rounded, as "below 1" / "above 99" at the ends.
 
+**WHO curves** (`GrowthCurves`, the growth card's chart). With the sex given, each kind of
+measurement is drawn over WHO's percentile lines 3, 15, 50, 85 and 97 (z = ∓1.881, ∓1.036,
+0; the line's value is the LMS inverse `M·(1 + L·S·z)^(1/L)`, `M·e^(S·z)` when L = 0). The
+chart runs from birth to a month after the latest measurement (at least 91 days, at most the
+end of the tables), with the lines sampled about 60 times. Only measurements inside the
+tables are drawn. Without the sex the card keeps the plain bar chart of weights.
+
 This is floating point, unlike §2: it is a lookup in a published reference, not a
 statistic of the family's records, and nothing else is derived from it. The wording is
 neutral (where the measurement sits, what a percentile means, that the course over time

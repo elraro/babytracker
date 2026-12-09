@@ -79,4 +79,41 @@ class GrowthReferenceTest {
             GrowthPercentiles.latest(reference, baby.copy(sex = null), events),
         )
     }
+
+    @Test
+    fun `the curves run from birth past the latest measurement through WHO's own lines`() {
+        val baby = Baby("b", "Vera", LocalDate.of(2026, 1, 1), sex = Sex.FEMALE)
+
+        fun weighing(
+            day: String,
+            grams: Int,
+        ) = Event(
+            day,
+            "b",
+            EventType.MEASUREMENT,
+            Instant.parse("${day}T10:00:00Z"),
+            timezone = "Europe/Madrid",
+            weightG = grams,
+        )
+        val events = listOf(weighing("2026-01-01", 3300), weighing("2026-05-01", 6200), weighing("2027-01-01", 8946))
+        val curve = requireNotNull(GrowthCurves.of(reference, baby, events, GrowthMeasure.WEIGHT))
+        // Ages 0, 120 and 365 days; the chart ends a month after the last one.
+        assertEquals(listOf(0, 120, 365), curve.points.map { it.first })
+        assertEquals(0, curve.ages.first())
+        assertEquals(395, curve.ages.last())
+        assertEquals(listOf(3, 15, 50, 85, 97), curve.lines.keys.toList())
+        // The median line at one year is the girls' median weight, 8.946 kg; P3 is below P97 everywhere.
+        val at365 = curve.ages.indexOf(365).takeIf { it >= 0 }
+        at365?.let { assertEquals(8.946, curve.lines.getValue(50)[it], 0.001) }
+        assertEquals(8.946, requireNotNull(reference.valueAt(GrowthMeasure.WEIGHT, Sex.FEMALE, 365, 0.0)), 0.001)
+        curve.ages.indices.forEach { i -> assert(curve.lines.getValue(3)[i] < curve.lines.getValue(97)[i]) }
+        // P3 and P97 are WHO's lines at z = ∓1.881.
+        assertEquals(3.0, GrowthReference.percentile(GrowthCurves.PERCENTILES.getValue(3)), 0.01)
+        assertEquals(97.0, GrowthReference.percentile(GrowthCurves.PERCENTILES.getValue(97)), 0.01)
+        // A young baby's chart still spans three months; no sex or no measurement of that kind, no chart.
+        val young = requireNotNull(GrowthCurves.of(reference, baby, events.take(1), GrowthMeasure.WEIGHT))
+        assertEquals(91, young.ages.last())
+        assertNull(GrowthCurves.of(reference, baby.copy(sex = null), events, GrowthMeasure.WEIGHT))
+        assertNull(GrowthCurves.of(reference, baby, events, GrowthMeasure.HEAD))
+    }
 }
