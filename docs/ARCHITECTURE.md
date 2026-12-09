@@ -441,8 +441,11 @@ local data, and installed again.
 - **Widget, tile, shortcuts and notifications** are tested under Robolectric (state,
   alarms, notification contents, widget text) and the widget was rendered there; none has
   been tried on a phone or launcher yet.
-- **Instrumented UI tests**: none. Screens were checked by hand on an emulator
-  (API 34), in English and Spanish, light and dark.
+- **Instrumented UI tests**: none on a device. Compose UI tests run on the JVM under
+  Robolectric (`src/test/.../ui/compose`, `createComposeRule`): logging a bottle or diaper in
+  two taps with ≥ 56 dp targets, a label on everything tappable on Today, the baby switcher,
+  the opt-in update check and the import report, in English and Spanish. Screens were also
+  checked by hand on an emulator (API 34), in English and Spanish, light and dark.
 
 ## 13. Out of scope for v1 (model allows adding later)
 

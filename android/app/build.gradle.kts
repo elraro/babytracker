@@ -161,4 +161,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.room.testing)
     testImplementation(libs.okhttp.mockwebserver)
+    // Compose UI tests run on the JVM under Robolectric (src/test/.../ui/compose).
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
