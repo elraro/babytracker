@@ -678,4 +678,9 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
         <item quantity="many">%1$d meses</item>
         <item quantity="other">%1$d meses</item>
     </plurals>
+
+    <!-- Varios bebés -->
+    <string name="baby_switcher_description">Qué bebé mostrar</string>
+    <string name="action_add_another_baby">Añadir otro bebé</string>
+    <string name="settings_baby_shown">Estos ajustes son del bebé que se muestra ahora. Para cambiar de bebé, usa los nombres de la parte de arriba de Hoy.</string>
 </resources>

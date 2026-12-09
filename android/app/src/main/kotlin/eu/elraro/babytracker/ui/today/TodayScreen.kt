@@ -89,8 +89,10 @@ private enum class QuickSheet { NONE, BOTTLE, DIAPER, OTHER }
 fun TodayScreen(
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
+    babiesViewModel: BabiesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val babies by babiesViewModel.all.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var sheet by rememberSaveable { mutableStateOf(QuickSheet.NONE) }
 
@@ -120,36 +122,39 @@ fun TodayScreen(
         when {
             state.loading -> Box(content.fillMaxSize())
             state.awaitingFirstSync -> FirstSync(state.firstSyncFailed, viewModel::firstSync, content)
-            state.baby == null -> AddBabyScreen(today = state.day, onSave = viewModel::createBaby, modifier = content)
+            state.baby == null -> AddBabyScreen(today = state.day, onSave = babiesViewModel::create, modifier = content)
             else ->
-                PullToRefreshBox(
-                    isRefreshing = state.refreshing,
-                    onRefresh = viewModel::refresh,
-                    modifier = content,
-                ) {
-                    TodayContent(
-                        state = state,
-                        actions =
-                            TodayActions(
-                                onPreviousDay = viewModel::previousDay,
-                                onNextDay = viewModel::nextDay,
-                                onAddBottle = { sheet = QuickSheet.BOTTLE },
-                                onAddDiaper = { sheet = QuickSheet.DIAPER },
-                                onSleep = viewModel::startSleep,
-                                onWake = viewModel::endSleep,
-                                onAddPastSleep = { viewModel.openNew(EventType.SLEEP) },
-                                onAdd = viewModel::openNew,
-                                onMore = { sheet = QuickSheet.OTHER },
-                                breastfeed =
-                                    BreastfeedActions(
-                                        onStart = viewModel::startBreastfeed,
-                                        onEnd = viewModel::endBreastfeed,
-                                        onAddPast = { viewModel.openNew(EventType.BREASTFEED) },
-                                    ),
-                                onFilter = viewModel::setFilter,
-                                onEdit = viewModel::openEdit,
-                            ),
-                    )
+                Column(content) {
+                    BabySwitcher(babies, state.baby, babiesViewModel::select)
+                    PullToRefreshBox(
+                        isRefreshing = state.refreshing,
+                        onRefresh = viewModel::refresh,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        TodayContent(
+                            state = state,
+                            actions =
+                                TodayActions(
+                                    onPreviousDay = viewModel::previousDay,
+                                    onNextDay = viewModel::nextDay,
+                                    onAddBottle = { sheet = QuickSheet.BOTTLE },
+                                    onAddDiaper = { sheet = QuickSheet.DIAPER },
+                                    onSleep = viewModel::startSleep,
+                                    onWake = viewModel::endSleep,
+                                    onAddPastSleep = { viewModel.openNew(EventType.SLEEP) },
+                                    onAdd = viewModel::openNew,
+                                    onMore = { sheet = QuickSheet.OTHER },
+                                    breastfeed =
+                                        BreastfeedActions(
+                                            onStart = viewModel::startBreastfeed,
+                                            onEnd = viewModel::endBreastfeed,
+                                            onAddPast = { viewModel.openNew(EventType.BREASTFEED) },
+                                        ),
+                                    onFilter = viewModel::setFilter,
+                                    onEdit = viewModel::openEdit,
+                                ),
+                        )
+                    }
                 }
         }
     }

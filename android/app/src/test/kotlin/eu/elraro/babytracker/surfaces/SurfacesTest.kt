@@ -17,6 +17,7 @@ import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.SaveResult
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.selection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,7 +58,7 @@ class SurfacesTest {
             PreferenceDataStoreFactory.create(scope = storeScope) { File(dir, "surfaces.preferences_pb") },
         )
     private val lookups = EventLookups(backend.database)
-    private val source = SurfaceSource(backend.session, babies, events, lookups, settings, time)
+    private val source = SurfaceSource(backend.session, babies.selection(), events, lookups, settings, time)
     private val sleepNotification = SleepNotification(context, time)
     private val reminders = Reminders(context, time)
     private val widget = WidgetUpdater(context, time)

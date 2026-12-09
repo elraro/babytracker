@@ -3,7 +3,7 @@ package eu.elraro.babytracker.ui.stats
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.ChartDay
 import eu.elraro.babytracker.domain.SleepChart
@@ -31,14 +31,12 @@ data class SleepChartUiState(
 class SleepChartViewModel
     @Inject
     constructor(
-        babies: BabyRepository,
+        selection: BabySelection,
         events: EventRepository,
         time: TimeSource,
     ) : ViewModel() {
         val state: StateFlow<SleepChartUiState> =
-            babies
-                .observeAll()
-                .map { it.firstOrNull() }
+            selection.baby
                 .flatMapLatest { baby ->
                     if (baby == null) return@flatMapLatest flowOf(SleepChartUiState(loading = false))
                     val zone = time.zone()

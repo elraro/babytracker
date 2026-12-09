@@ -18,6 +18,8 @@ import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.SleepKind
 import eu.elraro.babytracker.domain.TimelineKind
+import eu.elraro.babytracker.selection
+import eu.elraro.babytracker.ui.today.BabiesViewModel
 import eu.elraro.babytracker.ui.today.TodayMessage
 import eu.elraro.babytracker.ui.today.TodayUiState
 import eu.elraro.babytracker.ui.today.TodayViewModel
@@ -81,11 +83,21 @@ class TodayViewModelTest {
     // Real time and real threads (runBlocking, not runTest): Room delivers its flows from its
     // own threads, and the view model's periodic day check would make virtual time spin forever.
     private val collector = CoroutineScope(Dispatchers.Unconfined)
+    private val selection by lazy { babies.selection() }
+    private val babiesVm by lazy { BabiesViewModel(babies, selection) }
 
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
-        vm = TodayViewModel(babies, EventRepository(db, time) {}, EventLookups(db), time, SyncMonitor(db), runner)
+        vm =
+            TodayViewModel(
+                selection,
+                EventRepository(db, time) {},
+                EventLookups(db),
+                time,
+                SyncMonitor(db),
+                runner,
+            )
     }
 
     @After
@@ -111,7 +123,16 @@ class TodayViewModelTest {
     fun `after signing in the screen waits for the first download before asking for a baby`() =
         runBlocking {
             runner.outcome = SyncOutcome.RETRY
-            vm = TodayViewModel(babies, EventRepository(db, time) {}, EventLookups(db), time, SyncMonitor(db), runner)
+            vm =
+                TodayViewModel(
+                    selection,
+                    EventRepository(db, time) {
+                    },
+                    EventLookups(db),
+                    time,
+                    SyncMonitor(db),
+                    runner,
+                )
 
             // Offline: we cannot know whether the other parent already added the baby.
             val waiting = await { it.firstSyncFailed }
@@ -122,6 +143,29 @@ class TodayViewModelTest {
             val ready = await { !it.loading && !it.awaitingFirstSync }
             assertNull(ready.baby)
             assertFalse(ready.firstSyncFailed)
+        }
+
+    @Test
+    fun `with two babies the switcher changes what is shown, and a new baby is shown at once`() =
+        runBlocking {
+            startWithBaby()
+            collector.launch { babiesVm.all.collect {} }
+            val vera = await { it.baby != null }.baby!!
+            vm.logBottle(90)
+            await { it.lastBottle != null }
+
+            val twin = babies.create("Leo", LocalDate.of(2026, 7, 1))
+            // Same birthday: the order is stable (by ID) and the screen stays on the baby it showed.
+            withTimeout(AWAIT_TIMEOUT_MS) { babiesVm.all.first { it.size == 2 } }
+            babiesVm.select(twin.id)
+            val shown = await { it.baby?.id == twin.id }
+            assertNull(shown.lastBottle)
+
+            babiesVm.select(vera.id)
+            assertEquals(90, await { it.baby?.id == vera.id && it.lastBottle != null }.lastBottle?.amountMl)
+
+            babiesVm.create("Ada", LocalDate.of(2026, 11, 1))
+            assertEquals("Ada", await { it.baby?.name == "Ada" }.baby?.name)
         }
 
     @Test
@@ -193,7 +237,7 @@ class TodayViewModelTest {
             val empty = await { !it.loading && !it.awaitingFirstSync }
             assertNull(empty.baby)
 
-            vm.createBaby("Vera", LocalDate.of(2026, 7, 1))
+            babiesVm.create("Vera", LocalDate.of(2026, 7, 1))
 
             val state = await { it.baby != null }
             assertEquals("Vera", state.baby?.name)

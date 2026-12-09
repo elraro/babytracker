@@ -12,6 +12,7 @@ import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.GrowthMeasure
 import eu.elraro.babytracker.domain.Sex
+import eu.elraro.babytracker.selection
 import eu.elraro.babytracker.ui.stats.AiUiState
 import eu.elraro.babytracker.ui.stats.StatsUiState
 import eu.elraro.babytracker.ui.stats.StatsViewModel
@@ -58,7 +59,7 @@ class StatsViewModelTest {
         Dispatchers.setMain(Dispatchers.Unconfined)
         vm =
             StatsViewModel(
-                babies,
+                babies.selection(),
                 events,
                 time,
                 backend.ai,

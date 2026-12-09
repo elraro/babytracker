@@ -390,7 +390,7 @@ for the record.
 | D5 | Overlapping sleep sessions | Device **blocks** overlaps it can see. Overlaps created by two offline devices are **accepted** by the server, flagged in the timeline for review, and statistics use the union of intervals so nothing is double-counted. | Server rejects overlaps — would discard data a parent recorded offline. |
 | D6 | Nap vs. night | Auto-suggested from local start time (19:00–06:00 → night), always editable. | Always ask (extra tap at 3 a.m.). |
 | D7 | Feeding scope: only bottles are specified. | Implement **bottle** only, with an optional `milk_kind` (formula / breast milk / mixed). The schema leaves room for a `breastfeed` type later. | Add breastfeeding (side + duration) now. |
-| D8 | Multiple babies | Model and API support several; UI shows a baby switcher only when there is more than one. | Single baby hard-coded. |
+| D8 | Multiple babies | Model and API support several; UI shows a baby switcher only when there is more than one. Implemented 2026-12-09: the baby shown is chosen **per phone** (`BabySelection`, not synced; the oldest until one is chosen) with chips at the top of Today; Settings → Baby edits the baby shown and can add another, which becomes the one shown. Everything that is "for the baby" follows the choice: screens, statistics, report, export, import, widget, tile, notifications and reminders (medicine reminders keep the baby they were set for). | Single baby hard-coded. |
 | D9 | AI on/off scope | **Family-level** setting stored on the server, off by default, changeable only online. The data is the family's, so consent is too. | Per-user or per-device toggle. |
 | D10 | Server URL | Entered on the login screen (self-hosted), with a build-time default. | Compiled in only. |
 | D11 | Notifications | The spec lists them under localization but defines none. **Local only**, each off by default and chosen per phone: sleep in progress, bottle reminder, next-sleep window, daily medicine reminders (§5 *Outside the app*). No push service. | Push from the server (needs FCM; rejected by §12 of AGENTS.md). |
@@ -431,8 +431,9 @@ local data, and installed again.
   palette rendered on a bitmap); the system's biometric dialog has not been shown on a phone.
 - **Update check and releases**: the check is tested against a local fake of the GitHub
   API; the release job has not run yet (no tag has been pushed).
-- **One baby in the UI**: the data model, API and sync handle several babies; the app
-  shows the first one and has no switcher or "add another baby".
+- **Several babies** work as decided in D8, but the widget, tile, notifications and the
+  sleep and bottle reminders follow the baby shown on that phone, one at a time; twins get
+  no combined widget. Tested in unit tests only.
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.
 - **Paediatrician report**: its content is tested and its layout was drawn on bitmaps
   under Robolectric (which has no `PdfDocument`); the PDF file itself has not been

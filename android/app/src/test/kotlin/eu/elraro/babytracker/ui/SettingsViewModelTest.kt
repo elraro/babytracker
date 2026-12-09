@@ -8,6 +8,7 @@ import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.sync.SyncMonitor
 import eu.elraro.babytracker.data.sync.SyncOutcome
 import eu.elraro.babytracker.data.sync.SyncRunner
+import eu.elraro.babytracker.selection
 import eu.elraro.babytracker.ui.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,13 +48,16 @@ class SettingsViewModelTest {
         backend.close()
     }
 
+    private val babies by lazy { BabyRepository(backend.database, FakeTime()) {} }
+
     private fun viewModel() =
         SettingsViewModel(
             backend.auth,
             SyncMonitor(backend.database),
             runner,
             backend.ai,
-            BabyRepository(backend.database, FakeTime()) {},
+            babies,
+            babies.selection(),
             EventLookups(backend.database),
             FakeTime(),
         )

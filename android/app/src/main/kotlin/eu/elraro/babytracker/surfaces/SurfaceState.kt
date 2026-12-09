@@ -1,6 +1,6 @@
 package eu.elraro.babytracker.surfaces
 
-import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.session.SessionState
@@ -48,7 +48,7 @@ class SurfaceSource
     @Inject
     constructor(
         private val session: SessionStore,
-        private val babies: BabyRepository,
+        private val selection: BabySelection,
         private val events: EventRepository,
         private val lookups: EventLookups,
         private val settings: SurfaceSettingsStore,
@@ -58,7 +58,7 @@ class SurfaceSource
         val state: Flow<SurfaceState> =
             combine(
                 session.state.distinctUntilChanged(),
-                babies.observeAll().map { it.firstOrNull()?.id }.distinctUntilChanged(),
+                selection.baby.map { it?.id }.distinctUntilChanged(),
                 settings.settings,
             ) { session, babyId, settings -> Triple(session, babyId, settings) }
                 .flatMapLatest { (session, babyId, settings) ->
@@ -74,7 +74,11 @@ class SurfaceSource
                         events.observeLatest(babyId, EventType.DIAPER),
                         events.observeOpenSleep(babyId),
                         events.observeLatest(babyId, EventType.SLEEP),
-                        combine(nextSleep(babyId), recentMedicines(babyId), ::Pair),
+                        combine(
+                            nextSleep(babyId),
+                            recentMedicines(settings.medicineReminders.map { it.babyId }),
+                            ::Pair,
+                        ),
                     ) { bottle, diaper, open, last, (next, medicines) ->
                         SurfaceState(true, babyId, bottle, diaper, open, last, next, settings, medicines)
                     }
@@ -90,9 +94,15 @@ class SurfaceSource
                 .map { NextSleep.estimate(NextSleepInput(time.zone().id, time.now(), it)) }
         }
 
-        /** A lower bound only: the process may live for days, and later records keep arriving. */
-        private fun recentMedicines(babyId: String): Flow<List<Event>> =
-            lookups.observeSince(babyId, EventType.MEDICATION, time.now().minus(MEDICINE_LOOKBACK))
+        /**
+         * Recent medicines of every baby a reminder is set for, whichever baby is on show. A
+         * lower bound only: the process may live for days, and later records keep arriving.
+         */
+        private fun recentMedicines(babyIds: List<String>): Flow<List<Event>> {
+            val from = time.now().minus(MEDICINE_LOOKBACK)
+            val flows = babyIds.distinct().map { lookups.observeSince(it, EventType.MEDICATION, from) }
+            return if (flows.isEmpty()) flowOf(emptyList()) else combine(flows) { lists -> lists.flatMap { it } }
+        }
 
         private companion object {
             val MEDICINE_LOOKBACK: Duration = Duration.ofDays(2)

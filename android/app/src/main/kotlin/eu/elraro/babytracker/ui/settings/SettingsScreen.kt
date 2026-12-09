@@ -112,6 +112,7 @@ fun SettingsScreen(
             ),
         modifier = modifier,
         export = export.state,
+        addBaby = { AddAnotherBaby(viewModel.today(), viewModel::addBaby) },
         import = {
             ImportSection(importState, importViewModel::starting, importViewModel::import, importViewModel::failed)
         },
@@ -171,6 +172,7 @@ fun SettingsContent(
     display: @Composable () -> Unit = {},
     updates: @Composable () -> Unit = {},
     import: @Composable () -> Unit = {},
+    addBaby: @Composable () -> Unit = {},
 ) {
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -197,6 +199,7 @@ fun SettingsContent(
         if (baby != null) {
             SectionTitle(R.string.settings_baby)
             BabySection(baby, actions.onSaveBaby)
+            addBaby()
             HorizontalDivider()
         }
 

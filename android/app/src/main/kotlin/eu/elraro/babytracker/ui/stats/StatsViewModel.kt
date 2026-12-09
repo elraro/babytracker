@@ -11,7 +11,7 @@ import eu.elraro.babytracker.data.remote.AnalysisDto
 import eu.elraro.babytracker.data.remote.ApiError
 import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.repository.AiRepository
-import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.Baby
@@ -90,7 +90,7 @@ data class AiUiState(
 class StatsViewModel
     @Inject
     constructor(
-        babies: BabyRepository,
+        selection: BabySelection,
         private val events: EventRepository,
         private val time: TimeSource,
         private val aiRepository: AiRepository,
@@ -144,7 +144,7 @@ class StatsViewModel
             }
 
         val state: StateFlow<StatsUiState> =
-            combine(babies.observeAll().map { it.firstOrNull() }, days) { baby, days -> baby to days }
+            combine(selection.baby, days) { baby, days -> baby to days }
                 .flatMapLatest { (baby, days) ->
                     if (baby == null) return@flatMapLatest flowOf(StatsUiState(loading = false, days = days))
                     val babyId = baby.id

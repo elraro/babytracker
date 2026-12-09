@@ -3,7 +3,7 @@ package eu.elraro.babytracker.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.domain.EventType
 import eu.elraro.babytracker.domain.MAX_NAME_LENGTH
@@ -43,13 +43,12 @@ class NotificationsViewModel
     @Inject
     constructor(
         private val store: SurfaceSettingsStore,
-        babies: BabyRepository,
+        selection: BabySelection,
         lookups: EventLookups,
     ) : ViewModel() {
         val medicines: StateFlow<MedicineChoices> =
-            babies
-                .observeAll()
-                .map { it.firstOrNull()?.id }
+            selection.baby
+                .map { it?.id }
                 .distinctUntilChanged()
                 .flatMapLatest { baby ->
                     if (baby == null) {

@@ -120,9 +120,9 @@ class ReminderPlanTest {
                     it.kind == ReminderKind.MEDICINE
                 }.map { it.slot },
         )
-        // Another baby's reminder is not planned for this one.
+        // A reminder set for another baby still rings while this one is on show.
         val other = state.copy(settings = SurfaceSettings(medicineReminders = listOf(vitaminD.copy(babyId = "other"))))
-        assertTrue(ReminderPlan.plan(other, now, madrid).none { it.kind == ReminderKind.MEDICINE })
+        assertEquals(1, ReminderPlan.plan(other, now, madrid).count { it.kind == ReminderKind.MEDICINE })
     }
 
     @Test
@@ -138,6 +138,9 @@ class ReminderPlanTest {
         assertTrue(
             ReminderPlan.stillDue(ReminderKind.MEDICINE, givenYesterday, Instant.parse("2026-10-08T07:00:00Z"), madrid),
         )
+        // The same medicine given to another baby does not count.
+        val twin = medicineState.copy(recentMedicines = listOf(given("2026-10-08T05:30:00Z").copy(babyId = "other")))
+        assertTrue(ReminderPlan.stillDue(ReminderKind.MEDICINE, twin, Instant.parse("2026-10-08T07:00:00Z"), madrid))
         // A different medicine does not count.
         val other = medicineState.copy(recentMedicines = listOf(given("2026-10-08T05:30:00Z").copy(name = "Iron")))
         assertTrue(ReminderPlan.stillDue(ReminderKind.MEDICINE, other, Instant.parse("2026-10-08T07:00:00Z"), madrid))

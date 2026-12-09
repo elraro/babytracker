@@ -658,4 +658,9 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
         <item quantity="one">%1$d month</item>
         <item quantity="other">%1$d months</item>
     </plurals>
+
+    <!-- Several babies -->
+    <string name="baby_switcher_description">Which baby to show</string>
+    <string name="action_add_another_baby">Add another baby</string>
+    <string name="settings_baby_shown">These settings are for the baby shown now. To change baby, use the names at the top of Today.</string>
 </resources>

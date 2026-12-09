@@ -9,6 +9,7 @@ import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.repository.AiRepository
 import eu.elraro.babytracker.data.repository.AuthRepository
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.sync.SyncMonitor
 import eu.elraro.babytracker.data.sync.SyncRunner
@@ -22,12 +23,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 data class InviteUiState(
@@ -46,14 +46,23 @@ class SettingsViewModel
         private val sync: SyncRunner,
         private val aiRepository: AiRepository,
         private val babies: BabyRepository,
+        private val selection: BabySelection,
         private val lookups: EventLookups,
         private val time: TimeSource,
     ) : ViewModel() {
         val baby: StateFlow<Baby?> =
-            babies
-                .observeAll()
-                .map { it.firstOrNull() }
+            selection.baby
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+        /** Adds a baby to the family and shows it on this phone. */
+        fun addBaby(
+            name: String,
+            dateOfBirth: LocalDate,
+        ) {
+            viewModelScope.launch { selection.select(babies.create(name, dateOfBirth).id) }
+        }
+
+        fun today(): LocalDate = time.now().atZone(time.zone()).toLocalDate()
 
         fun saveBaby(baby: Baby) {
             viewModelScope.launch { babies.update(baby) }
@@ -61,7 +70,7 @@ class SettingsViewModel
 
         /** Every record of the baby as CSV ([EventsCsv]); null without a baby. */
         suspend fun exportCsv(): String? {
-            val baby = babies.observeAll().first().firstOrNull() ?: return null
+            val baby = selection.current() ?: return null
             val all = lookups.all(baby.id)
             return withContext(Dispatchers.Default) { EventsCsv.write(all, baby.dateOfBirth, time.zone()) }
         }

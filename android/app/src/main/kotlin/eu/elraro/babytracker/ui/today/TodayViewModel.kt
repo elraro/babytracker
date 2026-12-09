@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.elraro.babytracker.R
-import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.data.repository.SaveResult
@@ -100,7 +100,7 @@ data class TodayUiState(
 class TodayViewModel
     @Inject
     constructor(
-        private val babies: BabyRepository,
+        private val selection: BabySelection,
         private val events: EventRepository,
         private val lookups: EventLookups,
         private val time: TimeSource,
@@ -126,7 +126,7 @@ class TodayViewModel
 
         private val today: Flow<LocalDate> = clock.map { today() }.distinctUntilChanged()
 
-        private val baby: Flow<Baby?> = babies.observeAll().map { it.firstOrNull() }.distinctUntilChanged()
+        private val baby: Flow<Baby?> = selection.baby
 
         /** Recomputed when sleep records change and as time passes ("overdue" depends on now). */
         private val nextSleep: Flow<NextSleepEstimate?> =
@@ -238,13 +238,6 @@ class TodayViewModel
 
         fun setFilter(type: EventType?) {
             filter.value = type
-        }
-
-        fun createBaby(
-            name: String,
-            dateOfBirth: LocalDate,
-        ) {
-            viewModelScope.launch { babies.create(name, dateOfBirth) }
         }
 
         fun logBottle(

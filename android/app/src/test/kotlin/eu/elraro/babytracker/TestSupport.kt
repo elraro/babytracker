@@ -1,6 +1,9 @@
 package eu.elraro.babytracker
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import eu.elraro.babytracker.data.local.AppDatabase
@@ -9,6 +12,8 @@ import eu.elraro.babytracker.data.remote.ServerUrlInterceptor
 import eu.elraro.babytracker.data.remote.TokenAuthenticator
 import eu.elraro.babytracker.data.repository.AiRepository
 import eu.elraro.babytracker.data.repository.AuthRepository
+import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.BabySelection
 import eu.elraro.babytracker.data.session.Account
 import eu.elraro.babytracker.data.session.SecretCipher
 import eu.elraro.babytracker.data.session.SessionStore
@@ -17,6 +22,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import java.io.File
@@ -152,4 +159,15 @@ class FakeTime(
     fun advance(duration: java.time.Duration) {
         now = now.plus(duration)
     }
+}
+
+/** The baby shown, kept in memory: the real class over a DataStore with nothing on disk. */
+fun BabyRepository.selection(): BabySelection = BabySelection(this, MemoryPreferences())
+
+private class MemoryPreferences : DataStore<Preferences> {
+    private val state = MutableStateFlow(emptyPreferences())
+    override val data: Flow<Preferences> = state
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+        transform(state.value).also { state.value = it }
 }

@@ -92,12 +92,13 @@ object ReminderPlan {
 
     private fun normalize(name: String) = name.trim().lowercase(Locale.ROOT)
 
-    /** The slots of the reminders for the baby on show, in settings order. */
+    /**
+     * The slots of the reminders in use, in settings order, whichever baby is on show: each
+     * reminder belongs to the baby it was set for.
+     */
     private fun medicineSlots(state: SurfaceState): List<Int> =
-        state.settings.medicineReminders
-            .withIndex()
-            .filter { it.index < SurfaceSettings.MAX_MEDICINE_REMINDERS && it.value.babyId == state.babyId }
-            .map { it.index }
+        state.settings.medicineReminders.indices
+            .filter { it < SurfaceSettings.MAX_MEDICINE_REMINDERS }
 
     /** Today's time if it is still ahead and the medicine is not recorded today; otherwise tomorrow's. */
     private fun nextMedicine(
@@ -137,7 +138,10 @@ object ReminderPlan {
         val to = day.plusDays(1).atStartOfDay(zone).toInstant()
         return state.recentMedicines.any {
             val name = it.name ?: return@any false
-            sameMedicine(name, reminder.name) && !it.startedAt.isBefore(from) && it.startedAt.isBefore(to)
+            it.babyId == reminder.babyId &&
+                sameMedicine(name, reminder.name) &&
+                !it.startedAt.isBefore(from) &&
+                it.startedAt.isBefore(to)
         }
     }
 

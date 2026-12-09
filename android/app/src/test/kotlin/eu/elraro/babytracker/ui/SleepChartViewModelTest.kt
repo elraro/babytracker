@@ -4,6 +4,7 @@ import eu.elraro.babytracker.FakeTime
 import eu.elraro.babytracker.TestBackend
 import eu.elraro.babytracker.data.repository.BabyRepository
 import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.selection
 import eu.elraro.babytracker.ui.stats.SleepChartUiState
 import eu.elraro.babytracker.ui.stats.SleepChartViewModel
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,7 @@ class SleepChartViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
-        vm = SleepChartViewModel(babies, events, time)
+        vm = SleepChartViewModel(babies.selection(), events, time)
         runBlocking { backend.signedIn() }
     }
 
