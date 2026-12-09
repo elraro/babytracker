@@ -4,7 +4,7 @@ import eu.elraro.babytracker.FakeTime
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.TestBackend
 import eu.elraro.babytracker.data.repository.BabyRepository
-import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.sync.SyncMonitor
 import eu.elraro.babytracker.data.sync.SyncOutcome
 import eu.elraro.babytracker.data.sync.SyncRunner
@@ -54,7 +54,7 @@ class SettingsViewModelTest {
             runner,
             backend.ai,
             BabyRepository(backend.database, FakeTime()) {},
-            EventRepository(backend.database, FakeTime()) {},
+            EventLookups(backend.database),
             FakeTime(),
         )
 

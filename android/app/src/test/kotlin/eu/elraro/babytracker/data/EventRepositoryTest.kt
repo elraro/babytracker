@@ -8,6 +8,7 @@ import eu.elraro.babytracker.data.local.PendingMutationEntity
 import eu.elraro.babytracker.data.repository.BabyRepository
 import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.data.repository.ImportResult
 import eu.elraro.babytracker.data.repository.SaveResult
 import eu.elraro.babytracker.data.repository.toEntity
 import eu.elraro.babytracker.domain.BreastSide
@@ -384,7 +385,7 @@ class EventRepositoryTest {
             repo.create(weighing("2026-10-01", 5200))
             repo.logBottle(baby, 120)
 
-            assertEquals(listOf(5200, 5500), repo.observeMeasurements(baby).first().map { it.weightG })
+            assertEquals(listOf(5200, 5500), lookups.observeMeasurements(baby).first().map { it.weightG })
             assertEquals(
                 SaveResult.Invalid(EventProblem.MEASUREMENT_OUT_OF_RANGE),
                 repo.create(weighing("2026-10-20", 20)),
@@ -424,7 +425,7 @@ class EventRepositoryTest {
             food("Banana")
             food("Pear")
             food("banana")
-            val all = repo.all(baby)
+            val all = lookups.all(baby)
             assertEquals(listOf("banana", "Pear", "Banana"), lookups.observeNames(baby, EventType.FOOD).first())
             // "banana" is the same food as "Banana": only the first one is a first time.
             assertEquals(setOf(all[0].id, all[1].id), lookups.observeFirstFoods(baby).first())
@@ -452,5 +453,66 @@ class EventRepositoryTest {
             assertEquals("Vitamin D", medicine.name)
             assertNull(medicine.dose)
             assertEquals(setOf("baby_id", "type", "started_at", "timezone", "name"), queue().last().fields().keys)
+        }
+
+    @Test
+    fun `an import adds new records once, queues them, and refuses what typing would refuse`() =
+        runTest {
+            fun row(
+                type: EventType,
+                start: String,
+                end: String? = null,
+            ) = Event("", "", type, Instant.parse(start), end?.let(Instant::parse), "Europe/Madrid")
+            // Already on the phone: a bottle at 06:00 and a nap from 13:00 to 14:00.
+            repo.create(
+                repo
+                    .newEvent(
+                        baby,
+                        EventType.BOTTLE,
+                    ).copy(startedAt = Instant.parse("2026-10-08T06:00:00Z"), amountMl = 90),
+            )
+            repo.create(
+                repo
+                    .newEvent(baby, EventType.SLEEP)
+                    .copy(
+                        startedAt = Instant.parse("2026-10-08T13:00:00Z"),
+                        endedAt = Instant.parse("2026-10-08T14:00:00Z"),
+                    ),
+            )
+            val queued = queue().size
+            syncRequests = 0
+            val file =
+                listOf(
+                    // The same bottle, recorded on the other phone a few hundred milliseconds apart.
+                    row(EventType.BOTTLE, "2026-10-08T06:00:00.400Z").copy(amountMl = 90),
+                    row(EventType.BOTTLE, "2026-10-08T09:00:00Z").copy(amountMl = 120),
+                    row(EventType.DIAPER, "2026-10-08T09:05:00Z").copy(diaperKind = DiaperKind.WET),
+                    // Overlaps the nap already here.
+                    row(EventType.SLEEP, "2026-10-08T13:30:00Z", "2026-10-08T15:00:00Z"),
+                    // A bottle without an amount is not a valid record.
+                    row(EventType.BOTTLE, "2026-10-08T16:00:00Z"),
+                    // Twice in the same file.
+                    row(EventType.DIAPER, "2026-10-08T18:00:00Z").copy(diaperKind = DiaperKind.DIRTY),
+                    row(EventType.DIAPER, "2026-10-08T18:00:00Z").copy(diaperKind = DiaperKind.DIRTY),
+                )
+
+            val first = repo.import(baby, file)
+            assertEquals(ImportResult(added = 3, duplicates = 2, refused = 2), first)
+            val added =
+                lookups.all(baby).filter {
+                    it.startedAt.toString().startsWith("2026-10-08T09") ||
+                        it.startedAt.toString().startsWith("2026-10-08T18")
+                }
+            assertEquals(3, added.size)
+            assertTrue(added.all { it.babyId == baby && it.id.isNotEmpty() && it.version == 0 })
+            assertEquals(3, added.map { it.id }.toSet().size)
+            // Each new record is queued for the server, and one sync is requested.
+            assertEquals(queued + 3, queue().size)
+            assertEquals(1, syncRequests)
+
+            // The same file again adds nothing.
+            assertEquals(ImportResult(added = 0, duplicates = 5, refused = 2), repo.import(baby, file))
+            assertEquals(queued + 3, queue().size)
+            assertEquals(1, syncRequests)
         }
 }

@@ -623,4 +623,22 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="stats_summary_note">Only complete days count. A dash means fewer than 3 days with records of that kind.</string>
     <string name="stats_summary_spoken_value">%1$s: %2$s</string>
     <string name="stats_summary_spoken">%1$s. %2$s</string>
+
+    <!-- Import -->
+    <string name="import_csv_note">Adds the records of a file made with “Export all records”, for example after starting again on a new server. Records already here are skipped, so importing the same file twice adds nothing.</string>
+    <string name="action_import_csv">Import records from a file</string>
+    <string name="import_error">The file could not be opened.</string>
+    <string name="import_not_an_export">This file is not an export from this app, or it is too large.</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d record added.</item>
+        <item quantity="other">%1$d records added.</item>
+    </plurals>
+    <plurals name="import_duplicates">
+        <item quantity="one">%1$d was already here.</item>
+        <item quantity="other">%1$d were already here.</item>
+    </plurals>
+    <plurals name="import_unusable">
+        <item quantity="one">%1$d could not be added: it is unreadable, incomplete or overlaps a sleep.</item>
+        <item quantity="other">%1$d could not be added: they are unreadable, incomplete or overlap a sleep.</item>
+    </plurals>
 </resources>

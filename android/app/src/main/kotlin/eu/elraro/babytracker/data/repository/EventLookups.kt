@@ -10,7 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Read-only views of the events that the Today screen and the reminders need besides the timeline.
+ * Read-only views of the events that the screens, the export and the reminders need besides the timeline.
  * Writes go through [EventRepository].
  */
 @Singleton
@@ -20,6 +20,12 @@ class EventLookups
         private val db: AppDatabase,
     ) {
         private val events get() = db.eventDao()
+
+        /** Every live event of [babyId], for the CSV export. */
+        suspend fun all(babyId: String): List<Event> = events.allLive(babyId).mapNotNull { it.toDomain() }
+
+        fun observeMeasurements(babyId: String): Flow<List<Event>> =
+            events.observeMeasurements(babyId).map { rows -> rows.mapNotNull { it.toDomain() } }
 
         fun observeOpenBreastfeed(babyId: String): Flow<Event?> =
             events.observeOpenBreastfeed(babyId).map { it?.toDomain() }

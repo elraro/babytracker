@@ -638,4 +638,25 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="stats_summary_note">Solo cuentan los días completos. Un guion indica que hay menos de 3 días con registros de ese tipo.</string>
     <string name="stats_summary_spoken_value">%1$s: %2$s</string>
     <string name="stats_summary_spoken">%1$s. %2$s</string>
+
+    <!-- Importar -->
+    <string name="import_csv_note">Añade los registros de un archivo creado con «Exportar todos los registros», por ejemplo al empezar de nuevo en otro servidor. Los registros que ya están se saltan, así que importar el mismo archivo dos veces no añade nada.</string>
+    <string name="action_import_csv">Importar registros de un archivo</string>
+    <string name="import_error">No se ha podido abrir el archivo.</string>
+    <string name="import_not_an_export">Este archivo no es una exportación de esta app, o es demasiado grande.</string>
+    <plurals name="import_added">
+        <item quantity="one">Se ha añadido %1$d registro.</item>
+        <item quantity="many">Se han añadido %1$d registros.</item>
+        <item quantity="other">Se han añadido %1$d registros.</item>
+    </plurals>
+    <plurals name="import_duplicates">
+        <item quantity="one">%1$d ya estaba.</item>
+        <item quantity="many">%1$d ya estaban.</item>
+        <item quantity="other">%1$d ya estaban.</item>
+    </plurals>
+    <plurals name="import_unusable">
+        <item quantity="one">%1$d no se ha podido añadir: es ilegible, está incompleto o se solapa con un sueño.</item>
+        <item quantity="many">%1$d no se han podido añadir: son ilegibles, están incompletos o se solapan con un sueño.</item>
+        <item quantity="other">%1$d no se han podido añadir: son ilegibles, están incompletos o se solapan con un sueño.</item>
+    </plurals>
 </resources>

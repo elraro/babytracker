@@ -72,7 +72,9 @@ fun SettingsScreen(
     notificationsViewModel: NotificationsViewModel = hiltViewModel(),
     displayViewModel: DisplayViewModel = hiltViewModel(),
     updatesViewModel: UpdatesViewModel = hiltViewModel(),
+    importViewModel: ImportViewModel = hiltViewModel(),
 ) {
+    val importState by importViewModel.state.collectAsStateWithLifecycle()
     val updates by updatesViewModel.state.collectAsStateWithLifecycle()
     val nightMode by displayViewModel.nightMode.collectAsStateWithLifecycle()
     val appLock by displayViewModel.appLock.collectAsStateWithLifecycle()
@@ -110,6 +112,9 @@ fun SettingsScreen(
             ),
         modifier = modifier,
         export = export.state,
+        import = {
+            ImportSection(importState, importViewModel::starting, importViewModel::import, importViewModel::failed)
+        },
         updates = { UpdatesSection(updates, updatesViewModel::setEnabled, updatesViewModel::checkNow) },
         display = {
             DisplaySection(nightMode, displayViewModel::setNightMode)
@@ -165,6 +170,7 @@ fun SettingsContent(
     notifications: @Composable () -> Unit = {},
     display: @Composable () -> Unit = {},
     updates: @Composable () -> Unit = {},
+    import: @Composable () -> Unit = {},
 ) {
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -207,6 +213,7 @@ fun SettingsContent(
         if (baby != null) {
             SectionTitle(R.string.settings_data)
             DataSection(export, actions.onExport)
+            import()
             HorizontalDivider()
         }
 

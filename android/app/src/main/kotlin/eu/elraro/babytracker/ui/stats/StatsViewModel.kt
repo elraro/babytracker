@@ -150,7 +150,7 @@ class StatsViewModel
                     val to = today.plusDays(1).atStartOfDay(zone).toInstant()
                     combine(
                         events.observeForStats(baby.id, from.minus(LOOKBACK), to),
-                        events.observeMeasurements(baby.id),
+                        lookups.observeMeasurements(baby.id),
                         // The first replays of the backtest look 30 days further back.
                         events.observeForStats(baby.id, from.minus(BACKTEST_HISTORY), to),
                         combine(

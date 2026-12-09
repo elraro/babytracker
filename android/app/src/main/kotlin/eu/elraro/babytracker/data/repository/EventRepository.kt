@@ -41,6 +41,13 @@ sealed interface SaveResult {
     data object NotFound : SaveResult
 }
 
+/** What [EventRepository.import] did with each record of a file. */
+data class ImportResult(
+    val added: Int,
+    val duplicates: Int,
+    val refused: Int,
+)
+
 /**
  * The only way the app changes events. Every change is written to Room together with a
  * queued mutation in one transaction; the network is never involved (AGENTS.md §8).
@@ -90,12 +97,6 @@ class EventRepository
             babyId: String,
             type: EventType,
         ): Flow<Event?> = events.observeLatest(babyId, type.wire).map { it?.toDomain() }
-
-        fun observeMeasurements(babyId: String): Flow<List<Event>> =
-            events.observeMeasurements(babyId).map { rows -> rows.mapNotNull { it.toDomain() } }
-
-        /** Every record of the baby, oldest first. */
-        suspend fun all(babyId: String): List<Event> = events.allLive(babyId).mapNotNull { it.toDomain() }
 
         fun observeOpenSleep(babyId: String): Flow<Event?> = events.observeOpenSleep(babyId).map { it?.toDomain() }
 
@@ -155,6 +156,42 @@ class EventRepository
                     write(closed, open)
                     SaveResult.Saved(closed.toDomain()!!)
                 }.also(::requestSyncIfSaved)
+
+        /**
+         * Adds [imported] (from [eu.elraro.babytracker.domain.EventsCsvReader]) to [babyId] with
+         * new IDs, in one transaction. A record with the same type and start, to the second, as
+         * one already there (or earlier in the file) is skipped, so importing a file twice adds
+         * nothing; invalid records and sleep that would overlap are refused, as when typed in.
+         */
+        suspend fun import(
+            babyId: String,
+            imported: List<Event>,
+        ): ImportResult {
+            fun key(e: Event) = "${e.type.wire} ${e.startedAt.epochSecond}"
+            val result =
+                db.withTransaction {
+                    val seen = events.allLive(babyId).mapNotNull { it.toDomain() }.mapTo(HashSet(), ::key)
+                    var added = 0
+                    var duplicates = 0
+                    var refused = 0
+                    for (row in imported) {
+                        val event = row.copy(id = Ids.uuidV7(time.now()), babyId = babyId, version = 0)
+                        val new = event.toEntity()
+                        when {
+                            key(event) in seen -> duplicates++
+                            event.problem() != null || overlappingEntity(new) != null -> refused++
+                            else -> {
+                                write(new, null)
+                                seen += key(event)
+                                added++
+                            }
+                        }
+                    }
+                    ImportResult(added, duplicates, refused)
+                }
+            if (result.added > 0) sync.requestSync()
+            return result
+        }
 
         /** A blank event for [type] at the current time and zone; not saved yet. */
         fun newEvent(

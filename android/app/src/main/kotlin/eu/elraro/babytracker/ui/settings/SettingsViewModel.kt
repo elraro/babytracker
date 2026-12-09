@@ -9,7 +9,7 @@ import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.repository.AiRepository
 import eu.elraro.babytracker.data.repository.AuthRepository
 import eu.elraro.babytracker.data.repository.BabyRepository
-import eu.elraro.babytracker.data.repository.EventRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.sync.SyncMonitor
 import eu.elraro.babytracker.data.sync.SyncRunner
 import eu.elraro.babytracker.data.sync.SyncStatus
@@ -46,7 +46,7 @@ class SettingsViewModel
         private val sync: SyncRunner,
         private val aiRepository: AiRepository,
         private val babies: BabyRepository,
-        private val events: EventRepository,
+        private val lookups: EventLookups,
         private val time: TimeSource,
     ) : ViewModel() {
         val baby: StateFlow<Baby?> =
@@ -62,7 +62,7 @@ class SettingsViewModel
         /** Every record of the baby as CSV ([EventsCsv]); null without a baby. */
         suspend fun exportCsv(): String? {
             val baby = babies.observeAll().first().firstOrNull() ?: return null
-            val all = events.all(baby.id)
+            val all = lookups.all(baby.id)
             return withContext(Dispatchers.Default) { EventsCsv.write(all, baby.dateOfBirth, time.zone()) }
         }
 
