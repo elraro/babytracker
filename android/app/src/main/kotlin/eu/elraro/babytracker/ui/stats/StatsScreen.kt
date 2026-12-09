@@ -39,7 +39,6 @@ import eu.elraro.babytracker.stats.Change
 import eu.elraro.babytracker.stats.Correlation
 import eu.elraro.babytracker.stats.Diapers
 import eu.elraro.babytracker.stats.Distribution
-import eu.elraro.babytracker.stats.Feeding
 import eu.elraro.babytracker.stats.Patterns
 import eu.elraro.babytracker.stats.Sleep
 import eu.elraro.babytracker.stats.WAKE_HISTOGRAM_BIN_S
@@ -55,7 +54,7 @@ import java.time.LocalDate
 
 private const val SECONDS_PER_HOUR = 3600f
 private const val GRAMS_PER_KG = 1000f
-private const val SECONDS_PER_MINUTE = 60
+internal const val SECONDS_PER_MINUTE = 60
 private const val HALF_HOUR_MINUTES = 30
 private const val MINUTES_PER_DAY = 24 * 60
 
@@ -266,88 +265,23 @@ internal fun sample(count: Int): String = pluralStringResource(R.plurals.stats_s
 
 /** "1 h 42 min (usually 1 h 31 min – 1 h 55 min)", or null below the minimum sample. */
 @Composable
-private fun typicalDuration(d: Distribution): String? {
+internal fun typicalDuration(d: Distribution): String? {
     val median = d.median ?: return null
     val p25 = d.p25 ?: return null
     val p75 = d.p75 ?: return null
     return stringResource(R.string.stats_median_range, seconds(median), seconds(p25), seconds(p75))
 }
 
-private fun dayLabel(
+internal fun dayLabel(
     date: String,
     formatters: Formatters,
 ): String = formatters.shortDate(LocalDate.parse(date))
 
 // ---- cards ----
 
-@Composable
-private fun FeedingCard(
-    feeding: Feeding,
-    formatters: Formatters,
-    onOpenDayByDay: () -> Unit,
-) {
-    StatsCard(R.string.stats_feeding) {
-        Figure(
-            label = stringResource(R.string.stats_today),
-            value = ml(feeding.todayMl),
-            detail = pluralStringResource(R.plurals.stats_feeds, feeding.todayFeeds, feeding.todayFeeds),
-        )
-        Figure(
-            label = stringResource(R.string.stats_total_in_range),
-            value = ml(feeding.totalMl),
-            detail = pluralStringResource(R.plurals.stats_feeds, feeding.feeds, feeding.feeds),
-        )
-        Figure(stringResource(R.string.stats_avg_per_day), feeding.avgDailyMl.value?.let { ml(it) })
-        Figure(stringResource(R.string.stats_feeds_per_day), feeding.feedsPerDayX10.value?.let(formatters::tenths))
-        val mean = feeding.amountMl.mean
-        val median = feeding.amountMl.median
-        Figure(
-            label = stringResource(R.string.stats_amount_per_feed),
-            value =
-                if (mean != null &&
-                    median != null
-                ) {
-                    stringResource(R.string.stats_mean_and_median, ml(mean), ml(median))
-                } else {
-                    null
-                },
-        )
-        Figure(stringResource(R.string.stats_time_between_feeds), typicalDuration(feeding.intervalS))
-        if (feeding.breastfeeds > 0) BreastFigures(feeding)
-        BarChart(
-            title = stringResource(R.string.stats_chart_daily_ml),
-            bars = feeding.daily.map { Bar(it.totalMl.toFloat(), dayLabel(it.date, formatters)) },
-            formatValue = { ml(it.toInt()) },
-        )
-        BarChart(
-            title = stringResource(R.string.stats_chart_by_hour),
-            bars = feeding.byHour.map { Bar(it.totalMl.toFloat(), formatters.timeOfDay(it.hour * SECONDS_PER_MINUTE)) },
-            formatValue = { ml(it.toInt()) },
-        )
-        DayByDayButton(R.string.day_chart_open_bottles, onOpenDayByDay)
-    }
-}
-
-/** Shown once a breastfeed is recorded: the time at the breast and what counts as a feed. */
-@Composable
-private fun BreastFigures(feeding: Feeding) {
-    Figure(
-        label = stringResource(R.string.stats_breast_in_range),
-        value = seconds(feeding.breastS),
-        detail = pluralStringResource(R.plurals.stats_breastfeeds, feeding.breastfeeds, feeding.breastfeeds),
-    )
-    Figure(stringResource(R.string.stats_breast_per_day), feeding.avgDailyBreastS.value?.let { seconds(it) })
-    Figure(stringResource(R.string.stats_breastfeed_length), typicalDuration(feeding.breastfeedS))
-    Text(
-        text = stringResource(R.string.stats_feeds_note),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
 /** Opens the day-by-day chart. */
 @Composable
-private fun DayByDayButton(
+internal fun DayByDayButton(
     label: Int,
     onClick: () -> Unit,
 ) {

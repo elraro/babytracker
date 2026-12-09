@@ -99,11 +99,13 @@ object PediatricianReport {
         val tenths = { v: Int -> formatters.tenths(v) }
         val feeding = stats.feeding
         val sleep = stats.sleep
-        return listOf(
+        // Breastfeeding only: no millilitre rows.
+        val bottles = feeding.bottles > 0 || feeding.breastfeeds == 0
+        return listOfNotNull(
             ReportLine.Heading(text(R.string.report_feeding)),
-            text.row(R.string.report_ml_per_day, feeding.avgDailyMl.value, ml),
+            text.row(R.string.report_ml_per_day, feeding.avgDailyMl.value, ml).takeIf { bottles },
             text.row(R.string.report_feeds_per_day, feeding.feedsPerDayX10.value, tenths),
-            text.row(R.string.report_ml_per_bottle, feeding.amountMl.median, ml),
+            text.row(R.string.report_ml_per_bottle, feeding.amountMl.median, ml).takeIf { bottles },
             text.row(R.string.report_feed_interval, feeding.intervalS.median, duration),
         ) +
             breastRows(text, feeding, duration) +

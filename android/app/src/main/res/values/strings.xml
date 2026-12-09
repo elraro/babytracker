@@ -558,6 +558,8 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="stats_breast_per_day">Time at the breast per day</string>
     <string name="stats_breastfeed_length">Length of a breastfeed</string>
     <string name="stats_feeds_note">A feed is a bottle or a breastfeed; both sides one after the other (within 15 minutes) count as one feed. Millilitres come from bottles only.</string>
+    <string name="stats_ml_from_bottles">%1$s from bottles</string>
+    <string name="stats_bottle_ml_per_day">Bottle milk per day</string>
     <string name="report_breast_per_day">Time at the breast per day, average</string>
     <string name="report_breastfeed_length">Length of a breastfeed, median</string>
 </resources>

@@ -573,6 +573,8 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="stats_breast_per_day">Pecho al día</string>
     <string name="stats_breastfeed_length">Duración de una toma de pecho</string>
     <string name="stats_feeds_note">Una toma es un biberón o una toma de pecho; los dos pechos seguidos (con menos de 15 minutos entre ellos) cuentan como una sola toma. Los mililitros salen solo de los biberones.</string>
+    <string name="stats_ml_from_bottles">%1$s en biberón</string>
+    <string name="stats_bottle_ml_per_day">Biberón al día</string>
     <string name="report_breast_per_day">Pecho al día, media</string>
     <string name="report_breastfeed_length">Duración de una toma de pecho, mediana</string>
 </resources>
