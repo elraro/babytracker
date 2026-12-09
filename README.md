@@ -134,6 +134,52 @@ docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "UPD
 docker compose start api
 ```
 
+### Off-site copies (encrypted, to Nextcloud or any WebDAV)
+
+A backup on the same disk as the database is lost with it. `deploy/offsite-backup.sh`
+dumps the database, compresses it, encrypts it with [age](https://age-encryption.org) for
+a public key, uploads it to a WebDAV folder, checks the uploaded size and deletes copies
+older than `BT_BACKUP_KEEP_DAYS`. Nothing readable touches the disk or the cloud: the
+WebDAV server only stores ciphertext, and only the private key can open it.
+
+1. On **another machine** (your laptop), make the key pair and keep the private key safe
+   (a password manager, plus a printed copy). Without it no backup can be restored.
+
+   ```sh
+   age-keygen -o babytracker-backup.key     # prints "Public key: age1..."
+   ```
+
+2. In Nextcloud, create an **app password** (Settings → Security → Devices & sessions) just
+   for this; it can be revoked without touching your account password.
+3. On the server, `apt install age`, then fill the `BT_BACKUP_*` lines in `.env` (see
+   `.env.example`) with the public key, the folder URL
+   (`https://HOST/remote.php/dav/files/USER/babytracker-backups`), the user and the app
+   password, and try it:
+
+   ```sh
+   ./deploy/offsite-backup.sh    # "uploaded babytracker-YYYYMMDD-HHMMSS.sql.gz.age (N bytes)"
+   ```
+
+4. Every night at 03:30, mailing cron's output only when it fails:
+
+   ```
+   30 3 * * * cd /path/to/babytracker && ./deploy/offsite-backup.sh >/dev/null
+   ```
+
+The password is passed to curl in a private temporary file, never on the command line.
+The script stops with a message and a non-zero exit status if any step fails, so cron
+reports it.
+
+To restore, download a copy and decrypt it on the machine that has the key, then load it
+as in [Backups](#backups) (stop the API, recreate the database, load, change the sync
+epoch):
+
+```sh
+curl -u USER -o copy.sql.gz.age 'https://HOST/remote.php/dav/files/USER/babytracker-backups/babytracker-YYYYMMDD-HHMMSS.sql.gz.age'
+age -d -i babytracker-backup.key copy.sql.gz.age > babytracker-restore.sql.gz
+# copy babytracker-restore.sql.gz to the server and use it as the .sql.gz in "Backups"
+```
+
 ## Developing the server
 
 ```sh
