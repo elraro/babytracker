@@ -470,7 +470,7 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
 
     <!-- Paediatrician report (PDF) -->
     <string name="action_report">Report for the paediatrician (PDF)</string>
-    <string name="report_note">The figures on this screen for the chosen period and the latest measurements, as a PDF to show or send. It includes no name and no notes.</string>
+    <string name="report_note">The figures on this screen for the chosen period, the latest measurements, and the vaccines and milestones recorded, as a PDF to show or send. It does not include the baby\'s name or any notes.</string>
     <string name="report_error">The report could not be made or shared.</string>
     <string name="report_share_title">Share the report</string>
     <string name="report_title">Summary of records</string>
@@ -490,7 +490,7 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="report_ml_per_day">Milk per day, average</string>
     <string name="report_feeds_per_day">Feeds per day (bottle or breast), average</string>
     <string name="report_ml_per_bottle">Milk per bottle, median</string>
-    <string name="report_feed_interval">Time between bottles, median</string>
+    <string name="report_feed_interval">Time between feeds, median</string>
     <string name="report_sleep">Sleep</string>
     <string name="report_sleep_per_day">Sleep per day, average</string>
     <string name="report_night_sleep">Night sleep per day, average</string>
@@ -560,6 +560,8 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="stats_feeds_note">A feed is a bottle or a breastfeed; both sides one after the other (within 15 minutes) count as one feed. Millilitres come from bottles only.</string>
     <string name="stats_ml_from_bottles">%1$s from bottles</string>
     <string name="stats_bottle_ml_per_day">Bottle milk per day</string>
+    <string name="report_vaccines">Vaccines recorded</string>
+    <string name="report_milestones">Milestones recorded</string>
     <string name="report_breast_per_day">Time at the breast per day, average</string>
     <string name="report_breastfeed_length">Length of a breastfeed, median</string>
 

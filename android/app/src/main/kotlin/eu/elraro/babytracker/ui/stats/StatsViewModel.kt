@@ -12,6 +12,7 @@ import eu.elraro.babytracker.data.remote.ApiError
 import eu.elraro.babytracker.data.remote.ApiResult
 import eu.elraro.babytracker.data.repository.AiRepository
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.Baby
 import eu.elraro.babytracker.domain.Event
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
 
 data class StatsUiState(
@@ -60,6 +62,9 @@ data class StatsUiState(
     val sexMissing: Boolean = false,
     /** The baby the figures are about (the report needs the date of birth and sex). */
     val baby: Baby? = null,
+    /** Every vaccine and milestone recorded, oldest first, for the report; independent of the range. */
+    val vaccines: List<Event> = emptyList(),
+    val milestones: List<Event> = emptyList(),
 )
 
 /** The optional AI explanation shown under the statistics. */
@@ -86,6 +91,7 @@ class StatsViewModel
         private val time: TimeSource,
         private val aiRepository: AiRepository,
         private val growthTables: GrowthTables,
+        private val lookups: EventLookups,
     ) : ViewModel() {
         private val days = MutableStateFlow(RANGES.first())
 
@@ -147,13 +153,15 @@ class StatsViewModel
                         events.observeMeasurements(baby.id),
                         // The first replays of the backtest look 30 days further back.
                         events.observeForStats(baby.id, from.minus(BACKTEST_HISTORY), to),
-                    ) { rows, growth, history ->
-                        // Measurements alone are not "statistics": they have their own card.
-                        val tracked =
-                            rows.filter {
-                                it.type != EventType.MEASUREMENT.wire &&
-                                    it.type != EventType.NOTE.wire
-                            }
+                        combine(
+                            lookups.observeSince(baby.id, EventType.VACCINE, Instant.EPOCH),
+                            lookups.observeSince(baby.id, EventType.MILESTONE, Instant.EPOCH),
+                            ::Pair,
+                        ),
+                    ) { rows, growth, history, (vaccines, milestones) ->
+                        // Only what the statistics count: measurements, notes, medicines and the
+                        // like alone are not "statistics".
+                        val tracked = rows.filter { it.type in STAT_TYPES }
                         val stats =
                             if (tracked.isEmpty()) {
                                 null
@@ -177,6 +185,8 @@ class StatsViewModel
                             percentiles = GrowthPercentiles.latest(growthTables.reference, baby, growth),
                             sexMissing = baby.sex == null,
                             baby = baby,
+                            vaccines = vaccines,
+                            milestones = milestones,
                         )
                     }
                 }.flowOn(Dispatchers.Default)
@@ -192,6 +202,13 @@ class StatsViewModel
         companion object {
             val RANGES = listOf(7, 14, 30)
             val AI_KINDS = listOf("overview", "sleep", "feeding")
+            private val STAT_TYPES =
+                listOf(
+                    EventType.BOTTLE,
+                    EventType.BREASTFEED,
+                    EventType.DIAPER,
+                    EventType.SLEEP,
+                ).map { it.wire }.toSet()
             private const val STOP_TIMEOUT_MS = 5_000L
 
             // Sleep and wake windows that straddle the first day need the events before it.

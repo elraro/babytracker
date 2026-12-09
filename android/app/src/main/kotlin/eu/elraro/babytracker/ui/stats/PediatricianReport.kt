@@ -37,11 +37,13 @@ sealed interface ReportLine {
 
 /**
  * A summary to show the paediatrician: the period's averages from the statistics engine,
- * the measurements and their WHO percentiles. Nothing is computed here. It names no one and
+ * the measurements and their WHO percentiles, and the vaccines and milestones
+ * recorded. Nothing is computed here. It names no one and
  * carries no notes, so it can be handed over or sent without exposing more than numbers.
  */
 object PediatricianReport {
     private const val MAX_MEASUREMENTS = 12
+    private const val MAX_NAMED = 40
 
     /** The lines of the report for what [state] shows (its range, statistics and growth). */
     fun content(
@@ -85,6 +87,8 @@ object PediatricianReport {
         }
         if (stats != null) lines += averages(text, stats, formatters)
         lines += measurements(context, text, state.growth, state.percentiles, formatters)
+        lines += named(text, R.string.report_vaccines, state.vaccines, formatters)
+        lines += named(text, R.string.report_milestones, state.milestones, formatters)
         lines += ReportLine.Paragraph(text(R.string.report_footer, formatters.fullDate(today)))
         return lines
     }
@@ -166,6 +170,22 @@ object PediatricianReport {
         }
         if (percentiles.isNotEmpty()) lines += ReportLine.Paragraph(text(R.string.report_percentile_note))
         return lines
+    }
+
+    /** Vaccines or milestones by date, oldest first: the name only, never notes. */
+    private fun named(
+        text: Text,
+        heading: Int,
+        events: List<Event>,
+        formatters: Formatters,
+    ): List<ReportLine> {
+        val rows =
+            events.takeLast(MAX_NAMED).mapNotNull { event ->
+                event.name?.let { name ->
+                    ReportLine.Row(formatters.fullDate(event.startedAt.atZone(formatters.zone).toLocalDate()), name)
+                }
+            }
+        return if (rows.isEmpty()) emptyList() else listOf(ReportLine.Heading(text(heading))) + rows
     }
 
     private fun age(

@@ -6,6 +6,7 @@ import eu.elraro.babytracker.R
 import eu.elraro.babytracker.TestBackend
 import eu.elraro.babytracker.data.local.GrowthTables
 import eu.elraro.babytracker.data.repository.BabyRepository
+import eu.elraro.babytracker.data.repository.EventLookups
 import eu.elraro.babytracker.data.repository.EventRepository
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.EventType
@@ -55,7 +56,15 @@ class StatsViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
-        vm = StatsViewModel(babies, events, time, backend.ai, GrowthTables(ApplicationProvider.getApplicationContext()))
+        vm =
+            StatsViewModel(
+                babies,
+                events,
+                time,
+                backend.ai,
+                GrowthTables(ApplicationProvider.getApplicationContext()),
+                EventLookups(backend.database),
+            )
         runBlocking { backend.signedIn() }
     }
 

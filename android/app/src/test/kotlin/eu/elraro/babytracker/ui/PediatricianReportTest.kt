@@ -38,6 +38,26 @@ class PediatricianReportTest {
     private val formatters = Formatters(Locale.UK, true, zone)
     private val baby = Baby("b", "Vera", LocalDate.of(2026, 7, 1), notes = "Allergic to nothing", sex = Sex.FEMALE)
 
+    private val vaccine =
+        Event(
+            "v",
+            "b",
+            EventType.VACCINE,
+            Instant.parse("2026-09-01T09:00:00Z"),
+            timezone = zone.id,
+            name = "Hexavalent",
+            notes = "Slight fever afterwards",
+        )
+    private val milestone =
+        Event(
+            "h",
+            "b",
+            EventType.MILESTONE,
+            Instant.parse("2026-09-20T09:00:00Z"),
+            timezone = zone.id,
+            name = "First smile",
+        )
+
     private fun state(): StatsUiState {
         // A bottle of 150 ml at 08:00 and 12:00 local on each of the seven days.
         val bottles =
@@ -76,6 +96,8 @@ class PediatricianReportTest {
             growth = listOf(weighing),
             percentiles = mapOf(GrowthMeasure.WEIGHT to 45.2),
             baby = baby,
+            vaccines = listOf(vaccine),
+            milestones = listOf(milestone),
         )
     }
 
@@ -100,6 +122,13 @@ class PediatricianReportTest {
         assertEquals("3 months, 7 days", row(R.string.report_age))
         assertEquals(context.getString(R.string.growth_percentile, 45), row(R.string.growth_weight))
         assertTrue(lines.any { it is ReportLine.Row && it.value == "5.9 kg" })
+        // Vaccines and milestones by date, without their notes.
+        val headings = lines.filterIsInstance<ReportLine.Heading>().map { it.text }
+        assertTrue(context.getString(R.string.report_vaccines) in headings)
+        assertTrue(context.getString(R.string.report_milestones) in headings)
+        assertTrue(lines.any { it is ReportLine.Row && it.value == "Hexavalent" })
+        assertTrue(lines.any { it is ReportLine.Row && it.value == "First smile" })
+        assertFalse(text.contains("fever"))
     }
 
     @Test
@@ -123,11 +152,12 @@ class PediatricianReportTest {
                 }
             }
         ReportPdf.draw(context, PediatricianReport.content(context, baby, state(), formatters, now), sink)
-        assertEquals(1, pages.size)
-        assertEquals(1, finished)
-        assertEquals(595, pages.single().width)
-        // Something was drawn: not every pixel is still transparent.
-        val page = pages.single()
+        // With the vaccines and milestones it runs onto a second page; every page is finished.
+        assertEquals(2, pages.size)
+        assertEquals(pages.size, finished)
+        assertTrue(pages.all { it.width == 595 })
+        // Something was drawn on the last page too: not every pixel is still transparent.
+        val page = pages.last()
         assertTrue(
             (0 until page.height step 4).any { y ->
                 (0 until page.width step 4).any { x ->
