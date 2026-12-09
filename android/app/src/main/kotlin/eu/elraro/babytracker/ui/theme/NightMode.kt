@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -45,7 +46,7 @@ enum class NightMode {
     }
 }
 
-/** This phone's display choice; not synced and kept on sign-out, like the language. */
+/** This phone's display and lock choices; not synced and kept on sign-out, like the language. */
 @Singleton
 class DisplaySettingsStore(
     private val store: DataStore<Preferences>,
@@ -62,8 +63,16 @@ class DisplaySettingsStore(
         store.edit { it[NIGHT_MODE] = mode.name }
     }
 
+    /** Whether opening the app asks for the fingerprint or the phone's screen lock. Off by default. */
+    val appLock: Flow<Boolean> = store.data.map { it[APP_LOCK] ?: false }
+
+    suspend fun setAppLock(on: Boolean) {
+        store.edit { it[APP_LOCK] = on }
+    }
+
     private companion object {
         const val FILE = "display"
         val NIGHT_MODE = stringPreferencesKey("night_mode")
+        val APP_LOCK = booleanPreferencesKey("app_lock")
     }
 }

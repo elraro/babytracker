@@ -73,6 +73,7 @@ fun SettingsScreen(
     displayViewModel: DisplayViewModel = hiltViewModel(),
 ) {
     val nightMode by displayViewModel.nightMode.collectAsStateWithLifecycle()
+    val appLock by displayViewModel.appLock.collectAsStateWithLifecycle()
     var language by remember { mutableStateOf(AppLanguage.current()) }
     val sync by viewModel.syncStatus.collectAsStateWithLifecycle()
     val syncing by viewModel.syncing.collectAsStateWithLifecycle()
@@ -107,7 +108,10 @@ fun SettingsScreen(
             ),
         modifier = modifier,
         export = export.state,
-        display = { DisplaySection(nightMode, displayViewModel::setNightMode) },
+        display = {
+            DisplaySection(nightMode, displayViewModel::setNightMode)
+            LockSection(appLock, displayViewModel::setAppLock)
+        },
         notifications = {
             NotificationsSection(
                 notifications,

@@ -41,7 +41,7 @@ class NightModeTest {
     }
 
     @Test
-    fun `the choice is stored and off by default`() =
+    fun `the choices are stored and off by default`() =
         runBlocking {
             val dir: File = Files.createTempDirectory("display").toFile()
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -53,6 +53,9 @@ class NightModeTest {
                 assertEquals(NightMode.OFF, store.nightMode.first())
                 store.setNightMode(NightMode.AUTO)
                 assertEquals(NightMode.AUTO, store.nightMode.first())
+                assertFalse(store.appLock.first())
+                store.setAppLock(true)
+                assertTrue(store.appLock.first())
             } finally {
                 scope.cancel()
                 dir.deleteRecursively()

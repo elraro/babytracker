@@ -210,6 +210,19 @@ dim warm amber, no large bright areas, text at a contrast of at least 4.5:1, and
 system-bar icons. Per phone (`DisplaySettingsStore`, not synced, kept on sign-out like the
 language). The widget and notifications keep the system's colours.
 
+### App lock
+
+Settings → Display → *Lock with fingerprint or screen lock*, off by default and per phone
+(`DisplaySettingsStore`). Uses `androidx.biometric` with `BIOMETRIC_WEAK | DEVICE_CREDENTIAL`,
+so the phone's PIN or pattern always works as an alternative. Turning it on asks once, so
+nobody can lock the owner out; without a screen lock on the phone it cannot be turned on,
+and if the screen lock is removed later the app opens unlocked (there is nothing to ask for).
+The app is locked when its process starts and when it comes back after a minute or more in
+the background (`AppLock`); the system's PIN screen does not count as leaving. While the lock
+is on, the recent-apps preview is hidden (Android 13+). By decision, the widget, the Quick
+Settings tile and the notifications are not affected. Nothing is encrypted by it: it keeps
+the screens from casual eyes, it does not protect the data on the phone.
+
 ### Outside the app (`surfaces/`)
 
 Everything here reads Room through `SurfaceSource` (the first baby, as on Today) and writes
@@ -394,6 +407,8 @@ local data, and installed again.
   has been sent to a real provider.
 - **Signed release APK**: built and signature-checked locally; the minified code was
   exercised through the `staging` variant. Not yet installed on a phone.
+- **App lock and night colours** are tested in unit tests (lock timing, stored choices,
+  palette rendered on a bitmap); the system's biometric dialog has not been shown on a phone.
 - **One baby in the UI**: the data model, API and sync handle several babies; the app
   shows the first one and has no switcher or "add another baby".
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.

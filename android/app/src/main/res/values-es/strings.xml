@@ -603,4 +603,12 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="night_off">Desactivados</string>
     <string name="night_auto">Automáticos, de %1$s a %2$s</string>
     <string name="night_on">Siempre</string>
+
+    <!-- Bloqueo de la app -->
+    <string name="lock_title">Baby Tracker está bloqueada</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_prompt_title">Desbloquear Baby Tracker</string>
+    <string name="settings_app_lock">Bloquear con huella o bloqueo de pantalla</string>
+    <string name="settings_app_lock_detail">Al abrir la app y al volver a ella pasado un minuto. El widget, el mosaico y las notificaciones siguen mostrando lo mismo que ahora.</string>
+    <string name="settings_app_lock_unavailable">Configura un bloqueo de pantalla en Android para usarlo.</string>
 </resources>

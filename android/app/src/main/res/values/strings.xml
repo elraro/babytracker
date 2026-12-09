@@ -588,4 +588,12 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="night_off">Off</string>
     <string name="night_auto">Automatic, from %1$s to %2$s</string>
     <string name="night_on">Always</string>
+
+    <!-- App lock -->
+    <string name="lock_title">Baby Tracker is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock Baby Tracker</string>
+    <string name="settings_app_lock">Lock with fingerprint or screen lock</string>
+    <string name="settings_app_lock_detail">When opening the app, and when coming back to it after a minute. The widget, the tile and the notifications still show what they show now.</string>
+    <string name="settings_app_lock_unavailable">Set up a screen lock in Android to use this.</string>
 </resources>
