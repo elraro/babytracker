@@ -608,4 +608,19 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="action_check_now">Check now</string>
     <string name="channel_updates">New versions</string>
     <string name="channel_updates_description">When a newer version of the app is published, if you turned the check on.</string>
+
+    <!-- Weeks and months -->
+    <string name="stats_summary_weeks">Week by week</string>
+    <string name="stats_summary_months">Month by month</string>
+    <string name="stats_summary_span">%1$s – %2$s</string>
+    <string name="stats_summary_feeds">Feeds</string>
+    <string name="stats_summary_bottle_ml">Bottle</string>
+    <string name="stats_summary_breast">Breast</string>
+    <string name="stats_summary_sleep">Sleep</string>
+    <string name="stats_summary_diapers">Diapers</string>
+    <string name="stats_summary_missing">—</string>
+    <string name="stats_summary_hours_minutes">%1$d h %2$02d</string>
+    <string name="stats_summary_note">Only complete days count. A dash means fewer than 3 days with records of that kind.</string>
+    <string name="stats_summary_spoken_value">%1$s: %2$s</string>
+    <string name="stats_summary_spoken">%1$s. %2$s</string>
 </resources>

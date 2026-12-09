@@ -1,6 +1,7 @@
 package eu.elraro.babytracker.ui.stats
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,7 +92,10 @@ fun StatsContent(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             StatsViewModel.RANGES.forEach { days ->
                 FilterChip(
                     selected = state.days == days,
@@ -117,10 +121,12 @@ fun StatsContent(
                 state.backtest?.let { BacktestCard(it) }
                 PatternsCard(stats.patterns, formatters)
                 TrendsCard(stats.patterns.trends, stats.range, formatters)
+                SummaryCard(stats.summary, state.days, formatters)
                 DiapersCard(stats.diapers, formatters) { onOpenDayByDay(ChartMode.DIAPERS) }
                 GrowthCard(state.growth, formatters, GrowthNotes(state.percentiles, state.sexMissing))
                 ReportButton(state)
-                aiCard()
+                // The server explains 7, 14 or 30 days.
+                if (state.days in StatsViewModel.AI_RANGES) aiCard()
             }
         }
     }

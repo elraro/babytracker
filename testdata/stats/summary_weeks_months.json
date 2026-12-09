@@ -1,0 +1,903 @@
+{
+ "input": {
+  "timezone": "Europe/Madrid",
+  "end": "2026-04-02",
+  "days": 10,
+  "now": "2026-04-02T10:00:00Z",
+  "events": [
+   {
+    "id": "b24",
+    "type": "bottle",
+    "started_at": "2026-03-24T07:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "d2409",
+    "type": "diaper",
+    "started_at": "2026-03-24T08:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": "wet",
+    "sleep_kind": null
+   },
+   {
+    "id": "s24",
+    "type": "sleep",
+    "started_at": "2026-03-24T12:00:00Z",
+    "ended_at": "2026-03-24T13:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "d2415",
+    "type": "diaper",
+    "started_at": "2026-03-24T14:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": "wet",
+    "sleep_kind": null
+   },
+   {
+    "id": "b25",
+    "type": "bottle",
+    "started_at": "2026-03-25T07:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "d2509",
+    "type": "diaper",
+    "started_at": "2026-03-25T08:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": "wet",
+    "sleep_kind": null
+   },
+   {
+    "id": "d2515",
+    "type": "diaper",
+    "started_at": "2026-03-25T14:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": "wet",
+    "sleep_kind": null
+   },
+   {
+    "id": "b26",
+    "type": "bottle",
+    "started_at": "2026-03-26T07:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "d2609",
+    "type": "diaper",
+    "started_at": "2026-03-26T08:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": "wet",
+    "sleep_kind": null
+   },
+   {
+    "id": "s26",
+    "type": "sleep",
+    "started_at": "2026-03-26T12:00:00Z",
+    "ended_at": "2026-03-26T13:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "d2615",
+    "type": "diaper",
+    "started_at": "2026-03-26T14:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": "wet",
+    "sleep_kind": null
+   },
+   {
+    "id": "b27",
+    "type": "bottle",
+    "started_at": "2026-03-27T07:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "s27",
+    "type": "sleep",
+    "started_at": "2026-03-27T12:00:00Z",
+    "ended_at": "2026-03-27T13:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "b28",
+    "type": "bottle",
+    "started_at": "2026-03-28T07:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "s28",
+    "type": "sleep",
+    "started_at": "2026-03-28T12:00:00Z",
+    "ended_at": "2026-03-28T13:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "b29",
+    "type": "bottle",
+    "started_at": "2026-03-29T06:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "s29",
+    "type": "sleep",
+    "started_at": "2026-03-29T11:00:00Z",
+    "ended_at": "2026-03-29T12:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "late",
+    "type": "bottle",
+    "started_at": "2026-03-29T21:30:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "f30",
+    "type": "breastfeed",
+    "started_at": "2026-03-30T04:00:00Z",
+    "ended_at": "2026-03-30T04:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "b30",
+    "type": "bottle",
+    "started_at": "2026-03-30T06:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "s30",
+    "type": "sleep",
+    "started_at": "2026-03-30T11:00:00Z",
+    "ended_at": "2026-03-30T12:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "f31",
+    "type": "breastfeed",
+    "started_at": "2026-03-31T04:00:00Z",
+    "ended_at": "2026-03-31T04:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "b31",
+    "type": "bottle",
+    "started_at": "2026-03-31T06:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "f32",
+    "type": "breastfeed",
+    "started_at": "2026-04-01T04:00:00Z",
+    "ended_at": "2026-04-01T04:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "b32",
+    "type": "bottle",
+    "started_at": "2026-04-01T06:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "s32",
+    "type": "sleep",
+    "started_at": "2026-04-01T11:00:00Z",
+    "ended_at": "2026-04-01T12:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   },
+   {
+    "id": "f33",
+    "type": "breastfeed",
+    "started_at": "2026-04-02T04:00:00Z",
+    "ended_at": "2026-04-02T04:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "b33",
+    "type": "bottle",
+    "started_at": "2026-04-02T06:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 100,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "s33",
+    "type": "sleep",
+    "started_at": "2026-04-02T11:00:00Z",
+    "ended_at": "2026-04-02T12:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": "nap"
+   }
+  ]
+ },
+ "expected": {
+  "range": {
+   "days": 10,
+   "start": "2026-03-24",
+   "end": "2026-04-02",
+   "timezone": "Europe/Madrid",
+   "complete_days": 9
+  },
+  "feeding": {
+   "today_ml": 100,
+   "today_feeds": 2,
+   "total_ml": 1100,
+   "feeds": 15,
+   "daily": [
+    {
+     "date": "2026-03-24",
+     "total_ml": 100,
+     "feeds": 1,
+     "bottles": 1,
+     "breastfeeds": 0,
+     "breast_s": 0
+    },
+    {
+     "date": "2026-03-25",
+     "total_ml": 100,
+     "feeds": 1,
+     "bottles": 1,
+     "breastfeeds": 0,
+     "breast_s": 0
+    },
+    {
+     "date": "2026-03-26",
+     "total_ml": 100,
+     "feeds": 1,
+     "bottles": 1,
+     "breastfeeds": 0,
+     "breast_s": 0
+    },
+    {
+     "date": "2026-03-27",
+     "total_ml": 100,
+     "feeds": 1,
+     "bottles": 1,
+     "breastfeeds": 0,
+     "breast_s": 0
+    },
+    {
+     "date": "2026-03-28",
+     "total_ml": 100,
+     "feeds": 1,
+     "bottles": 1,
+     "breastfeeds": 0,
+     "breast_s": 0
+    },
+    {
+     "date": "2026-03-29",
+     "total_ml": 200,
+     "feeds": 2,
+     "bottles": 2,
+     "breastfeeds": 0,
+     "breast_s": 0
+    },
+    {
+     "date": "2026-03-30",
+     "total_ml": 100,
+     "feeds": 2,
+     "bottles": 1,
+     "breastfeeds": 1,
+     "breast_s": 1200
+    },
+    {
+     "date": "2026-03-31",
+     "total_ml": 100,
+     "feeds": 2,
+     "bottles": 1,
+     "breastfeeds": 1,
+     "breast_s": 1200
+    },
+    {
+     "date": "2026-04-01",
+     "total_ml": 100,
+     "feeds": 2,
+     "bottles": 1,
+     "breastfeeds": 1,
+     "breast_s": 1200
+    },
+    {
+     "date": "2026-04-02",
+     "total_ml": 100,
+     "feeds": 2,
+     "bottles": 1,
+     "breastfeeds": 1,
+     "breast_s": 1200
+    }
+   ],
+   "avg_daily_ml": {
+    "value": 111,
+    "sample_size": 9
+   },
+   "feeds_per_day_x10": {
+    "value": 14,
+    "sample_size": 9
+   },
+   "amount_ml": {
+    "median": 100,
+    "p25": 100,
+    "p75": 100,
+    "min": 100,
+    "max": 100,
+    "mean": 100,
+    "sample_size": 11
+   },
+   "interval_s": {
+    "median": 79200,
+    "p25": 11250,
+    "p75": 85500,
+    "min": 7200,
+    "max": 86400,
+    "mean": 55286,
+    "sample_size": 14
+   },
+   "by_hour": [
+    {
+     "hour": 0,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 1,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 2,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 3,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 4,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 5,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 6,
+     "feeds": 4,
+     "total_ml": 0
+    },
+    {
+     "hour": 7,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 8,
+     "feeds": 10,
+     "total_ml": 1000
+    },
+    {
+     "hour": 9,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 10,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 11,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 12,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 13,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 14,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 15,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 16,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 17,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 18,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 19,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 20,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 21,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 22,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 23,
+     "feeds": 1,
+     "total_ml": 100
+    }
+   ],
+   "bottles": 11,
+   "breastfeeds": 4,
+   "breast_s": 4800,
+   "avg_daily_breast_s": {
+    "value": 1200,
+    "sample_size": 3
+   },
+   "breastfeed_s": {
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "min": null,
+    "max": null,
+    "mean": null,
+    "sample_size": 4
+   }
+  },
+  "diapers": {
+   "today": {
+    "total": 0,
+    "wet": 0,
+    "dirty": 0,
+    "both": 0
+   },
+   "total": {
+    "total": 6,
+    "wet": 6,
+    "dirty": 0,
+    "both": 0
+   },
+   "daily": [
+    {
+     "date": "2026-03-24",
+     "total": 2,
+     "wet": 2,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-25",
+     "total": 2,
+     "wet": 2,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-26",
+     "total": 2,
+     "wet": 2,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-27",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-28",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-29",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-30",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-03-31",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-04-01",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-04-02",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    }
+   ],
+   "per_day_x10": {
+    "value": 20,
+    "sample_size": 3
+   }
+  },
+  "sleep": {
+   "today": {
+    "date": "2026-04-02",
+    "total_s": 5400,
+    "night_s": 0,
+    "day_s": 5400,
+    "naps": 1
+   },
+   "daily": [
+    {
+     "date": "2026-03-24",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-03-25",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-03-26",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-03-27",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-03-28",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-03-29",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-03-30",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-03-31",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-04-01",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    },
+    {
+     "date": "2026-04-02",
+     "total_s": 5400,
+     "night_s": 0,
+     "day_s": 5400,
+     "naps": 1
+    }
+   ],
+   "avg_total_s": {
+    "value": 5400,
+    "sample_size": 7
+   },
+   "avg_night_s": {
+    "value": 0,
+    "sample_size": 7
+   },
+   "avg_day_s": {
+    "value": 5400,
+    "sample_size": 7
+   },
+   "naps_per_day_x10": {
+    "value": 10,
+    "sample_size": 7
+   },
+   "nap_duration_s": {
+    "median": 5400,
+    "p25": 5400,
+    "p75": 5400,
+    "min": 5400,
+    "max": 5400,
+    "mean": 5400,
+    "sample_size": 8
+   },
+   "nap_starts": [
+    {
+     "ordinal": 1,
+     "mean_minute_of_day": 780,
+     "sample_size": 8
+    }
+   ]
+  },
+  "wake_windows": {
+   "overall": {
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "min": null,
+    "max": null,
+    "mean": null,
+    "sample_size": 0
+   },
+   "by_ordinal": [],
+   "histogram": []
+  },
+  "patterns": {
+   "wake_window_vs_nap": {
+    "spearman_x1000": null,
+    "strength": null,
+    "sample_size": 0,
+    "terciles": []
+   },
+   "nap_by_start_time": [
+    {
+     "from_minute": 780,
+     "median_s": 5400,
+     "sample_size": 8
+    }
+   ],
+   "changes": [],
+   "trends": {
+    "half_days": 0,
+    "metrics": []
+   }
+  },
+  "summary": {
+   "weeks": [
+    {
+     "start": "2026-03-24",
+     "end": "2026-03-29",
+     "complete_days": 6,
+     "feeds_per_day_x10": {
+      "value": 12,
+      "sample_size": 6
+     },
+     "avg_daily_ml": {
+      "value": 117,
+      "sample_size": 6
+     },
+     "avg_daily_breast_s": {
+      "value": null,
+      "sample_size": 0
+     },
+     "avg_sleep_s": {
+      "value": 5400,
+      "sample_size": 5
+     },
+     "diapers_per_day_x10": {
+      "value": 20,
+      "sample_size": 3
+     }
+    },
+    {
+     "start": "2026-03-30",
+     "end": "2026-04-02",
+     "complete_days": 3,
+     "feeds_per_day_x10": {
+      "value": 20,
+      "sample_size": 3
+     },
+     "avg_daily_ml": {
+      "value": 100,
+      "sample_size": 3
+     },
+     "avg_daily_breast_s": {
+      "value": 1200,
+      "sample_size": 3
+     },
+     "avg_sleep_s": {
+      "value": null,
+      "sample_size": 2
+     },
+     "diapers_per_day_x10": {
+      "value": null,
+      "sample_size": 0
+     }
+    }
+   ],
+   "months": [
+    {
+     "start": "2026-03-24",
+     "end": "2026-03-31",
+     "complete_days": 8,
+     "feeds_per_day_x10": {
+      "value": 14,
+      "sample_size": 8
+     },
+     "avg_daily_ml": {
+      "value": 113,
+      "sample_size": 8
+     },
+     "avg_daily_breast_s": {
+      "value": null,
+      "sample_size": 2
+     },
+     "avg_sleep_s": {
+      "value": 5400,
+      "sample_size": 6
+     },
+     "diapers_per_day_x10": {
+      "value": 20,
+      "sample_size": 3
+     }
+    },
+    {
+     "start": "2026-04-01",
+     "end": "2026-04-02",
+     "complete_days": 1,
+     "feeds_per_day_x10": {
+      "value": null,
+      "sample_size": 1
+     },
+     "avg_daily_ml": {
+      "value": null,
+      "sample_size": 1
+     },
+     "avg_daily_breast_s": {
+      "value": null,
+      "sample_size": 1
+     },
+     "avg_sleep_s": {
+      "value": null,
+      "sample_size": 1
+     },
+     "diapers_per_day_x10": {
+      "value": null,
+      "sample_size": 0
+     }
+    }
+   ]
+  }
+ }
+}

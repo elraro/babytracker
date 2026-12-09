@@ -3,6 +3,7 @@ package stats
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -434,4 +435,66 @@ func TestDeterministic(t *testing.T) {
 			t.Fatalf("run %d produced a different result", i)
 		}
 	}
+}
+
+func TestSummaryByHand(t *testing.T) {
+	madrid, err := time.LoadLocation("Europe/Madrid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	local := func(day, hour, minute int) time.Time {
+		return time.Date(2026, time.March, day, hour, minute, 0, 0, madrid)
+	}
+	ml := 100
+	var events []Event
+	// A bottle at 08:00 every day from Tuesday 24 March to Thursday 2 April (day 33 = 2 April).
+	for day := 24; day <= 33; day++ {
+		events = append(events, Event{ID: fmt.Sprintf("b%02d", day), Type: "bottle", StartedAt: local(day, 8, 0), Timezone: "Europe/Madrid", AmountMl: &ml})
+	}
+	// Late on Sunday 29 March, the 23-hour day when clocks go forward: still that Sunday.
+	events = append(events, Event{ID: "late", Type: "bottle", StartedAt: local(29, 23, 30), Timezone: "Europe/Madrid", AmountMl: &ml})
+	wet := "wet"
+	for day := 24; day <= 26; day++ {
+		for _, hour := range []int{9, 15} {
+			events = append(events, Event{ID: fmt.Sprintf("d%02d%02d", day, hour), Type: "diaper", StartedAt: local(day, hour, 0), Timezone: "Europe/Madrid", DiaperKind: &wet})
+		}
+	}
+	out, err := Compute(Input{Timezone: "Europe/Madrid", End: "2026-04-02", Days: 10, Now: local(33, 12, 0), Events: events})
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := func(v Value) string { return v.String() }
+	type want struct {
+		start, end         string
+		complete           int
+		ml, feeds, diapers string
+	}
+	check := func(name string, got []Period, expected []want) {
+		t.Helper()
+		if len(got) != len(expected) {
+			t.Fatalf("%s: %d periods, want %d: %+v", name, len(got), len(expected), got)
+		}
+		for i, w := range expected {
+			p := got[i]
+			if p.Start != w.start || p.End != w.end || p.CompleteDays != w.complete ||
+				value(p.AvgDailyMl) != w.ml || value(p.FeedsPerDayX10) != w.feeds || value(p.DiapersPerDayX10) != w.diapers {
+				t.Errorf("%s[%d] = %s–%s complete %d ml %s feeds %s diapers %s, want %+v", name, i, p.Start, p.End,
+					p.CompleteDays, value(p.AvgDailyMl), value(p.FeedsPerDayX10), value(p.DiapersPerDayX10), w)
+			}
+			if p.AvgSleepS.Value != nil || p.AvgDailyBreastS.Value != nil {
+				t.Errorf("%s[%d]: sleep or breast without records", name, i)
+			}
+		}
+	}
+	// Weeks start on Monday 23 and Monday 30 March and are cut at the range's ends. Thursday
+	// 2 April is in progress: counted in neither mean.
+	check("weeks", out.Summary.Weeks, []want{
+		// 700 ml over 6 days → 116.7, rounded half up; 7 feeds → 1.2 a day; diapers on 3 days.
+		{"2026-03-24", "2026-03-29", 6, "117 (n=6)", "12 (n=6)", "20 (n=3)"},
+		{"2026-03-30", "2026-04-02", 3, "100 (n=3)", "10 (n=3)", "nil (n=0)"},
+	})
+	check("months", out.Summary.Months, []want{
+		{"2026-03-24", "2026-03-31", 8, "113 (n=8)", "11 (n=8)", "20 (n=3)"},
+		{"2026-04-01", "2026-04-02", 1, "nil (n=1)", "nil (n=1)", "nil (n=0)"},
+	})
 }

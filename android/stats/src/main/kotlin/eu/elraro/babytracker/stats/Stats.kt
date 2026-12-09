@@ -8,7 +8,7 @@ import java.time.format.DateTimeParseException
 import kotlin.math.abs
 
 // Minimum sample sizes (docs/STATISTICS.md). Below them a metric is reported as null.
-private const val MIN_DAYS = 3
+internal const val MIN_DAYS = 3
 private const val MIN_FEEDS = 5
 
 /** Breastfeeding records this close (seconds) after the previous one are the same feed. */
@@ -99,15 +99,27 @@ private class Computation(
         to = days.last().to
     }
 
-    fun output() =
-        StatsOutput(
+    fun output(): StatsOutput {
+        val feeding = feeding()
+        val diapers = diapers()
+        val sleep = sleep()
+        return StatsOutput(
             range = Range(input.days, days.first().date, days.last().date, input.timezone, days.count { it.complete }),
-            feeding = feeding(),
-            diapers = diapers(),
-            sleep = sleep(),
+            feeding = feeding,
+            diapers = diapers,
+            sleep = sleep,
             wakeWindows = wakeWindows(),
             patterns = patterns(),
+            summary =
+                summaryOf(
+                    days.map { LocalDate.parse(it.date) },
+                    days.map { it.complete },
+                    feeding,
+                    diapers,
+                    sleep,
+                ),
         )
+    }
 
     /** Index of the range day containing [t], or -1. */
     private fun dayIndex(t: Instant): Int = days.indexOfFirst { !t.isBefore(it.from) && t.isBefore(it.to) }

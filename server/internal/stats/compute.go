@@ -87,16 +87,18 @@ func Compute(in Input) (Output, error) {
 			complete++
 		}
 	}
+	feeding, diapers, sleep := c.feeding(), c.diapers(), c.sleep()
 	return Output{
 		Range: Range{
 			Days: in.Days, Start: c.days[0].date, End: c.days[len(c.days)-1].date,
 			Timezone: in.Timezone, CompleteDays: complete,
 		},
-		Feeding:     c.feeding(),
-		Diapers:     c.diapers(),
-		Sleep:       c.sleep(),
+		Feeding:     feeding,
+		Diapers:     diapers,
+		Sleep:       sleep,
 		WakeWindows: c.wakeWindows(),
 		Patterns:    c.patterns(),
+		Summary:     c.summary(feeding, diapers, sleep),
 	}, nil
 }
 

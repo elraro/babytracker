@@ -48,6 +48,19 @@
   **Time-of-day of naps** uses the reporting zone, because overlapping sessions recorded
   by two phones are merged before analysis.
 
+### Weeks and months (`summary`)
+
+`summary.weeks` and `summary.months` cut the range into calendar weeks (**Monday** to
+Sunday, whatever the locale's first day of the week, so both engines agree) and calendar
+months of the reporting zone, oldest first. A period is cut at the range's ends: its
+`start` and `end` are its first and last day *inside* the range. `complete_days` counts
+its complete days. Each period carries the range's per-day means, with the same
+definitions and the same minimum of 3 days, over its complete days only:
+`feeds_per_day_x10`, `avg_daily_ml` (days with a bottle), `avg_daily_breast_s` (days with
+a breastfeed), `avg_sleep_s` (days with sleep, as `sleep.avg_total_s`) and
+`diapers_per_day_x10` (days with a diaper). Day boundaries follow the zone's calendar, so a
+period containing a DST change has one day of 23 or 25 hours.
+
 ## 4. Feeding
 
 A **feed** is a bottle (with `amount_ml`) or a **breastfeeding session**. Breastfeeding

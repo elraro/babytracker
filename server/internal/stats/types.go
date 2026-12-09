@@ -56,6 +56,27 @@ type Output struct {
 	Sleep       Sleep       `json:"sleep"`
 	WakeWindows WakeWindows `json:"wake_windows"`
 	Patterns    Patterns    `json:"patterns"`
+	Summary     Summary     `json:"summary"`
+}
+
+// Summary is the range cut into calendar weeks (Monday to Sunday) and calendar months.
+type Summary struct {
+	Weeks  []Period `json:"weeks"`
+	Months []Period `json:"months"`
+}
+
+// Period is one week or month of the range, cut at the range's ends. Its values are the
+// range's per-day means (Feeding.AvgDailyMl, FeedsPerDayX10, AvgDailyBreastS,
+// Sleep.AvgTotalS, Diapers.PerDayX10) over the period's complete days.
+type Period struct {
+	Start            string `json:"start"`
+	End              string `json:"end"`
+	CompleteDays     int    `json:"complete_days"`
+	FeedsPerDayX10   Value  `json:"feeds_per_day_x10"`
+	AvgDailyMl       Value  `json:"avg_daily_ml"`
+	AvgDailyBreastS  Value  `json:"avg_daily_breast_s"`
+	AvgSleepS        Value  `json:"avg_sleep_s"`
+	DiapersPerDayX10 Value  `json:"diapers_per_day_x10"`
 }
 
 type Range struct {

@@ -114,7 +114,7 @@ class StatsViewModel
         fun explain(locale: String) {
             val babyId = state.value.babyId ?: return
             val request = _ai.value
-            if (request.working) return
+            if (request.working || state.value.days !in AI_RANGES) return
             _ai.update { it.copy(working = true, error = null, analysis = null) }
             viewModelScope.launch {
                 val result = aiRepository.analyze(babyId, request.kind, state.value.days, locale)
@@ -200,7 +200,10 @@ class StatsViewModel
         }
 
         companion object {
-            val RANGES = listOf(7, 14, 30)
+            val RANGES = listOf(7, 14, 30, 90)
+
+            /** The ranges the server explains (docs/API.md, `POST /ai/analyses`). */
+            val AI_RANGES = setOf(7, 14, 30)
             val AI_KINDS = listOf("overview", "sleep", "feeding")
             private val STAT_TYPES =
                 listOf(

@@ -33,6 +33,7 @@ class Formatters(
     private val fullDate = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale)
     private val shortDate = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dM"), locale)
     private val dayMonth = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+    private val monthYear = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMy"), locale)
     private val hour =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24Hour) "H" else "h"), locale)
 
@@ -56,6 +57,9 @@ class Formatters(
 
     /** Day and abbreviated month, e.g. "11 Oct" / "11 oct". */
     fun dayMonth(day: LocalDate): String = dayMonth.format(day)
+
+    /** "March 2026", localized. */
+    fun monthYear(day: LocalDate): String = monthYear.format(day)
 
     /** An hour on the clock alone, e.g. "06" or "6 AM", for chart axes. */
     fun hour(hourOfDay: Int): String = hour.format(LocalTime.of(hourOfDay, 0))

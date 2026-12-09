@@ -59,6 +59,7 @@ data class StatsOutput(
     val sleep: Sleep,
     @SerialName("wake_windows") val wakeWindows: WakeWindows,
     val patterns: Patterns,
+    val summary: Summary = Summary(),
 )
 
 @Serializable
@@ -256,3 +257,26 @@ data class Trend(
         const val NONE = "none"
     }
 }
+
+/** The range cut into calendar weeks (Monday to Sunday) and calendar months. */
+@Serializable
+data class Summary(
+    val weeks: List<Period> = emptyList(),
+    val months: List<Period> = emptyList(),
+)
+
+/**
+ * One week or month of the range, cut at the range's ends, with the range's per-day means
+ * over its complete days.
+ */
+@Serializable
+data class Period(
+    val start: String,
+    val end: String,
+    @SerialName("complete_days") val completeDays: Int,
+    @SerialName("feeds_per_day_x10") val feedsPerDayX10: Value,
+    @SerialName("avg_daily_ml") val avgDailyMl: Value,
+    @SerialName("avg_daily_breast_s") val avgDailyBreastS: Value,
+    @SerialName("avg_sleep_s") val avgSleepS: Value,
+    @SerialName("diapers_per_day_x10") val diapersPerDayX10: Value,
+)

@@ -147,7 +147,7 @@ All take `tz` (IANA, default family zone). Definitions: [STATISTICS.md](STATISTI
 | GET | `/babies/{id}/predictions/next-sleep` | `tz` |
 
 One statistics call returns the whole bundle — `range`, `feeding`, `diapers`, `sleep`,
-`wake_windows`, `patterns` — because the screens show them together and they share
+`wake_windows`, `patterns`, `summary` (weeks and months, STATISTICS.md §3) — because the screens show them together and they share
 the same pass over the events.
 
 Every metric is returned as an object that carries its own evidence:

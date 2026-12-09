@@ -6339,6 +6339,87 @@
     "half_days": 0,
     "metrics": []
    }
+  },
+  "summary": {
+   "weeks": [
+    {
+     "start": "2026-10-02",
+     "end": "2026-10-04",
+     "complete_days": 3,
+     "feeds_per_day_x10": {
+      "value": 57,
+      "sample_size": 3
+     },
+     "avg_daily_ml": {
+      "value": 820,
+      "sample_size": 3
+     },
+     "avg_daily_breast_s": {
+      "value": null,
+      "sample_size": 0
+     },
+     "avg_sleep_s": {
+      "value": 49700,
+      "sample_size": 3
+     },
+     "diapers_per_day_x10": {
+      "value": 63,
+      "sample_size": 3
+     }
+    },
+    {
+     "start": "2026-10-05",
+     "end": "2026-10-08",
+     "complete_days": 3,
+     "feeds_per_day_x10": {
+      "value": 57,
+      "sample_size": 3
+     },
+     "avg_daily_ml": {
+      "value": 827,
+      "sample_size": 3
+     },
+     "avg_daily_breast_s": {
+      "value": null,
+      "sample_size": 0
+     },
+     "avg_sleep_s": {
+      "value": 50600,
+      "sample_size": 3
+     },
+     "diapers_per_day_x10": {
+      "value": 60,
+      "sample_size": 3
+     }
+    }
+   ],
+   "months": [
+    {
+     "start": "2026-10-02",
+     "end": "2026-10-08",
+     "complete_days": 6,
+     "feeds_per_day_x10": {
+      "value": 57,
+      "sample_size": 6
+     },
+     "avg_daily_ml": {
+      "value": 823,
+      "sample_size": 6
+     },
+     "avg_daily_breast_s": {
+      "value": null,
+      "sample_size": 0
+     },
+     "avg_sleep_s": {
+      "value": 50150,
+      "sample_size": 6
+     },
+     "diapers_per_day_x10": {
+      "value": 62,
+      "sample_size": 6
+     }
+    }
+   ]
   }
  }
 }
