@@ -6,10 +6,12 @@ import eu.elraro.babytracker.data.sync.SyncOutcome
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.Feeding
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -164,6 +166,44 @@ class SyncEngineTest {
             assertEquals(150, merged.amountMl)
             assertEquals("half asleep", merged.notes)
             assertTrue(phoneA.queue().isEmpty() && phoneB.queue().isEmpty())
+        }
+
+    @Test
+    fun `how the baby is fed, set on one phone, reaches the other and merges with its edits`() =
+        runBlocking {
+            val baby = babyOnServer()
+            phoneB.engine.sync()
+            val onA =
+                phoneA.babies
+                    .observeAll()
+                    .first()
+                    .single()
+            assertNull(onA.feeding)
+            assertTrue(onA.showsBottle && onA.showsBreastfeed)
+
+            phoneA.babies.update(onA.copy(feeding = Feeding.FORMULA))
+            val onB =
+                phoneB.babies
+                    .observeAll()
+                    .first()
+                    .single()
+            phoneB.babies.update(onB.copy(notes = "likes the warm bottle"))
+            phoneA.engine.sync()
+            phoneB.engine.sync()
+            phoneA.engine.sync()
+
+            listOf(phoneA, phoneB).forEach { phone ->
+                val shown =
+                    phone.babies
+                        .observeAll()
+                        .first()
+                        .single()
+                assertEquals(baby, shown.id)
+                assertEquals(Feeding.FORMULA, shown.feeding)
+                assertEquals("likes the warm bottle", shown.notes)
+                assertFalse(shown.showsBreastfeed)
+                assertTrue(shown.showsBottle)
+            }
         }
 
     @Test

@@ -326,12 +326,19 @@ func TestBabyLifecycle(t *testing.T) {
 	if got := data(res); got["name"] != "Vera" || got["date_of_birth"] != "2026-07-01" || got["sex"] != "female" || got["version"] != float64(2) {
 		t.Errorf("baby = %v", got)
 	}
+	if data(res)["feeding"] != nil {
+		t.Errorf("feeding not given = %v", data(res)["feeding"])
+	}
+	res = a.mustApply(mutation("baby", baby, "upsert", 2, map[string]any{"feeding": "formula"}))[0]
+	if got := data(res); got["feeding"] != "formula" || got["sex"] != "female" || got["version"] != float64(3) {
+		t.Errorf("baby after feeding = %v", got)
+	}
 	_, body := a.do("GET", "/babies", nil)
 	if n := len(body["babies"].([]any)); n != 1 {
 		t.Errorf("%d babies listed", n)
 	}
 
-	a.mustApply(mutation("baby", baby, "delete", 2, nil))
+	a.mustApply(mutation("baby", baby, "delete", 3, nil))
 	status, body := a.do("GET", "/babies/"+baby, nil)
 	expectError(t, status, body, http.StatusNotFound, "not_found")
 	rejected := a.push(mutation("event", uuid.NewString(), "upsert", 0, bottle(baby, "2026-10-08T09:00:00Z", 90)))[0]

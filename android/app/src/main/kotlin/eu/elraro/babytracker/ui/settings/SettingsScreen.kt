@@ -53,6 +53,7 @@ import eu.elraro.babytracker.data.remote.AiStatusDto
 import eu.elraro.babytracker.data.session.Account
 import eu.elraro.babytracker.data.sync.SyncStatus
 import eu.elraro.babytracker.domain.Baby
+import eu.elraro.babytracker.domain.Feeding
 import eu.elraro.babytracker.domain.MAX_NOTES_LENGTH
 import eu.elraro.babytracker.domain.Sex
 import eu.elraro.babytracker.ui.common.DatePickerDialog
@@ -392,12 +393,17 @@ private fun BabyDialog(
     var pickingDate by rememberSaveable { mutableStateOf(false) }
     val birthDate = LocalDate.parse(birth)
     var sex by rememberSaveable { mutableStateOf(baby.sex?.wire.orEmpty()) }
+    // Left unset until chosen, so a baby without it keeps it unset.
+    var feeding by rememberSaveable { mutableStateOf(baby.feeding?.wire.orEmpty()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.baby_edit_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 FormTextField(
                     value = name,
                     onValueChange = { name = it.take(MAX_NAME_LENGTH) },
@@ -413,6 +419,7 @@ private fun BabyDialog(
                     Text(formatters.fullDate(birthDate))
                 }
                 SexChoice(Sex.of(sex)) { sex = it?.wire.orEmpty() }
+                FeedingChoice(Feeding.of(feeding)) { feeding = it.wire }
                 FormTextField(
                     value = notes,
                     onValueChange = { notes = it.take(MAX_NOTES_LENGTH) },
@@ -426,7 +433,17 @@ private fun BabyDialog(
         confirmButton = {
             TextButton(
                 enabled = name.isNotBlank(),
-                onClick = { onSave(baby.copy(name = name, dateOfBirth = birthDate, notes = notes, sex = Sex.of(sex))) },
+                onClick = {
+                    onSave(
+                        baby.copy(
+                            name = name,
+                            dateOfBirth = birthDate,
+                            notes = notes,
+                            sex = Sex.of(sex),
+                            feeding = Feeding.of(feeding),
+                        ),
+                    )
+                },
             ) {
                 Text(stringResource(R.string.action_save))
             }

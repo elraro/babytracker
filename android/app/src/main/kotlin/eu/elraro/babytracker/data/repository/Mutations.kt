@@ -8,6 +8,7 @@ import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.Feeding
 import eu.elraro.babytracker.domain.Ids
 import eu.elraro.babytracker.domain.MilkKind
 import eu.elraro.babytracker.domain.Sex
@@ -71,7 +72,7 @@ fun Event.toEntity(deletedAt: Long? = null): EventEntity =
         dose = dose?.trim()?.takeIf { it.isNotEmpty() },
     )
 
-fun BabyEntity.toDomain(): Baby = Baby(id, name, LocalDate.parse(dateOfBirth), notes, Sex.of(sex))
+fun BabyEntity.toDomain(): Baby = Baby(id, name, LocalDate.parse(dateOfBirth), notes, Sex.of(sex), Feeding.of(feeding))
 
 private fun text(value: String?): JsonElement = value?.let(::JsonPrimitive) ?: JsonNull
 
@@ -113,7 +114,13 @@ fun EventEntity.changedFields(old: EventEntity): JsonObject {
 
 /** Every writable field of a baby, as sent to the server. */
 private fun BabyEntity.fields(): Map<String, JsonElement> =
-    mapOf("name" to text(name), "date_of_birth" to text(dateOfBirth), "sex" to text(sex), "notes" to text(notes))
+    mapOf(
+        "name" to text(name),
+        "date_of_birth" to text(dateOfBirth),
+        "sex" to text(sex),
+        "notes" to text(notes),
+        "feeding" to text(feeding),
+    )
 
 fun BabyEntity.createFields(): JsonObject = JsonObject(fields().filterValues { it != JsonNull })
 

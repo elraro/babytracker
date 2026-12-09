@@ -113,6 +113,7 @@ Entity payloads (`data` in pull, `fields` subset in push):
 ```jsonc
 // baby
 { "id": "…", "name": "…", "date_of_birth": "2026-07-01", "sex": null, "notes": null,
+  "feeding": null,   // "breast" | "mixed" | "formula" | null (not given: mixed)
   "version": 1, "seq": 3, "created_at": "…", "updated_at": "…", "deleted_at": null }
 
 // event

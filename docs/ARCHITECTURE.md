@@ -195,6 +195,12 @@ can skip them.
   side opposite to the last one is the filled button); while it runs, *Switch side* ends
   it and starts the other side at the same instant (one record per side), *Finish* ends
   it. A past feed is added from the card.
+- How each baby is fed (Settings → Baby → *Feeding*: breast milk, mixed, formula; synced,
+  `babies.feeding`, not given = mixed) chooses the feeding cards: formula hides the
+  breastfeeding card and its filter chip, breast milk hides the bottle card and its chip.
+  What is hidden is listed first under *More…* (a bottle there opens the quick amounts), a
+  breastfeed still running stays on screen until it is finished, and records already made
+  are always shown and counted.
 - Under the cards, three smaller buttons: *Measurement* (weight, height, head
   circumference; comma or point decimals), *Medicine* and *More…*, a sheet with
   temperature, food, milestone, vaccine and note. Medicines, foods, milestones and

@@ -49,7 +49,7 @@ class BabyRepository
             return entity.toDomain()
         }
 
-        /** Changes name, date of birth or notes; only what changed is queued. */
+        /** Changes name, date of birth, notes, sex or feeding; only what changed is queued. */
         suspend fun update(baby: Baby) {
             val changed =
                 db.withTransaction {
@@ -60,6 +60,7 @@ class BabyRepository
                             dateOfBirth = baby.dateOfBirth.toString(),
                             notes = baby.notes?.trim()?.ifEmpty { null },
                             sex = baby.sex?.wire,
+                            feeding = baby.feeding?.wire,
                         )
                     val fields = new.changedFields(old)
                     if (new.name.isEmpty() || fields.isEmpty()) return@withTransaction false

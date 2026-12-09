@@ -84,7 +84,32 @@ data class Baby(
     val notes: String? = null,
     /** Only used to choose the WHO growth standard; null when not given. */
     val sex: Sex? = null,
-)
+    /** Which feeding actions Today shows; null when not given, treated as mixed. */
+    val feeding: Feeding? = null,
+) {
+    /** Breastfeeding on the main screen: not for a formula-only baby. */
+    val showsBreastfeed: Boolean get() = feeding != Feeding.FORMULA
+
+    /** Bottles on the main screen: not for a breastfed-only baby. */
+    val showsBottle: Boolean get() = feeding != Feeding.BREAST
+}
+
+/**
+ * How the baby is fed. It only chooses what the main screen offers: every kind of record
+ * can still be made from *More…*, and records already made are always shown.
+ */
+enum class Feeding(
+    val wire: String,
+) {
+    BREAST("breast"),
+    MIXED("mixed"),
+    FORMULA("formula"),
+    ;
+
+    companion object {
+        fun of(wire: String?): Feeding? = entries.firstOrNull { it.wire == wire }
+    }
+}
 
 /**
  * One recorded event. Which optional fields are set depends on [type]; durations are

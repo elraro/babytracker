@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import eu.elraro.babytracker.data.local.AppDatabase
 import eu.elraro.babytracker.data.local.MIGRATION_1_2
+import eu.elraro.babytracker.data.local.MIGRATION_2_3
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -27,8 +28,27 @@ class MigrationTest {
     private val context = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val file = context.getDatabasePath("migration-test").apply { parentFile?.mkdirs() }
 
-    private fun createVersion1() {
-        val schema = File("schemas/eu.elraro.babytracker.data.local.AppDatabase/1.json").readText()
+    private fun createVersion1() =
+        createVersion(1) { db ->
+            db.execSQL(
+                "INSERT INTO events (id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, " +
+                    "diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, version, deleted_at) VALUES " +
+                    "('bottle', 'b', 'bottle', 1, NULL, 'Europe/Madrid', 120, " +
+                    "NULL, NULL, NULL, NULL, NULL, NULL, NULL, 3, NULL), " +
+                    "('feed', 'b', 'breastfeed', 2, 3, 'Europe/Madrid', NULL, " +
+                    "NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL)",
+            )
+            db.execSQL(
+                "INSERT INTO sync_state (id, cursor, last_success_at, server_time_offset_ms) VALUES (1, 'c', 5, 0)",
+            )
+        }
+
+    /** Creates the tables of [version] from its exported schema, then lets [fill] add rows. */
+    private fun createVersion(
+        version: Int,
+        fill: (SQLiteDatabase) -> Unit,
+    ) {
+        val schema = File("schemas/eu.elraro.babytracker.data.local.AppDatabase/$version.json").readText()
         val database =
             Json
                 .parseToJsonElement(schema)
@@ -50,18 +70,8 @@ class MigrationTest {
                 statements.forEach { db.execSQL(it.jsonPrimitive.content.replace("\${TABLE_NAME}", table)) }
             }
             database.getValue("setupQueries").jsonArray.forEach { db.execSQL(it.jsonPrimitive.content) }
-            db.execSQL(
-                "INSERT INTO events (id, baby_id, type, started_at, ended_at, timezone, amount_ml, milk_kind, " +
-                    "diaper_kind, sleep_kind, weight_g, height_mm, head_mm, notes, version, deleted_at) VALUES " +
-                    "('bottle', 'b', 'bottle', 1, NULL, 'Europe/Madrid', 120, " +
-                    "NULL, NULL, NULL, NULL, NULL, NULL, NULL, 3, NULL), " +
-                    "('feed', 'b', 'breastfeed', 2, 3, 'Europe/Madrid', NULL, " +
-                    "NULL, NULL, NULL, NULL, NULL, NULL, NULL, 2, NULL)",
-            )
-            db.execSQL(
-                "INSERT INTO sync_state (id, cursor, last_success_at, server_time_offset_ms) VALUES (1, 'c', 5, 0)",
-            )
-            db.version = 1
+            fill(db)
+            db.version = version
         }
     }
 
@@ -73,7 +83,7 @@ class MigrationTest {
             val db =
                 Room
                     .databaseBuilder(context, AppDatabase::class.java, file.absolutePath)
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .allowMainThreadQueries()
                     .build()
             try {
@@ -85,6 +95,36 @@ class MigrationTest {
                 assertNull(feed.breastSide)
                 assertNull(db.syncStateDao().get()?.cursor)
                 assertEquals(5L, db.syncStateDao().get()?.lastSuccessAt)
+            } finally {
+                db.close()
+                file.delete()
+            }
+        }
+
+    @Test
+    fun `version 3 fetches the babies again, to learn how each is fed`() =
+        runBlocking {
+            file.delete()
+            createVersion(2) { db ->
+                db.execSQL(
+                    "INSERT INTO babies (id, name, date_of_birth, sex, notes, version, deleted_at) " +
+                        "VALUES ('b', 'Vera', '2026-07-01', NULL, NULL, 4, NULL)",
+                )
+                db.execSQL(
+                    "INSERT INTO sync_state (id, cursor, last_success_at, server_time_offset_ms) VALUES (1, 'c', 5, 0)",
+                )
+            }
+            val db =
+                Room
+                    .databaseBuilder(context, AppDatabase::class.java, file.absolutePath)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .allowMainThreadQueries()
+                    .build()
+            try {
+                val baby = db.babyDao().get("b")!!
+                assertEquals(0, baby.version)
+                assertNull(baby.feeding)
+                assertNull(db.syncStateDao().get()?.cursor)
             } finally {
                 db.close()
                 file.delete()

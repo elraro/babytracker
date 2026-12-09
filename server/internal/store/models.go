@@ -53,6 +53,7 @@ type Baby struct {
 	CreatedByDeviceID uuid.UUID
 	UpdatedByUserID   uuid.UUID
 	UpdatedByDeviceID uuid.UUID
+	Feeding           *string
 }
 
 type Device struct {

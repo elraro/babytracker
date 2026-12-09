@@ -31,7 +31,7 @@ private fun millis(instant: String?): Long? = instant?.let { Instant.parse(it).t
 
 fun RemoteFamily.toEntity() = FamilyEntity(id, name, timezone, aiEnabled, version)
 
-fun RemoteBaby.toEntity() = BabyEntity(id, name, dateOfBirth, sex, notes, version, millis(deletedAt))
+fun RemoteBaby.toEntity() = BabyEntity(id, name, dateOfBirth, sex, notes, version, millis(deletedAt), feeding)
 
 fun RemoteEvent.toEntity() =
     EventEntity(
@@ -127,6 +127,7 @@ fun BabyEntity.rebase(
                     "date_of_birth" -> row.copy(dateOfBirth = value.text() ?: row.dateOfBirth)
                     "sex" -> row.copy(sex = value.text())
                     "notes" -> row.copy(notes = value.text())
+                    "feeding" -> row.copy(feeding = value.text())
                     else -> row
                 }
             }

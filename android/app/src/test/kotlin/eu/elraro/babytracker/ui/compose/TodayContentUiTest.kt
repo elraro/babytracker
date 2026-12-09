@@ -1,21 +1,29 @@
 package eu.elraro.babytracker.ui.compose
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import eu.elraro.babytracker.domain.Baby
+import eu.elraro.babytracker.domain.EventType
+import eu.elraro.babytracker.domain.Feeding
 import eu.elraro.babytracker.ui.theme.BabyTrackerTheme
 import eu.elraro.babytracker.ui.today.BreastfeedActions
+import eu.elraro.babytracker.ui.today.OtherRecordsSheet
 import eu.elraro.babytracker.ui.today.TodayActions
 import eu.elraro.babytracker.ui.today.TodayContent
 import eu.elraro.babytracker.ui.today.TodayUiState
@@ -66,6 +74,56 @@ class TodayContentUiTest {
             compose.onNode(button).assertHeightIsAtLeast(56.dp).performClick()
             assertEquals(tap, taps.last())
         }
+    }
+
+    @Test
+    fun `a formula-fed baby's main screen offers no breastfeeding, a breastfed one no bottle`() {
+        var feeding by mutableStateOf(Feeding.FORMULA)
+        compose.setContent {
+            BabyTrackerTheme { TodayContent(state.copy(baby = state.baby!!.copy(feeding = feeding)), actions) }
+        }
+        compose.onAllNodes(hasText("Breast", substring = true)).assertCountEquals(0)
+        compose
+            .onNode(
+                hasText("Bottle") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button),
+            ).assertExists()
+
+        feeding = Feeding.BREAST
+        compose.onAllNodes(hasText("Bottle", substring = true)).assertCountEquals(0)
+        compose
+            .onAllNodes(hasText("Breast", substring = true))
+            .fetchSemanticsNodes()
+            .isNotEmpty()
+            .let(::assertTrue)
+
+        // Not given: everything, as before.
+        feeding = Feeding.MIXED
+        compose
+            .onAllNodes(hasText("Bottle", substring = true))
+            .fetchSemanticsNodes()
+            .isNotEmpty()
+            .let(::assertTrue)
+        compose
+            .onAllNodes(hasText("Breast", substring = true))
+            .fetchSemanticsNodes()
+            .isNotEmpty()
+            .let(::assertTrue)
+    }
+
+    @Test
+    fun `what the main screen leaves out is first under More`() {
+        val opened = mutableListOf<EventType>()
+        compose.setContent {
+            BabyTrackerTheme {
+                OtherRecordsSheet(
+                    onType = { opened += it },
+                    onDismiss = {},
+                    hiddenFeeding = listOf(EventType.BREASTFEED),
+                )
+            }
+        }
+        compose.onNodeWithText("Breastfeeding").performClick()
+        assertEquals(listOf(EventType.BREASTFEED), opened)
     }
 
     @Test

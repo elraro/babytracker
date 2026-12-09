@@ -468,6 +468,11 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="action_open_android_settings">Abrir los ajustes de Android</string>
 
     <!-- Percentiles de crecimiento (estándares de la OMS) -->
+    <string name="field_feeding">Alimentación</string>
+    <string name="feeding_breast">Materna</string>
+    <string name="feeding_mixed">Mixta</string>
+    <string name="feeding_formula">Artificial</string>
+    <string name="field_feeding_note">Solo cambia lo que ofrece la pantalla principal: cualquier registro sigue en «Más…»</string>
     <string name="field_sex">Sexo</string>
     <string name="field_sex_note">Solo se usa para comparar el crecimiento con los estándares de la OMS, que son distintos para niñas y niños.</string>
     <string name="sex_unset">Sin indicar</string>

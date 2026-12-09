@@ -456,6 +456,11 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="action_open_android_settings">Open Android settings</string>
 
     <!-- Growth percentiles (WHO standards) -->
+    <string name="field_feeding">Feeding</string>
+    <string name="feeding_breast">Breast milk</string>
+    <string name="feeding_mixed">Mixed</string>
+    <string name="feeding_formula">Formula</string>
+    <string name="field_feeding_note">Only changes what the main screen offers: every kind of record stays under “More…”</string>
     <string name="field_sex">Sex</string>
     <string name="field_sex_note">Only used to compare growth with the WHO standards, which differ for girls and boys.</string>
     <string name="sex_unset">Not given</string>

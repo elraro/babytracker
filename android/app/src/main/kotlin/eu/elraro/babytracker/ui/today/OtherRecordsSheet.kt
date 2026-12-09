@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Straighten
@@ -54,6 +55,7 @@ val EventType.icon: ImageVector
             EventType.VACCINE -> Icons.Outlined.Vaccines
             EventType.MEASUREMENT -> Icons.Outlined.Straighten
             EventType.BREASTFEED -> Icons.Outlined.ChildCare
+            EventType.BOTTLE -> Icons.Outlined.LocalDrink
             else -> Icons.AutoMirrored.Outlined.Notes
         }
 
@@ -62,6 +64,8 @@ val EventType.icon: ImageVector
 fun OtherRecordsSheet(
     onType: (EventType) -> Unit,
     onDismiss: () -> Unit,
+    /** Feeding records the main screen leaves out for this baby, listed first. */
+    hiddenFeeding: List<EventType> = emptyList(),
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -74,7 +78,7 @@ fun OtherRecordsSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.other_records_title), style = MaterialTheme.typography.headlineSmall)
-            OtherRecordTypes.forEach { type ->
+            (hiddenFeeding + OtherRecordTypes).forEach { type ->
                 FilledTonalButton(
                     onClick = { onType(type) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),

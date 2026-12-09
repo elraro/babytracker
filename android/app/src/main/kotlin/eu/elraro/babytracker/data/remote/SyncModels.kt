@@ -58,6 +58,7 @@ data class RemoteBaby(
     @SerialName("date_of_birth") val dateOfBirth: String,
     val sex: String? = null,
     val notes: String? = null,
+    val feeding: String? = null,
     val version: Int,
     @SerialName("deleted_at") val deletedAt: String? = null,
 )

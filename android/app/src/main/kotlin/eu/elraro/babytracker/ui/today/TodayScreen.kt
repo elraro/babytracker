@@ -65,6 +65,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.data.sync.SyncStatus
+import eu.elraro.babytracker.domain.Baby
 import eu.elraro.babytracker.domain.BreastSide
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.EventType
@@ -184,10 +185,12 @@ fun TodayScreen(
         QuickSheet.OTHER ->
             OtherRecordsSheet(
                 onType = {
-                    sheet = QuickSheet.NONE
-                    viewModel.openNew(it)
+                    // A bottle from here still gets the quick amounts.
+                    sheet = if (it == EventType.BOTTLE) QuickSheet.BOTTLE else QuickSheet.NONE
+                    if (it != EventType.BOTTLE) viewModel.openNew(it)
                 },
                 onDismiss = { sheet = QuickSheet.NONE },
+                hiddenFeeding = state.baby.hiddenFeeding(),
             )
     }
     state.editor?.let { editor ->
@@ -326,8 +329,14 @@ fun TodayContent(
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
                 SyncNotice(state.sync)
-                FeedCard(state.lastBottle, formatters, today, actions.onAddBottle)
-                BreastfeedCard(state.openBreastfeed, state.lastBreastfeed, formatters, today, actions.breastfeed)
+                val baby = state.baby
+                if (baby == null || baby.showsBottle) {
+                    FeedCard(state.lastBottle, formatters, today, actions.onAddBottle)
+                }
+                // An open breastfeed is always shown, so it can be ended.
+                if (baby == null || baby.showsBreastfeed || state.openBreastfeed != null) {
+                    BreastfeedCard(state.openBreastfeed, state.lastBreastfeed, formatters, today, actions.breastfeed)
+                }
                 DiaperCard(state.lastDiaper, formatters, today, actions.onAddDiaper)
                 SleepCard(state, formatters, today, actions)
                 NextSleepCard(state.nextSleep, formatters, today)
@@ -347,7 +356,7 @@ fun TodayContent(
         }
         item(key = "day") {
             DayHeader(state.day, state.isToday, formatters, actions.onPreviousDay, actions.onNextDay)
-            FilterRow(state.filter, actions.onFilter)
+            FilterRow(state.filter, state.baby.hiddenFeeding(), actions.onFilter)
         }
         if (state.rows.isEmpty()) {
             item(key = "empty") {
@@ -607,6 +616,7 @@ private fun DayHeader(
 @Composable
 private fun FilterRow(
     selected: EventType?,
+    hidden: List<EventType>,
     onSelect: (EventType?) -> Unit,
 ) {
     val options =
@@ -616,7 +626,8 @@ private fun FilterRow(
             EventType.BREASTFEED to R.string.filter_breastfeed,
             EventType.DIAPER to R.string.filter_diapers,
             EventType.SLEEP to R.string.filter_sleep,
-        )
+            // A filter in use keeps its chip, so it can be cleared.
+        ).filter { (type, _) -> type !in hidden || type == selected }
     Row(
         modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -726,3 +737,10 @@ private fun measurementText(
     for (next in parts.drop(1)) text = stringResource(R.string.value_two_parts, text, next)
     return text
 }
+
+/** The feeding records this baby's main screen leaves out (see [Baby.feeding]). */
+private fun Baby?.hiddenFeeding(): List<EventType> =
+    listOfNotNull(
+        EventType.BOTTLE.takeIf { this?.showsBottle == false },
+        EventType.BREASTFEED.takeIf { this?.showsBreastfeed == false },
+    )

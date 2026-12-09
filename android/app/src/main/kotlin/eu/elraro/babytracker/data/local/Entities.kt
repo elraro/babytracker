@@ -27,6 +27,8 @@ data class BabyEntity(
     val notes: String?,
     val version: Int,
     @ColumnInfo(name = "deleted_at") val deletedAt: Long?,
+    /** breast | mixed | formula, or null when not given (Room version 3). */
+    val feeding: String? = null,
 )
 
 @Entity(

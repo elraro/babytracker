@@ -5,16 +5,16 @@ SELECT * FROM babies WHERE id = $1 AND family_id = $2;
 SELECT * FROM babies WHERE id = $1 AND family_id = $2 FOR UPDATE;
 
 -- name: InsertBaby :execrows
-INSERT INTO babies (id, family_id, name, date_of_birth, sex, notes, seq,
+INSERT INTO babies (id, family_id, name, date_of_birth, sex, notes, feeding, seq,
                     created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $8, $9)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $9, $10)
 ON CONFLICT (id) DO NOTHING;
 
 -- name: UpdateBaby :exec
 UPDATE babies
-SET name = $3, date_of_birth = $4, sex = $5, notes = $6, deleted_at = $7,
-    seq = $8, version = version + 1, updated_at = now(),
-    updated_by_user_id = $9, updated_by_device_id = $10
+SET name = $3, date_of_birth = $4, sex = $5, notes = $6, feeding = $7, deleted_at = $8,
+    seq = $9, version = version + 1, updated_at = now(),
+    updated_by_user_id = $10, updated_by_device_id = $11
 WHERE id = $1 AND family_id = $2;
 
 -- name: ListBabies :many

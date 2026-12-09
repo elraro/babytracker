@@ -246,6 +246,8 @@ func patchBaby(b *store.Baby, fields map[string]json.RawMessage) map[string]stri
 			setOptional(&b.Sex, raw, key, errs)
 		case "notes":
 			setOptional(&b.Notes, raw, key, errs)
+		case "feeding":
+			setOptional(&b.Feeding, raw, key, errs)
 		default:
 			errs[key] = "not_writable"
 		}
@@ -269,6 +271,7 @@ func validateBaby(b *store.Baby) map[string]string {
 		errs["date_of_birth"] = "out_of_range"
 	}
 	checkEnum(errs, "sex", b.Sex, "female", "male")
+	checkEnum(errs, "feeding", b.Feeding, "breast", "mixed", "formula")
 	return errs
 }
 

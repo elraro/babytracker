@@ -15,6 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import eu.elraro.babytracker.data.local.AppDatabase
 import eu.elraro.babytracker.data.local.MIGRATION_1_2
+import eu.elraro.babytracker.data.local.MIGRATION_2_3
 import eu.elraro.babytracker.data.remote.AccessTokenInterceptor
 import eu.elraro.babytracker.data.remote.AccountApi
 import eu.elraro.babytracker.data.remote.AiApi
@@ -88,7 +89,7 @@ object AppModule {
     ): AppDatabase =
         Room
             .databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides

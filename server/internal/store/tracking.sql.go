@@ -39,7 +39,7 @@ func (q *Queries) GetAppliedMutation(ctx context.Context, arg GetAppliedMutation
 }
 
 const getBaby = `-- name: GetBaby :one
-SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM babies WHERE id = $1 AND family_id = $2
+SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, feeding FROM babies WHERE id = $1 AND family_id = $2
 `
 
 type GetBabyParams struct {
@@ -66,12 +66,13 @@ func (q *Queries) GetBaby(ctx context.Context, arg GetBabyParams) (Baby, error) 
 		&i.CreatedByDeviceID,
 		&i.UpdatedByUserID,
 		&i.UpdatedByDeviceID,
+		&i.Feeding,
 	)
 	return i, err
 }
 
 const getBabyForUpdate = `-- name: GetBabyForUpdate :one
-SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM babies WHERE id = $1 AND family_id = $2 FOR UPDATE
+SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, feeding FROM babies WHERE id = $1 AND family_id = $2 FOR UPDATE
 `
 
 type GetBabyForUpdateParams struct {
@@ -98,6 +99,7 @@ func (q *Queries) GetBabyForUpdate(ctx context.Context, arg GetBabyForUpdatePara
 		&i.CreatedByDeviceID,
 		&i.UpdatedByUserID,
 		&i.UpdatedByDeviceID,
+		&i.Feeding,
 	)
 	return i, err
 }
@@ -223,9 +225,9 @@ func (q *Queries) InsertAppliedMutation(ctx context.Context, arg InsertAppliedMu
 }
 
 const insertBaby = `-- name: InsertBaby :execrows
-INSERT INTO babies (id, family_id, name, date_of_birth, sex, notes, seq,
+INSERT INTO babies (id, family_id, name, date_of_birth, sex, notes, feeding, seq,
                     created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $8, $9)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $9, $10)
 ON CONFLICT (id) DO NOTHING
 `
 
@@ -236,6 +238,7 @@ type InsertBabyParams struct {
 	DateOfBirth       time.Time
 	Sex               *string
 	Notes             *string
+	Feeding           *string
 	Seq               int64
 	CreatedByUserID   uuid.UUID
 	CreatedByDeviceID uuid.UUID
@@ -249,6 +252,7 @@ func (q *Queries) InsertBaby(ctx context.Context, arg InsertBabyParams) (int64, 
 		arg.DateOfBirth,
 		arg.Sex,
 		arg.Notes,
+		arg.Feeding,
 		arg.Seq,
 		arg.CreatedByUserID,
 		arg.CreatedByDeviceID,
@@ -327,7 +331,7 @@ func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) (int64
 }
 
 const listBabies = `-- name: ListBabies :many
-SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM babies WHERE family_id = $1 AND deleted_at IS NULL ORDER BY date_of_birth, id
+SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, feeding FROM babies WHERE family_id = $1 AND deleted_at IS NULL ORDER BY date_of_birth, id
 `
 
 func (q *Queries) ListBabies(ctx context.Context, familyID uuid.UUID) ([]Baby, error) {
@@ -355,6 +359,7 @@ func (q *Queries) ListBabies(ctx context.Context, familyID uuid.UUID) ([]Baby, e
 			&i.CreatedByDeviceID,
 			&i.UpdatedByUserID,
 			&i.UpdatedByDeviceID,
+			&i.Feeding,
 		); err != nil {
 			return nil, err
 		}
@@ -367,7 +372,7 @@ func (q *Queries) ListBabies(ctx context.Context, familyID uuid.UUID) ([]Baby, e
 }
 
 const listBabyChanges = `-- name: ListBabyChanges :many
-SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id FROM babies WHERE family_id = $1 AND seq > $2 ORDER BY seq LIMIT $3
+SELECT id, family_id, name, date_of_birth, sex, notes, seq, version, created_at, updated_at, deleted_at, created_by_user_id, created_by_device_id, updated_by_user_id, updated_by_device_id, feeding FROM babies WHERE family_id = $1 AND seq > $2 ORDER BY seq LIMIT $3
 `
 
 type ListBabyChangesParams struct {
@@ -401,6 +406,7 @@ func (q *Queries) ListBabyChanges(ctx context.Context, arg ListBabyChangesParams
 			&i.CreatedByDeviceID,
 			&i.UpdatedByUserID,
 			&i.UpdatedByDeviceID,
+			&i.Feeding,
 		); err != nil {
 			return nil, err
 		}
@@ -633,9 +639,9 @@ func (q *Queries) ListEventsTouching(ctx context.Context, arg ListEventsTouching
 
 const updateBaby = `-- name: UpdateBaby :exec
 UPDATE babies
-SET name = $3, date_of_birth = $4, sex = $5, notes = $6, deleted_at = $7,
-    seq = $8, version = version + 1, updated_at = now(),
-    updated_by_user_id = $9, updated_by_device_id = $10
+SET name = $3, date_of_birth = $4, sex = $5, notes = $6, feeding = $7, deleted_at = $8,
+    seq = $9, version = version + 1, updated_at = now(),
+    updated_by_user_id = $10, updated_by_device_id = $11
 WHERE id = $1 AND family_id = $2
 `
 
@@ -646,6 +652,7 @@ type UpdateBabyParams struct {
 	DateOfBirth       time.Time
 	Sex               *string
 	Notes             *string
+	Feeding           *string
 	DeletedAt         *time.Time
 	Seq               int64
 	UpdatedByUserID   uuid.UUID
@@ -660,6 +667,7 @@ func (q *Queries) UpdateBaby(ctx context.Context, arg UpdateBabyParams) error {
 		arg.DateOfBirth,
 		arg.Sex,
 		arg.Notes,
+		arg.Feeding,
 		arg.DeletedAt,
 		arg.Seq,
 		arg.UpdatedByUserID,

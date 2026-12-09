@@ -1,6 +1,6 @@
 # Database
 
-> **Status: APPROVED 2026-10-08.** Implemented in `server/migrations/00001_init.sql`,
+> **Status: APPROVED 2026-10-08.** Implemented in `server/migrations/` (00001_init.sql and later files),
 > which is authoritative for exact column definitions.
 
 PostgreSQL 17. All instants are `timestamptz` (stored UTC). All primary keys are
@@ -111,6 +111,9 @@ CREATE TABLE babies (
   date_of_birth  date        NOT NULL,
   sex            text        CHECK (sex IN ('female','male')),   -- optional; only for future percentiles
   notes          text        CHECK (length(notes) <= 4000),
+  -- How the baby is fed (migration 00004): which feeding actions the app shows on its main
+  -- screen. NULL = not given, treated as 'mixed'. Records of any kind stay allowed.
+  feeding        text        CHECK (feeding IN ('breast','mixed','formula')),
   -- sync columns (§2)
   seq bigint NOT NULL, version int NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),

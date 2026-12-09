@@ -24,3 +24,17 @@ val MIGRATION_1_2 =
             db.execSQL("UPDATE sync_state SET cursor = NULL")
         }
     }
+
+/**
+ * Version 3: how each baby is fed (server migration 00004). A version 2 app may already hold
+ * a baby whose feeding another phone set, without that field; babies are marked as never seen
+ * and the cursor is cleared, so the next pull stores them again, complete (as in version 2).
+ */
+val MIGRATION_2_3 =
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE babies ADD COLUMN feeding TEXT")
+            db.execSQL("UPDATE babies SET version = 0")
+            db.execSQL("UPDATE sync_state SET cursor = NULL")
+        }
+    }

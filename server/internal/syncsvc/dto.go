@@ -37,6 +37,7 @@ type BabyDTO struct {
 	DateOfBirth string     `json:"date_of_birth"`
 	Sex         *string    `json:"sex"`
 	Notes       *string    `json:"notes"`
+	Feeding     *string    `json:"feeding"`
 	Version     int32      `json:"version"`
 	Seq         int64      `json:"seq"`
 	CreatedAt   time.Time  `json:"created_at"`
@@ -47,6 +48,7 @@ type BabyDTO struct {
 func BabyFrom(b store.Baby) BabyDTO {
 	return BabyDTO{
 		ID: b.ID, Name: b.Name, DateOfBirth: b.DateOfBirth.Format(dateLayout), Sex: b.Sex, Notes: b.Notes,
+		Feeding: b.Feeding,
 		Version: b.Version, Seq: b.Seq,
 		CreatedAt: b.CreatedAt.UTC(), UpdatedAt: b.UpdatedAt.UTC(), DeletedAt: utcPtr(b.DeletedAt),
 	}

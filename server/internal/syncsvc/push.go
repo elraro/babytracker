@@ -277,7 +277,7 @@ func (s *Service) applyBaby(ctx context.Context, q *store.Queries, actor auth.Cl
 		}
 		rows, err := q.InsertBaby(ctx, store.InsertBabyParams{
 			ID: next.ID, FamilyID: next.FamilyID, Name: next.Name, DateOfBirth: next.DateOfBirth,
-			Sex: next.Sex, Notes: next.Notes, Seq: seq,
+			Sex: next.Sex, Notes: next.Notes, Feeding: next.Feeding, Seq: seq,
 			CreatedByUserID: actor.UserID, CreatedByDeviceID: actor.DeviceID,
 		})
 		if err != nil {
@@ -313,7 +313,7 @@ func (s *Service) applyBaby(ctx context.Context, q *store.Queries, actor auth.Cl
 		}
 		err := q.UpdateBaby(ctx, store.UpdateBabyParams{
 			ID: next.ID, FamilyID: next.FamilyID, Name: next.Name, DateOfBirth: next.DateOfBirth,
-			Sex: next.Sex, Notes: next.Notes, DeletedAt: next.DeletedAt, Seq: seq,
+			Sex: next.Sex, Notes: next.Notes, Feeding: next.Feeding, DeletedAt: next.DeletedAt, Seq: seq,
 			UpdatedByUserID: actor.UserID, UpdatedByDeviceID: actor.DeviceID,
 		})
 		if err != nil {

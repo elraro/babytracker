@@ -120,6 +120,8 @@ func TestValidateBaby(t *testing.T) {
 		{"bad date", map[string]any{"name": "Vera", "date_of_birth": "01/07/2026"}, map[string]string{"date_of_birth": "invalid"}},
 		{"impossible date", map[string]any{"name": "Vera", "date_of_birth": "2026-02-30"}, map[string]string{"date_of_birth": "invalid"}},
 		{"bad sex", map[string]any{"name": "Vera", "date_of_birth": "2026-07-01", "sex": "x"}, map[string]string{"sex": "invalid"}},
+		{"formula only", map[string]any{"name": "Vera", "date_of_birth": "2026-07-01", "feeding": "formula"}, nil},
+		{"bad feeding", map[string]any{"name": "Vera", "date_of_birth": "2026-07-01", "feeding": "milk"}, map[string]string{"feeding": "invalid"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
