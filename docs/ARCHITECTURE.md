@@ -62,6 +62,8 @@ Family 1 ──< User >── Device
   CLI command; additional parents join through a single-use invite code
   (see [API.md](API.md) §2).
 - No analytics SDKs, no crash-reporting SDKs, no push provider (FCM) in v1.
+- The phone talks only to the family's server, with one opt-in exception: the update check
+  (§5 *Update check*, D13), which asks GitHub for the latest release and sends nothing else.
 
 ## 4. Backend
 
@@ -223,6 +225,21 @@ is on, the recent-apps preview is hidden (Android 13+). By decision, the widget,
 Settings tile and the notifications are not affected. Nothing is encrypted by it: it keeps
 the screens from casual eyes, it does not protect the data on the phone.
 
+### Update check
+
+Settings → Updates → *Tell me about new versions*, off by default and per phone
+(`UpdateStore`). When on, a WorkManager job (`UpdateWorker`, daily, needs a connection) asks
+`https://api.github.com/repos/<UPDATE_REPOSITORY>/releases/latest` with its own HTTP client:
+no token, no cookie, no family data, a generic User-Agent; GitHub sees the phone's address.
+Only a version-shaped `tag_name` (`v1.2.3`) is used; the link the app opens is built from
+it, never taken from the response. A newer version than `BuildConfig.VERSION_NAME` posts one
+low-importance notification per release (channel *New versions*) and shows a line in
+Settings. The app never downloads or installs anything itself: the user opens the release
+page and installs the APK. Turning the check off cancels the jobs.
+
+Releases come from CI: pushing a tag `vX.Y.Z` builds the signed APK with
+`versionName = X.Y.Z` and publishes it as a GitHub Release with its SHA-256 (§11).
+
 ### Outside the app (`surfaces/`)
 
 Everything here reads Room through `SurfaceSource` (the first baby, as on Today) and writes
@@ -377,6 +394,7 @@ for the record.
 | D10 | Server URL | Entered on the login screen (self-hosted), with a build-time default. | Compiled in only. |
 | D11 | Notifications | The spec lists them under localization but defines none. **Local only**, each off by default and chosen per phone: sleep in progress, bottle reminder, next-sleep window, daily medicine reminders (§5 *Outside the app*). No push service. | Push from the server (needs FCM; rejected by §12 of AGENTS.md). |
 | D12 | Realtime between phones | 30 s foreground polling, no FCM. | Server-sent events later if polling feels slow. |
+| D13 | Telling parents about a new app version (approved 2026-12-08) | CI publishes signed APKs as GitHub Releases on version tags; the app has an **opt-in**, per-phone daily check against the GitHub releases API and only links to the release page. | No check (parents watch the repository), or an F-Droid repository. |
 
 ## 11. Build variants (Android)
 
@@ -393,7 +411,8 @@ the maintainer, with a copy in the repository's Actions secrets `ANDROID_KEYSTOR
 the runner's temporary directory, builds with `BT_SIGNING_STORE_FILE`,
 `BT_SIGNING_STORE_PASSWORD`, `BT_SIGNING_KEY_ALIAS`, `BT_SIGNING_KEY_PASSWORD` and
 `BT_VERSION_CODE` (the run number, so every build installs over the previous one), checks the
-signature and deletes the key. Without those variables `assembleRelease` is unsigned. Losing
+signature and deletes the key. On a tag `vX.Y.Z` it also passes `BT_VERSION_NAME=X.Y.Z` and a
+second job publishes the APK as a GitHub Release, with its SHA-256 in the notes. Without those variables `assembleRelease` is unsigned. Losing
 the key means the installed app can no longer be updated: it has to be uninstalled, with its
 local data, and installed again.
 
@@ -409,6 +428,8 @@ local data, and installed again.
   exercised through the `staging` variant. Not yet installed on a phone.
 - **App lock and night colours** are tested in unit tests (lock timing, stored choices,
   palette rendered on a bitmap); the system's biometric dialog has not been shown on a phone.
+- **Update check and releases**: the check is tested against a local fake of the GitHub
+  API; the release job has not run yet (no tag has been pushed).
 - **One baby in the UI**: the data model, API and sync handle several babies; the app
   shows the first one and has no switcher or "add another baby".
 - **Overlapping sleep from two phones** is flagged and merged when a parent asks (SYNC.md §7), never automatically.

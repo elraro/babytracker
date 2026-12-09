@@ -611,4 +611,16 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="settings_app_lock">Bloquear con huella o bloqueo de pantalla</string>
     <string name="settings_app_lock_detail">Al abrir la app y al volver a ella pasado un minuto. El widget, el mosaico y las notificaciones siguen mostrando lo mismo que ahora.</string>
     <string name="settings_app_lock_unavailable">Configura un bloqueo de pantalla en Android para usarlo.</string>
+
+    <!-- Actualizaciones -->
+    <string name="settings_updates">Actualizaciones</string>
+    <string name="settings_update_check">Avisarme de versiones nuevas</string>
+    <string name="settings_update_check_detail">Una vez al día pregunta a GitHub por la última versión publicada. GitHub ve la dirección de internet del móvil; no se envía nada más.</string>
+    <string name="settings_version_installed">Versión instalada: %1$s</string>
+    <string name="update_available_title">Está disponible la versión %1$s</string>
+    <string name="update_available_text">Toca para abrir su página y descargarla.</string>
+    <string name="action_open_release">Abrir la versión</string>
+    <string name="action_check_now">Comprobar ahora</string>
+    <string name="channel_updates">Versiones nuevas</string>
+    <string name="channel_updates_description">Cuando se publica una versión nueva de la app, si activaste la comprobación.</string>
 </resources>

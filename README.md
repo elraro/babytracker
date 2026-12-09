@@ -95,7 +95,10 @@ as failed. The CI publishes the server image on every push to `main`:
 docker compose pull && docker compose up -d     # migrations run when the API starts
 ```
 
-Then install the new app on both phones. A phone still on the old app keeps working; it
+Then install the new app on both phones. To publish one, push a version tag
+(`git tag v0.2.0 && git push origin v0.2.0`): CI builds the signed APK and attaches it to a
+GitHub Release with its SHA-256. In the app, Settings → Updates → *Tell me about new
+versions* (off by default) checks once a day and notifies when there is a newer one. A phone still on the old app keeps working; it
 hides records it does not understand and shows them once it is updated.
 
 ### Backups

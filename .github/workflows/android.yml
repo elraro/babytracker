@@ -1,7 +1,8 @@
 name: Android build
 
 # Builds the release APK, signed with the release key held in the repository's Actions
-# secrets, and keeps it as a workflow artifact. The key never enters the repository: it is
+# secrets, and keeps it as a workflow artifact. A version tag (v1.2.3) also publishes it as
+# a GitHub Release, which the app's optional update check looks at. The key never enters the repository: it is
 # decoded into the runner's temporary directory for the build (docs/ARCHITECTURE.md §12).
 # Secrets are not given to pull requests from forks, so their builds fail at the first step.
 on:
@@ -62,6 +63,8 @@ jobs:
       - name: Build the signed release APK
         env:
           BT_VERSION_CODE: ${{ github.run_number }}
+          # v1.2.3 → 1.2.3 on tags; other builds keep the version in build.gradle.kts.
+          BT_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           BT_SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
           BT_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           BT_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -83,3 +86,27 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    # Only for version tags, after the signed build above succeeded.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: babytracker-release-${{ github.run_number }}
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          apk="babytracker-$version.apk"
+          mv app-release.apk "$apk"
+          sum=$(sha256sum "$apk" | cut -d' ' -f1)
+          printf 'Signed APK for Android 8.0 or newer.\n\nSHA-256 of %s:\n`%s`\n' "$apk" "$sum" > notes.md
+          gh release create "$TAG" "$apk" --repo "$GITHUB_REPOSITORY" --title "Baby Tracker $version" --notes-file notes.md

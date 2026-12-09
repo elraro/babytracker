@@ -19,7 +19,10 @@ android {
         targetSdk = 36
         // CI passes its run number so that each build installs over the previous one.
         versionCode = providers.environmentVariable("BT_VERSION_CODE").orNull?.toInt() ?: 1
-        versionName = "0.1.0"
+        // CI passes the tag's version (v1.2.3 → 1.2.3) when it builds a release.
+        versionName = providers.environmentVariable("BT_VERSION_NAME").orNull?.takeIf { it.isNotBlank() } ?: "0.1.0"
+        // Where the optional update check looks for published releases (a fork changes this).
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"elraro/babytracker\"")
         // Languages the app is translated into; keeps library strings in other languages out.
         androidResources.localeFilters += listOf("en", "es")
     }

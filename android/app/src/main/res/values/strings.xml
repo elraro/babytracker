@@ -596,4 +596,16 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="settings_app_lock">Lock with fingerprint or screen lock</string>
     <string name="settings_app_lock_detail">When opening the app, and when coming back to it after a minute. The widget, the tile and the notifications still show what they show now.</string>
     <string name="settings_app_lock_unavailable">Set up a screen lock in Android to use this.</string>
+
+    <!-- Updates -->
+    <string name="settings_updates">Updates</string>
+    <string name="settings_update_check">Tell me about new versions</string>
+    <string name="settings_update_check_detail">Once a day, asks GitHub for the latest published version. GitHub sees this phone\'s internet address; nothing else is sent.</string>
+    <string name="settings_version_installed">Installed version: %1$s</string>
+    <string name="update_available_title">Version %1$s is available</string>
+    <string name="update_available_text">Tap to open its page and download it.</string>
+    <string name="action_open_release">Open the release</string>
+    <string name="action_check_now">Check now</string>
+    <string name="channel_updates">New versions</string>
+    <string name="channel_updates_description">When a newer version of the app is published, if you turned the check on.</string>
 </resources>

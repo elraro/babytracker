@@ -19,6 +19,8 @@ import eu.elraro.babytracker.R
 object Notifications {
     const val CHANNEL_SLEEP = "sleep"
     const val CHANNEL_REMINDERS = "reminders"
+    const val CHANNEL_UPDATES = "updates"
+    const val ID_UPDATE = 20
     const val ID_SLEEP = 1
     const val ID_BOTTLE_REMINDER = 2
     const val ID_SLEEP_REMINDER = 3
@@ -43,6 +45,13 @@ object Notifications {
                 context.getString(R.string.channel_reminders),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = context.getString(R.string.channel_reminders_description) },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_UPDATES,
+                context.getString(R.string.channel_updates),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply { description = context.getString(R.string.channel_updates_description) },
         )
     }
 
