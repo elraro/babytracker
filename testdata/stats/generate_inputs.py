@@ -145,6 +145,39 @@ def month():
     return events
 
 
+def breastfeeding():
+    """Fourteen days of breastfeeding with a bottle on some evenings. Sides follow each
+    other with gaps of 0–20 minutes, so some records join the previous feed and some do
+    not; a gap of exactly 15 minutes still joins. A feed crosses midnight, and one is
+    still going on at "now"."""
+    rng = random.Random(20261209)
+    events = []
+
+    def local(d, h, m=0):
+        return datetime(2026, 9, 25, tzinfo=MADRID) + timedelta(days=d, hours=h, minutes=m)
+
+    for d in range(14):
+        start = local(d, 6, rng.randint(0, 40))
+        while start < local(d, 23):
+            first = start + timedelta(minutes=0)
+            end = first + timedelta(minutes=rng.randint(6, 18))
+            events.append(event("breastfeed", utc(first), utc(end)))
+            if rng.random() < 0.7:
+                gap = rng.choice([0, 3, 15, 16, 20])
+                second = end + timedelta(minutes=gap)
+                events.append(event("breastfeed", utc(second), utc(second + timedelta(minutes=rng.randint(4, 12)))))
+            if d % 3 == 0 and start.hour >= 18 and rng.random() < 0.5:
+                events.append(event("bottle", utc(end + timedelta(minutes=30)), amount_ml=rng.choice([60, 90, 120])))
+            start += timedelta(minutes=rng.randint(150, 210))
+    # Across midnight: 23:50–00:05, then the other side at 00:08.
+    events.append(event("breastfeed", utc(local(5, 23, 50)), utc(local(6, 0, 5))))
+    events.append(event("breastfeed", utc(local(6, 0, 8)), utc(local(6, 0, 15))))
+    # Nothing after "now" (2026-10-08 13:10Z = 15:10 local), where a feed is going on.
+    events = [e for e in events if (e["ended_at"] or e["started_at"]) < "2026-10-08T12:50:00Z"]
+    events.append(event("breastfeed", "2026-10-08T13:00:00Z", None))
+    return sorted(events, key=lambda e: (e["started_at"], e["id"]))
+
+
 def main():
     write("empty", "Europe/Madrid", "2026-10-08", 7, "2026-10-08T12:00:00Z", [])
     write("basic_day", "Europe/Madrid", "2026-10-08", 1, "2026-10-08T20:00:00Z", basic_day())
@@ -156,6 +189,7 @@ def main():
         write(f"month_{days}d", "Europe/Madrid", "2026-10-08", days, "2026-10-08T13:10:00Z", events)
     # The same month seen from another reporting zone: every day boundary moves.
     write("month_14d_new_york", "America/New_York", "2026-10-07", 14, "2026-10-08T13:10:00Z", events)
+    write("breastfeeding_14d", "Europe/Madrid", "2026-10-08", 14, "2026-10-08T13:10:00Z", breastfeeding())
 
 
 if __name__ == "__main__":

@@ -91,8 +91,10 @@ class PediatricianReportTest {
             lines.filterIsInstance<ReportLine.Row>().single { it.label == context.getString(label) }.value
         // Seven complete days of 300 ml in two bottles; 8 October is still in progress.
         assertEquals("300 ml", row(R.string.report_ml_per_day))
-        assertEquals("2.0", row(R.string.report_bottles_per_day))
+        assertEquals("2.0", row(R.string.report_feeds_per_day))
         assertEquals("150 ml", row(R.string.report_ml_per_bottle))
+        // No breastfeed in the period: no breastfeeding rows.
+        assertFalse(lines.any { it is ReportLine.Row && it.label == context.getString(R.string.report_breast_per_day) })
         // No sleep was recorded: a gap, never a zero.
         assertEquals(context.getString(R.string.stats_not_enough), row(R.string.report_sleep_per_day))
         assertEquals("3 months, 7 days", row(R.string.report_age))

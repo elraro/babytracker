@@ -10,6 +10,9 @@ import kotlin.math.abs
 // Minimum sample sizes (docs/STATISTICS.md). Below them a metric is reported as null.
 private const val MIN_DAYS = 3
 private const val MIN_FEEDS = 5
+
+/** Breastfeeding records this close (seconds) after the previous one are the same feed. */
+private const val BREAST_JOIN_GAP_S = 15L * 60
 private const val MIN_NAPS = 5
 private const val MIN_WAKE_WINDOWS = 5
 private const val MIN_CORRELATION = 12
@@ -112,40 +115,102 @@ private class Computation(
     /** Hour of day where the event was recorded, so that travel does not smear time-of-day statistics. */
     private fun localHour(e: StatEvent): Int = e.startedAt.atZone(zoneOrNull(e.timezone) ?: zone).hour
 
-    private fun feeding(): Feeding {
-        val dayMl = IntArray(days.size)
-        val dayFeeds = IntArray(days.size)
-        val hourMl = IntArray(HOURS_PER_DAY)
-        val hourFeeds = IntArray(HOURS_PER_DAY)
-        val amounts = mutableListOf<Int>()
-        val intervals = mutableListOf<Int>()
-        var previous: Instant? = null
+    /** One feed: a bottle ([ml] set) or a breastfeeding session ([ml] null). */
+    private class Feed(
+        val start: Instant,
+        val hour: Int,
+        val ml: Int?,
+    ) {
+        var breastS = 0
+
+        /** False while a record of the session is still open. */
+        var ended = true
+    }
+
+    /**
+     * The bottles and the breastfeeding sessions, oldest first. A breastfeeding record joins
+     * the session of the records before it when it starts at most [BREAST_JOIN_GAP_S] after
+     * the latest of them ended (started, if still open): switching sides is one feed.
+     */
+    private fun feeds(): List<Feed> {
+        val out = mutableListOf<Feed>()
+        var session: Feed? = null
+        var sessionEnd = Instant.MIN
         for (e in events) {
-            val i = dayIndex(e.startedAt)
             val ml = e.amountMl
-            if (e.type == "bottle" && ml != null && i >= 0) {
-                dayMl[i] += ml
-                dayFeeds[i]++
-                amounts += ml
-                val hour = localHour(e)
-                hourFeeds[hour]++
-                hourMl[hour] += ml
-                previous?.let { intervals += (e.startedAt.epochSecond - it.epochSecond).toInt() }
-                previous = e.startedAt
+            if (e.type == "bottle" && ml != null) {
+                out += Feed(e.startedAt, localHour(e), ml)
+            } else if (e.type == "breastfeed") {
+                val end = e.endedAt ?: e.startedAt
+                var current = session
+                if (current == null || e.startedAt.isAfter(sessionEnd.plusSeconds(BREAST_JOIN_GAP_S))) {
+                    current = Feed(e.startedAt, localHour(e), null)
+                    out += current
+                    sessionEnd = end
+                }
+                val ended = e.endedAt
+                if (ended == null) {
+                    current.ended = false
+                } else {
+                    current.breastS += (ended.epochSecond - e.startedAt.epochSecond).toInt()
+                }
+                if (end.isAfter(sessionEnd)) sessionEnd = end
+                session = current
             }
         }
-        val counted = days.indices.filter { days[it].complete && dayFeeds[it] > 0 }
+        return out
+    }
+
+    private fun feeding(): Feeding {
+        val byDay = feeds().mapNotNull { f -> dayIndex(f.start).takeIf { it >= 0 }?.let { it to f } }
+        val all = byDay.map { it.second }
+        val perDay = byDay.groupBy({ it.first }, { it.second })
+        val daily = days.indices.map { feedingDay(days[it].date, perDay[it].orEmpty()) }
+        val complete = days.indices.filter { days[it].complete }.map { daily[it] }
         return Feeding(
-            todayMl = dayMl.last(),
-            todayFeeds = dayFeeds.last(),
-            totalMl = dayMl.sum(),
-            feeds = dayFeeds.sum(),
-            daily = days.indices.map { FeedingDay(days[it].date, dayMl[it], dayFeeds[it]) },
-            avgDailyMl = meanValue(counted.map { dayMl[it] }, MIN_DAYS),
-            feedsPerDayX10 = meanValue(counted.map { dayFeeds[it] * TENTHS }, MIN_DAYS),
-            amountMl = distribution(amounts, MIN_FEEDS),
-            intervalS = distribution(intervals, MIN_FEEDS),
-            byHour = (0 until HOURS_PER_DAY).map { FeedingHour(it, hourFeeds[it], hourMl[it]) },
+            todayMl = daily.last().totalMl,
+            todayFeeds = daily.last().feeds,
+            totalMl = daily.sumOf { it.totalMl },
+            feeds = all.size,
+            daily = daily,
+            avgDailyMl = meanValue(complete.filter { it.bottles > 0 }.map { it.totalMl }, MIN_DAYS),
+            feedsPerDayX10 = meanValue(complete.filter { it.feeds > 0 }.map { it.feeds * TENTHS }, MIN_DAYS),
+            amountMl = distribution(all.mapNotNull { it.ml }, MIN_FEEDS),
+            intervalS =
+                distribution(
+                    all.zipWithNext {
+                        a,
+                        b,
+                        ->
+                        (b.start.epochSecond - a.start.epochSecond).toInt()
+                    },
+                    MIN_FEEDS,
+                ),
+            byHour =
+                (0 until HOURS_PER_DAY).map { h ->
+                    val inHour = all.filter { it.hour == h }
+                    FeedingHour(h, inHour.size, inHour.sumOf { it.ml ?: 0 })
+                },
+            bottles = daily.sumOf { it.bottles },
+            breastfeeds = daily.sumOf { it.breastfeeds },
+            breastS = daily.sumOf { it.breastS },
+            avgDailyBreastS = meanValue(complete.filter { it.breastfeeds > 0 }.map { it.breastS }, MIN_DAYS),
+            breastfeedS = distribution(all.filter { it.ml == null && it.ended }.map { it.breastS }, MIN_FEEDS),
+        )
+    }
+
+    private fun feedingDay(
+        date: String,
+        feeds: List<Feed>,
+    ): FeedingDay {
+        val breast = feeds.filter { it.ml == null }
+        return FeedingDay(
+            date = date,
+            totalMl = feeds.sumOf { it.ml ?: 0 },
+            feeds = feeds.size,
+            bottles = feeds.size - breast.size,
+            breastfeeds = breast.size,
+            breastS = breast.sumOf { it.breastS },
         )
     }
 
@@ -318,6 +383,17 @@ private class Computation(
         fun slept(get: (SleepDay) -> Int): (Int) -> Int? = { i -> if (sleep[i].totalS > 0) get(sleep[i]) else null }
 
         fun fed(get: (FeedingDay) -> Int): (Int) -> Int? = { i -> if (feeding[i].feeds > 0) get(feeding[i]) else null }
+
+        fun bottled(get: (FeedingDay) -> Int): (Int) -> Int? =
+            { i ->
+                if (feeding[i].bottles >
+                    0
+                ) {
+                    get(feeding[i])
+                } else {
+                    null
+                }
+            }
         return Trends(
             half,
             listOf(
@@ -326,9 +402,9 @@ private class Computation(
                 trend("day_sleep_s", slept { it.dayS }),
                 trend("naps_per_day", slept { it.naps }),
                 trend("wake_window_median_s") { i -> windows[i].takeIf { it.isNotEmpty() }?.let(::median) },
-                trend("daily_intake_ml", fed { it.totalMl }),
+                trend("daily_intake_ml", bottled { it.totalMl }),
                 trend("feeds_per_day", fed { it.feeds }),
-                trend("ml_per_feed", fed { meanOf(it.totalMl, it.feeds) }),
+                trend("ml_per_feed", bottled { meanOf(it.totalMl, it.bottles) }),
             ),
         )
     }
@@ -389,7 +465,7 @@ private class Computation(
                 naps.filter { it.dayIndex in period }.map { it.duration }
             },
             change("daily_intake_avg_ml", MIN_DAYS, ::meanHalfUp) { period ->
-                period.filter { days[it].complete && feeding.daily[it].feeds > 0 }.map { feeding.daily[it].totalMl }
+                period.filter { days[it].complete && feeding.daily[it].bottles > 0 }.map { feeding.daily[it].totalMl }
             },
             change("daily_sleep_avg_s", MIN_DAYS, ::meanHalfUp) { period ->
                 period.filter { days[it].complete && sleep[it].totalS > 0 }.map { sleep[it].totalS }

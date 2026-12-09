@@ -134,7 +134,10 @@
     {
      "date": "2026-10-08",
      "total_ml": 200,
-     "feeds": 2
+     "feeds": 2,
+     "bottles": 2,
+     "breastfeeds": 0,
+     "breast_s": 0
     }
    ],
    "avg_daily_ml": {
@@ -284,7 +287,23 @@
      "feeds": 0,
      "total_ml": 0
     }
-   ]
+   ],
+   "bottles": 2,
+   "breastfeeds": 0,
+   "breast_s": 0,
+   "avg_daily_breast_s": {
+    "value": null,
+    "sample_size": 0
+   },
+   "breastfeed_s": {
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "min": null,
+    "max": null,
+    "mean": null,
+    "sample_size": 0
+   }
   },
   "diapers": {
    "today": {

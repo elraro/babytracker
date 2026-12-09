@@ -1,0 +1,2173 @@
+{
+ "input": {
+  "timezone": "Europe/Madrid",
+  "end": "2026-10-08",
+  "days": 14,
+  "now": "2026-10-08T13:10:00Z",
+  "events": [
+   {
+    "id": "e00607",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T04:18:00Z",
+    "ended_at": "2026-09-25T04:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00608",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T07:11:00Z",
+    "ended_at": "2026-09-25T07:23:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00609",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T10:15:00Z",
+    "ended_at": "2026-09-25T10:32:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00610",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T10:52:00Z",
+    "ended_at": "2026-09-25T11:01:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00611",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T13:28:00Z",
+    "ended_at": "2026-09-25T13:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00612",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T13:49:00Z",
+    "ended_at": "2026-09-25T13:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00613",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T16:44:00Z",
+    "ended_at": "2026-09-25T16:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00614",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T16:56:00Z",
+    "ended_at": "2026-09-25T17:02:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00615",
+    "type": "bottle",
+    "started_at": "2026-09-25T17:23:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 60,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00616",
+    "type": "breastfeed",
+    "started_at": "2026-09-25T20:01:00Z",
+    "ended_at": "2026-09-25T20:13:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00617",
+    "type": "bottle",
+    "started_at": "2026-09-25T20:43:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 120,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00618",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T04:25:00Z",
+    "ended_at": "2026-09-26T04:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00619",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T07:21:00Z",
+    "ended_at": "2026-09-26T07:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00620",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T10:18:00Z",
+    "ended_at": "2026-09-26T10:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00621",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T10:52:00Z",
+    "ended_at": "2026-09-26T10:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00622",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T13:45:00Z",
+    "ended_at": "2026-09-26T13:52:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00623",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T16:39:00Z",
+    "ended_at": "2026-09-26T16:49:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00624",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T17:09:00Z",
+    "ended_at": "2026-09-26T17:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00625",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T19:59:00Z",
+    "ended_at": "2026-09-26T20:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00626",
+    "type": "breastfeed",
+    "started_at": "2026-09-26T20:25:00Z",
+    "ended_at": "2026-09-26T20:32:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00627",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T04:21:00Z",
+    "ended_at": "2026-09-27T04:35:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00628",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T04:55:00Z",
+    "ended_at": "2026-09-27T05:00:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00629",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T07:09:00Z",
+    "ended_at": "2026-09-27T07:27:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00630",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T07:30:00Z",
+    "ended_at": "2026-09-27T07:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00631",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T10:38:00Z",
+    "ended_at": "2026-09-27T10:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00632",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T10:53:00Z",
+    "ended_at": "2026-09-27T11:00:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00633",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T13:24:00Z",
+    "ended_at": "2026-09-27T13:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00634",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T13:36:00Z",
+    "ended_at": "2026-09-27T13:42:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00635",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T16:16:00Z",
+    "ended_at": "2026-09-27T16:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00636",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T16:47:00Z",
+    "ended_at": "2026-09-27T16:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00637",
+    "type": "breastfeed",
+    "started_at": "2026-09-27T19:05:00Z",
+    "ended_at": "2026-09-27T19:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00638",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T04:37:00Z",
+    "ended_at": "2026-09-28T04:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00639",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T05:02:00Z",
+    "ended_at": "2026-09-28T05:14:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00640",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T07:27:00Z",
+    "ended_at": "2026-09-28T07:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00641",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T07:38:00Z",
+    "ended_at": "2026-09-28T07:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00642",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T10:04:00Z",
+    "ended_at": "2026-09-28T10:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00643",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T12:49:00Z",
+    "ended_at": "2026-09-28T12:58:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00644",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T12:58:00Z",
+    "ended_at": "2026-09-28T13:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00645",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T16:03:00Z",
+    "ended_at": "2026-09-28T16:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00646",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T16:31:00Z",
+    "ended_at": "2026-09-28T16:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00647",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T18:38:00Z",
+    "ended_at": "2026-09-28T18:48:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00648",
+    "type": "breastfeed",
+    "started_at": "2026-09-28T19:04:00Z",
+    "ended_at": "2026-09-28T19:08:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00649",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T04:16:00Z",
+    "ended_at": "2026-09-29T04:28:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00650",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T07:17:00Z",
+    "ended_at": "2026-09-29T07:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00651",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T10:02:00Z",
+    "ended_at": "2026-09-29T10:08:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00652",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T10:28:00Z",
+    "ended_at": "2026-09-29T10:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00653",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T12:39:00Z",
+    "ended_at": "2026-09-29T12:55:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00654",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T13:11:00Z",
+    "ended_at": "2026-09-29T13:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00655",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T15:43:00Z",
+    "ended_at": "2026-09-29T15:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00656",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T16:13:00Z",
+    "ended_at": "2026-09-29T16:21:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00657",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T19:05:00Z",
+    "ended_at": "2026-09-29T19:23:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00658",
+    "type": "breastfeed",
+    "started_at": "2026-09-29T19:23:00Z",
+    "ended_at": "2026-09-29T19:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00659",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T04:06:00Z",
+    "ended_at": "2026-09-30T04:14:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00660",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T04:34:00Z",
+    "ended_at": "2026-09-30T04:42:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00661",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T06:57:00Z",
+    "ended_at": "2026-09-30T07:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00662",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T10:12:00Z",
+    "ended_at": "2026-09-30T10:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00663",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T10:26:00Z",
+    "ended_at": "2026-09-30T10:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00664",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T13:09:00Z",
+    "ended_at": "2026-09-30T13:24:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00665",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T13:24:00Z",
+    "ended_at": "2026-09-30T13:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00666",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T16:28:00Z",
+    "ended_at": "2026-09-30T16:34:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00667",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T16:34:00Z",
+    "ended_at": "2026-09-30T16:45:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00668",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T19:29:00Z",
+    "ended_at": "2026-09-30T19:39:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00669",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T19:59:00Z",
+    "ended_at": "2026-09-30T20:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00757",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T21:50:00Z",
+    "ended_at": "2026-09-30T22:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00758",
+    "type": "breastfeed",
+    "started_at": "2026-09-30T22:08:00Z",
+    "ended_at": "2026-09-30T22:15:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00670",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T04:12:00Z",
+    "ended_at": "2026-10-01T04:28:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00671",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T07:05:00Z",
+    "ended_at": "2026-10-01T07:16:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00672",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T07:32:00Z",
+    "ended_at": "2026-10-01T07:38:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00673",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T09:49:00Z",
+    "ended_at": "2026-10-01T09:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00674",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T12:37:00Z",
+    "ended_at": "2026-10-01T12:55:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00675",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T13:11:00Z",
+    "ended_at": "2026-10-01T13:16:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00676",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T15:33:00Z",
+    "ended_at": "2026-10-01T15:48:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00677",
+    "type": "breastfeed",
+    "started_at": "2026-10-01T18:26:00Z",
+    "ended_at": "2026-10-01T18:40:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00678",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T04:23:00Z",
+    "ended_at": "2026-10-02T04:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00679",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T04:53:00Z",
+    "ended_at": "2026-10-02T04:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00680",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T06:57:00Z",
+    "ended_at": "2026-10-02T07:11:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00681",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T07:31:00Z",
+    "ended_at": "2026-10-02T07:35:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00682",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T09:50:00Z",
+    "ended_at": "2026-10-02T10:02:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00683",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T10:02:00Z",
+    "ended_at": "2026-10-02T10:12:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00684",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T12:58:00Z",
+    "ended_at": "2026-10-02T13:13:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00685",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T13:16:00Z",
+    "ended_at": "2026-10-02T13:27:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00686",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T16:08:00Z",
+    "ended_at": "2026-10-02T16:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00687",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T16:26:00Z",
+    "ended_at": "2026-10-02T16:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00688",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T19:33:00Z",
+    "ended_at": "2026-10-02T19:43:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00689",
+    "type": "breastfeed",
+    "started_at": "2026-10-02T19:59:00Z",
+    "ended_at": "2026-10-02T20:07:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00690",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T04:10:00Z",
+    "ended_at": "2026-10-03T04:22:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00691",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T07:12:00Z",
+    "ended_at": "2026-10-03T07:23:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00692",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T07:38:00Z",
+    "ended_at": "2026-10-03T07:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00693",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T09:52:00Z",
+    "ended_at": "2026-10-03T10:09:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00694",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T10:09:00Z",
+    "ended_at": "2026-10-03T10:16:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00695",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T12:44:00Z",
+    "ended_at": "2026-10-03T13:02:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00696",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T13:22:00Z",
+    "ended_at": "2026-10-03T13:33:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00697",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T16:03:00Z",
+    "ended_at": "2026-10-03T16:14:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00698",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T16:29:00Z",
+    "ended_at": "2026-10-03T16:33:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00699",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T18:54:00Z",
+    "ended_at": "2026-10-03T19:04:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00700",
+    "type": "breastfeed",
+    "started_at": "2026-10-03T19:19:00Z",
+    "ended_at": "2026-10-03T19:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00701",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T04:32:00Z",
+    "ended_at": "2026-10-04T04:48:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00702",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T07:21:00Z",
+    "ended_at": "2026-10-04T07:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00703",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T07:46:00Z",
+    "ended_at": "2026-10-04T07:50:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00704",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T09:57:00Z",
+    "ended_at": "2026-10-04T10:11:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00705",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T10:14:00Z",
+    "ended_at": "2026-10-04T10:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00706",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T12:43:00Z",
+    "ended_at": "2026-10-04T12:50:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00707",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T15:25:00Z",
+    "ended_at": "2026-10-04T15:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00708",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T15:53:00Z",
+    "ended_at": "2026-10-04T15:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00709",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T18:11:00Z",
+    "ended_at": "2026-10-04T18:29:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00710",
+    "type": "breastfeed",
+    "started_at": "2026-10-04T18:49:00Z",
+    "ended_at": "2026-10-04T19:00:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00711",
+    "type": "bottle",
+    "started_at": "2026-10-04T18:59:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": 60,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00712",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T04:22:00Z",
+    "ended_at": "2026-10-05T04:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00713",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T04:33:00Z",
+    "ended_at": "2026-10-05T04:40:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00714",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T06:52:00Z",
+    "ended_at": "2026-10-05T07:09:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00715",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T07:09:00Z",
+    "ended_at": "2026-10-05T07:19:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00716",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T10:02:00Z",
+    "ended_at": "2026-10-05T10:14:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00717",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T10:34:00Z",
+    "ended_at": "2026-10-05T10:45:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00718",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T13:06:00Z",
+    "ended_at": "2026-10-05T13:17:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00719",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T13:33:00Z",
+    "ended_at": "2026-10-05T13:37:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00720",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T16:14:00Z",
+    "ended_at": "2026-10-05T16:26:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00721",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T16:26:00Z",
+    "ended_at": "2026-10-05T16:30:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00722",
+    "type": "breastfeed",
+    "started_at": "2026-10-05T19:30:00Z",
+    "ended_at": "2026-10-05T19:40:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00723",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T04:25:00Z",
+    "ended_at": "2026-10-06T04:40:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00724",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T04:43:00Z",
+    "ended_at": "2026-10-06T04:54:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00725",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T07:18:00Z",
+    "ended_at": "2026-10-06T07:27:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00726",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T07:42:00Z",
+    "ended_at": "2026-10-06T07:46:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00727",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T10:01:00Z",
+    "ended_at": "2026-10-06T10:19:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00728",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T10:39:00Z",
+    "ended_at": "2026-10-06T10:47:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00729",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T13:18:00Z",
+    "ended_at": "2026-10-06T13:36:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00730",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T13:51:00Z",
+    "ended_at": "2026-10-06T14:03:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00731",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T16:00:00Z",
+    "ended_at": "2026-10-06T16:17:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00732",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T16:20:00Z",
+    "ended_at": "2026-10-06T16:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00733",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T19:12:00Z",
+    "ended_at": "2026-10-06T19:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00734",
+    "type": "breastfeed",
+    "started_at": "2026-10-06T19:25:00Z",
+    "ended_at": "2026-10-06T19:31:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00735",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T04:35:00Z",
+    "ended_at": "2026-10-07T04:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00736",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T04:57:00Z",
+    "ended_at": "2026-10-07T05:05:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00737",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T07:37:00Z",
+    "ended_at": "2026-10-07T07:53:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00738",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T08:08:00Z",
+    "ended_at": "2026-10-07T08:20:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00739",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T10:23:00Z",
+    "ended_at": "2026-10-07T10:41:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00740",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T10:56:00Z",
+    "ended_at": "2026-10-07T11:04:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00741",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T13:36:00Z",
+    "ended_at": "2026-10-07T13:45:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00742",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T16:36:00Z",
+    "ended_at": "2026-10-07T16:48:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00743",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T16:48:00Z",
+    "ended_at": "2026-10-07T16:56:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00744",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T19:53:00Z",
+    "ended_at": "2026-10-07T19:59:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00745",
+    "type": "breastfeed",
+    "started_at": "2026-10-07T20:19:00Z",
+    "ended_at": "2026-10-07T20:25:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00746",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T04:01:00Z",
+    "ended_at": "2026-10-08T04:11:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00747",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T04:31:00Z",
+    "ended_at": "2026-10-08T04:39:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00748",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T06:46:00Z",
+    "ended_at": "2026-10-08T07:01:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00749",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T09:24:00Z",
+    "ended_at": "2026-10-08T09:33:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00750",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T09:49:00Z",
+    "ended_at": "2026-10-08T09:57:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00751",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T12:28:00Z",
+    "ended_at": "2026-10-08T12:43:00Z",
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   },
+   {
+    "id": "e00759",
+    "type": "breastfeed",
+    "started_at": "2026-10-08T13:00:00Z",
+    "ended_at": null,
+    "timezone": "Europe/Madrid",
+    "amount_ml": null,
+    "diaper_kind": null,
+    "sleep_kind": null
+   }
+  ]
+ },
+ "expected": {
+  "range": {
+   "days": 14,
+   "start": "2026-09-25",
+   "end": "2026-10-08",
+   "timezone": "Europe/Madrid",
+   "complete_days": 13
+  },
+  "feeding": {
+   "today_ml": 0,
+   "today_feeds": 7,
+   "total_ml": 240,
+   "feeds": 117,
+   "daily": [
+    {
+     "date": "2026-09-25",
+     "total_ml": 180,
+     "feeds": 9,
+     "bottles": 2,
+     "breastfeeds": 7,
+     "breast_s": 6480
+    },
+    {
+     "date": "2026-09-26",
+     "total_ml": 0,
+     "feeds": 9,
+     "bottles": 0,
+     "breastfeeds": 9,
+     "breast_s": 4860
+    },
+    {
+     "date": "2026-09-27",
+     "total_ml": 0,
+     "feeds": 8,
+     "bottles": 0,
+     "breastfeeds": 8,
+     "breast_s": 7260
+    },
+    {
+     "date": "2026-09-28",
+     "total_ml": 0,
+     "feeds": 9,
+     "bottles": 0,
+     "breastfeeds": 9,
+     "breast_s": 6480
+    },
+    {
+     "date": "2026-09-29",
+     "total_ml": 0,
+     "feeds": 9,
+     "bottles": 0,
+     "breastfeeds": 9,
+     "breast_s": 6900
+    },
+    {
+     "date": "2026-09-30",
+     "total_ml": 0,
+     "feeds": 9,
+     "bottles": 0,
+     "breastfeeds": 9,
+     "breast_s": 8040
+    },
+    {
+     "date": "2026-10-01",
+     "total_ml": 0,
+     "feeds": 8,
+     "bottles": 0,
+     "breastfeeds": 8,
+     "breast_s": 5580
+    },
+    {
+     "date": "2026-10-02",
+     "total_ml": 0,
+     "feeds": 9,
+     "bottles": 0,
+     "breastfeeds": 9,
+     "breast_s": 7800
+    },
+    {
+     "date": "2026-10-03",
+     "total_ml": 0,
+     "feeds": 7,
+     "bottles": 0,
+     "breastfeeds": 7,
+     "breast_s": 7260
+    },
+    {
+     "date": "2026-10-04",
+     "total_ml": 60,
+     "feeds": 10,
+     "bottles": 1,
+     "breastfeeds": 9,
+     "breast_s": 6420
+    },
+    {
+     "date": "2026-10-05",
+     "total_ml": 0,
+     "feeds": 8,
+     "bottles": 0,
+     "breastfeeds": 8,
+     "breast_s": 6360
+    },
+    {
+     "date": "2026-10-06",
+     "total_ml": 0,
+     "feeds": 7,
+     "bottles": 0,
+     "breastfeeds": 7,
+     "breast_s": 8160
+    },
+    {
+     "date": "2026-10-07",
+     "total_ml": 0,
+     "feeds": 8,
+     "bottles": 0,
+     "breastfeeds": 8,
+     "breast_s": 6540
+    },
+    {
+     "date": "2026-10-08",
+     "total_ml": 0,
+     "feeds": 7,
+     "bottles": 0,
+     "breastfeeds": 7,
+     "breast_s": 3900
+    }
+   ],
+   "avg_daily_ml": {
+    "value": null,
+    "sample_size": 2
+   },
+   "feeds_per_day_x10": {
+    "value": 85,
+    "sample_size": 13
+   },
+   "amount_ml": {
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "min": null,
+    "max": null,
+    "mean": null,
+    "sample_size": 3
+   },
+   "interval_s": {
+    "median": 9600,
+    "p25": 2265,
+    "p75": 10860,
+    "min": 600,
+    "max": 35820,
+    "mean": 9953,
+    "sample_size": 116
+   },
+   "by_hour": [
+    {
+     "hour": 0,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 1,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 2,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 3,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 4,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 5,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 6,
+     "feeds": 19,
+     "total_ml": 0
+    },
+    {
+     "hour": 7,
+     "feeds": 1,
+     "total_ml": 0
+    },
+    {
+     "hour": 8,
+     "feeds": 4,
+     "total_ml": 0
+    },
+    {
+     "hour": 9,
+     "feeds": 13,
+     "total_ml": 0
+    },
+    {
+     "hour": 10,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 11,
+     "feeds": 6,
+     "total_ml": 0
+    },
+    {
+     "hour": 12,
+     "feeds": 14,
+     "total_ml": 0
+    },
+    {
+     "hour": 13,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 14,
+     "feeds": 7,
+     "total_ml": 0
+    },
+    {
+     "hour": 15,
+     "feeds": 12,
+     "total_ml": 0
+    },
+    {
+     "hour": 16,
+     "feeds": 0,
+     "total_ml": 0
+    },
+    {
+     "hour": 17,
+     "feeds": 4,
+     "total_ml": 0
+    },
+    {
+     "hour": 18,
+     "feeds": 13,
+     "total_ml": 0
+    },
+    {
+     "hour": 19,
+     "feeds": 2,
+     "total_ml": 60
+    },
+    {
+     "hour": 20,
+     "feeds": 6,
+     "total_ml": 60
+    },
+    {
+     "hour": 21,
+     "feeds": 11,
+     "total_ml": 0
+    },
+    {
+     "hour": 22,
+     "feeds": 4,
+     "total_ml": 120
+    },
+    {
+     "hour": 23,
+     "feeds": 1,
+     "total_ml": 0
+    }
+   ],
+   "bottles": 3,
+   "breastfeeds": 114,
+   "breast_s": 92040,
+   "avg_daily_breast_s": {
+    "value": 6780,
+    "sample_size": 13
+   },
+   "breastfeed_s": {
+    "median": 720,
+    "p25": 480,
+    "p75": 1080,
+    "min": 240,
+    "max": 1800,
+    "mean": 815,
+    "sample_size": 113
+   }
+  },
+  "diapers": {
+   "today": {
+    "total": 0,
+    "wet": 0,
+    "dirty": 0,
+    "both": 0
+   },
+   "total": {
+    "total": 0,
+    "wet": 0,
+    "dirty": 0,
+    "both": 0
+   },
+   "daily": [
+    {
+     "date": "2026-09-25",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-09-26",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-09-27",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-09-28",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-09-29",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-09-30",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-01",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-02",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-03",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-04",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-05",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-06",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-07",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    },
+    {
+     "date": "2026-10-08",
+     "total": 0,
+     "wet": 0,
+     "dirty": 0,
+     "both": 0
+    }
+   ],
+   "per_day_x10": {
+    "value": null,
+    "sample_size": 0
+   }
+  },
+  "sleep": {
+   "today": {
+    "date": "2026-10-08",
+    "total_s": 0,
+    "night_s": 0,
+    "day_s": 0,
+    "naps": 0
+   },
+   "daily": [
+    {
+     "date": "2026-09-25",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-09-26",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-09-27",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-09-28",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-09-29",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-09-30",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-01",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-02",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-03",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-04",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-05",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-06",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-07",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    },
+    {
+     "date": "2026-10-08",
+     "total_s": 0,
+     "night_s": 0,
+     "day_s": 0,
+     "naps": 0
+    }
+   ],
+   "avg_total_s": {
+    "value": null,
+    "sample_size": 0
+   },
+   "avg_night_s": {
+    "value": null,
+    "sample_size": 0
+   },
+   "avg_day_s": {
+    "value": null,
+    "sample_size": 0
+   },
+   "naps_per_day_x10": {
+    "value": null,
+    "sample_size": 0
+   },
+   "nap_duration_s": {
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "min": null,
+    "max": null,
+    "mean": null,
+    "sample_size": 0
+   },
+   "nap_starts": []
+  },
+  "wake_windows": {
+   "overall": {
+    "median": null,
+    "p25": null,
+    "p75": null,
+    "min": null,
+    "max": null,
+    "mean": null,
+    "sample_size": 0
+   },
+   "by_ordinal": [],
+   "histogram": []
+  },
+  "patterns": {
+   "wake_window_vs_nap": {
+    "spearman_x1000": null,
+    "strength": null,
+    "sample_size": 0,
+    "terciles": []
+   },
+   "nap_by_start_time": [],
+   "changes": [
+    {
+     "metric": "wake_window_median_s",
+     "recent": null,
+     "previous": null,
+     "sample_recent": 0,
+     "sample_previous": 0
+    },
+    {
+     "metric": "nap_duration_median_s",
+     "recent": null,
+     "previous": null,
+     "sample_recent": 0,
+     "sample_previous": 0
+    },
+    {
+     "metric": "daily_intake_avg_ml",
+     "recent": null,
+     "previous": null,
+     "sample_recent": 1,
+     "sample_previous": 1
+    },
+    {
+     "metric": "daily_sleep_avg_s",
+     "recent": null,
+     "previous": null,
+     "sample_recent": 0,
+     "sample_previous": 0
+    }
+   ],
+   "trends": {
+    "half_days": 6,
+    "metrics": [
+     {
+      "metric": "daily_sleep_s",
+      "first": null,
+      "second": null,
+      "sample_first": 0,
+      "sample_second": 0,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 0
+     },
+     {
+      "metric": "night_sleep_s",
+      "first": null,
+      "second": null,
+      "sample_first": 0,
+      "sample_second": 0,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 0
+     },
+     {
+      "metric": "day_sleep_s",
+      "first": null,
+      "second": null,
+      "sample_first": 0,
+      "sample_second": 0,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 0
+     },
+     {
+      "metric": "naps_per_day",
+      "first": null,
+      "second": null,
+      "sample_first": 0,
+      "sample_second": 0,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 0
+     },
+     {
+      "metric": "wake_window_median_s",
+      "first": null,
+      "second": null,
+      "sample_first": 0,
+      "sample_second": 0,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 0
+     },
+     {
+      "metric": "daily_intake_ml",
+      "first": null,
+      "second": null,
+      "sample_first": 1,
+      "sample_second": 1,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 2
+     },
+     {
+      "metric": "feeds_per_day",
+      "first": 9,
+      "second": 8,
+      "sample_first": 6,
+      "sample_second": 6,
+      "spearman_x1000": -444,
+      "direction": "none",
+      "sample_size": 13
+     },
+     {
+      "metric": "ml_per_feed",
+      "first": null,
+      "second": null,
+      "sample_first": 1,
+      "sample_second": 1,
+      "spearman_x1000": null,
+      "direction": "none",
+      "sample_size": 2
+     }
+    ]
+   }
+  }
+ }
+}

@@ -204,7 +204,7 @@
     <string name="stats_total_in_range">Total del periodo</string>
     <string name="stats_avg_per_day">Media diaria</string>
     <string name="stats_feeds_per_day">Tomas al día</string>
-    <string name="stats_amount_per_feed">Por toma</string>
+    <string name="stats_amount_per_feed">Por biberón</string>
     <string name="stats_mean_and_median">%1$s de media · %2$s de mediana</string>
     <string name="stats_time_between_feeds">Tiempo entre tomas</string>
     <string name="stats_median_range">%1$s (normalmente %2$s – %3$s)</string>
@@ -272,7 +272,7 @@
     <string name="stats_trend_night_sleep">Sueño nocturno al día</string>
     <string name="stats_trend_day_sleep">Sueño diurno al día</string>
     <string name="stats_trend_naps">Siestas al día</string>
-    <string name="stats_trend_feeds">Biberones al día</string>
+    <string name="stats_trend_feeds">Tomas al día</string>
     <string name="stats_trend_ml_per_feed">Leche por biberón</string>
     <string name="stats_trends_caution">«Al alza» o «a la baja» quiere decir que la medida cambió de forma sostenida a lo largo de los días, no por qué. Con ocho medidas, alguna puede parecer un cambio por azar. Son patrones de tus registros, no una valoración médica.</string>
     <string name="stats_changes">Últimos 7 días frente a los 7 anteriores</string>
@@ -500,9 +500,9 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
         <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d días</item>
     </plurals>
-    <string name="report_feeding">Alimentación (biberones)</string>
+    <string name="report_feeding">Alimentación</string>
     <string name="report_ml_per_day">Leche al día, media</string>
-    <string name="report_bottles_per_day">Biberones al día, media</string>
+    <string name="report_feeds_per_day">Tomas al día (biberón o pecho), media</string>
     <string name="report_ml_per_bottle">Leche por biberón, mediana</string>
     <string name="report_feed_interval">Tiempo entre biberones, mediana</string>
     <string name="report_sleep">Sueño</string>
@@ -562,4 +562,17 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="row_milestone_value">Hito: %1$s</string>
     <string name="row_vaccine_value">Vacuna: %1$s</string>
     <string name="names_recent">Usados antes</string>
+
+    <!-- Lactancia en las estadísticas -->
+    <string name="stats_breast_in_range">Pecho en el periodo</string>
+    <plurals name="stats_breastfeeds">
+        <item quantity="one">%1$d toma de pecho</item>
+        <item quantity="many">%1$d tomas de pecho</item>
+        <item quantity="other">%1$d tomas de pecho</item>
+    </plurals>
+    <string name="stats_breast_per_day">Pecho al día</string>
+    <string name="stats_breastfeed_length">Duración de una toma de pecho</string>
+    <string name="stats_feeds_note">Una toma es un biberón o una toma de pecho; los dos pechos seguidos (con menos de 15 minutos entre ellos) cuentan como una sola toma. Los mililitros salen solo de los biberones.</string>
+    <string name="report_breast_per_day">Pecho al día, media</string>
+    <string name="report_breastfeed_length">Duración de una toma de pecho, mediana</string>
 </resources>

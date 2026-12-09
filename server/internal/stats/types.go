@@ -67,26 +67,40 @@ type Range struct {
 	CompleteDays int `json:"complete_days"`
 }
 
+// Feeding counts a feed for every bottle and every breastfeeding session (records on
+// either side that follow each other within breastJoinGap).
 type Feeding struct {
 	TodayMl    int          `json:"today_ml"`
 	TodayFeeds int          `json:"today_feeds"`
 	TotalMl    int          `json:"total_ml"`
 	Feeds      int          `json:"feeds"`
 	Daily      []FeedingDay `json:"daily"`
-	// AvgDailyMl and FeedsPerDayX10 are means over complete days that have at least one feed.
+	// AvgDailyMl is a mean over complete days with at least one bottle; FeedsPerDayX10 over
+	// complete days with at least one feed.
 	AvgDailyMl     Value `json:"avg_daily_ml"`
 	FeedsPerDayX10 Value `json:"feeds_per_day_x10"`
-	// AmountMl uses Mean and Median over every feed in the range.
+	// AmountMl uses Mean and Median over every bottle in the range.
 	AmountMl Distribution `json:"amount_ml"`
 	// IntervalS is the time between the starts of consecutive feeds.
 	IntervalS Distribution  `json:"interval_s"`
 	ByHour    []FeedingHour `json:"by_hour"`
+	Bottles   int           `json:"bottles"`
+	// Breastfeeds is the number of sessions; BreastS the time at the breast, in seconds.
+	Breastfeeds int `json:"breastfeeds"`
+	BreastS     int `json:"breast_s"`
+	// AvgDailyBreastS is a mean over complete days with at least one session.
+	AvgDailyBreastS Value `json:"avg_daily_breast_s"`
+	// BreastfeedS is the length of the sessions that have ended.
+	BreastfeedS Distribution `json:"breastfeed_s"`
 }
 
 type FeedingDay struct {
-	Date    string `json:"date"`
-	TotalMl int    `json:"total_ml"`
-	Feeds   int    `json:"feeds"`
+	Date        string `json:"date"`
+	TotalMl     int    `json:"total_ml"`
+	Feeds       int    `json:"feeds"`
+	Bottles     int    `json:"bottles"`
+	Breastfeeds int    `json:"breastfeeds"`
+	BreastS     int    `json:"breast_s"`
 }
 
 type FeedingHour struct {

@@ -11,8 +11,10 @@ const dateLayout = "2006-01-02"
 
 // Minimum sample sizes (docs/STATISTICS.md). Below them a metric is reported as nil.
 const (
-	minDays         = 3
-	minFeeds        = 5
+	minDays  = 3
+	minFeeds = 5
+	// Breastfeeding records this close after the previous one are the same feed.
+	breastJoinGap   = 15 * time.Minute
 	minNaps         = 5
 	minWakeWindows  = 5
 	minCorrelation  = 12
@@ -118,6 +120,51 @@ func (c *computation) localHour(e Event) int {
 	return e.StartedAt.In(loc).Hour()
 }
 
+// feed is one feed: a bottle (ml set) or a breastfeeding session (ml nil).
+type feed struct {
+	start   time.Time
+	hour    int
+	ml      *int
+	breastS int
+	// ended is false while a record of the session is still open.
+	ended bool
+}
+
+// feeds lists the bottles and the breastfeeding sessions, oldest first. A breastfeeding
+// record joins the session of the records before it when it starts at most breastJoinGap
+// after the latest of them ended (started, if still open): switching sides is one feed.
+func (c *computation) feeds() []feed {
+	var out []feed
+	session := -1 // index in out of the session being extended
+	var sessionEnd time.Time
+	for _, e := range c.events {
+		switch e.Type {
+		case "bottle":
+			if e.AmountMl != nil {
+				out = append(out, feed{start: e.StartedAt, hour: c.localHour(e), ml: e.AmountMl, ended: true})
+			}
+		case "breastfeed":
+			end := e.StartedAt
+			if e.EndedAt != nil {
+				end = *e.EndedAt
+			}
+			if session < 0 || e.StartedAt.After(sessionEnd.Add(breastJoinGap)) {
+				out = append(out, feed{start: e.StartedAt, hour: c.localHour(e), ended: true})
+				session, sessionEnd = len(out)-1, end
+			}
+			if e.EndedAt == nil {
+				out[session].ended = false
+			} else {
+				out[session].breastS += int(e.EndedAt.Sub(e.StartedAt) / time.Second)
+			}
+			if end.After(sessionEnd) {
+				sessionEnd = end
+			}
+		}
+	}
+	return out
+}
+
 func (c *computation) feeding() Feeding {
 	f := Feeding{Daily: make([]FeedingDay, len(c.days)), ByHour: make([]FeedingHour, 24)}
 	for i, d := range c.days {
@@ -126,42 +173,65 @@ func (c *computation) feeding() Feeding {
 	for h := range f.ByHour {
 		f.ByHour[h].Hour = h
 	}
-	var amounts, intervals []int
+	var amounts, intervals, sessions []int
 	var previous *time.Time
-	for _, e := range c.events {
-		i := c.dayIndex(e.StartedAt)
-		if e.Type != "bottle" || e.AmountMl == nil || i < 0 {
+	for _, fd := range c.feeds() {
+		i := c.dayIndex(fd.start)
+		if i < 0 {
 			continue
 		}
-		ml := *e.AmountMl
-		f.Daily[i].TotalMl += ml
-		f.Daily[i].Feeds++
-		f.TotalMl += ml
+		d := &f.Daily[i]
+		d.Feeds++
 		f.Feeds++
-		amounts = append(amounts, ml)
-		h := c.localHour(e)
-		f.ByHour[h].Feeds++
-		f.ByHour[h].TotalMl += ml
-		if previous != nil {
-			intervals = append(intervals, int(e.StartedAt.Sub(*previous)/time.Second))
+		f.ByHour[fd.hour].Feeds++
+		if fd.ml != nil {
+			ml := *fd.ml
+			d.TotalMl += ml
+			d.Bottles++
+			f.TotalMl += ml
+			f.Bottles++
+			f.ByHour[fd.hour].TotalMl += ml
+			amounts = append(amounts, ml)
+		} else {
+			d.Breastfeeds++
+			d.BreastS += fd.breastS
+			f.Breastfeeds++
+			f.BreastS += fd.breastS
+			if fd.ended {
+				sessions = append(sessions, fd.breastS)
+			}
 		}
-		start := e.StartedAt
+		if previous != nil {
+			intervals = append(intervals, int(fd.start.Sub(*previous)/time.Second))
+		}
+		start := fd.start
 		previous = &start
 	}
 	last := f.Daily[len(f.Daily)-1]
 	f.TodayMl, f.TodayFeeds = last.TotalMl, last.Feeds
 
-	var dayTotals, dayFeedsX10 []int
+	var dayTotals, dayFeedsX10, dayBreast []int
 	for i, d := range c.days {
-		if d.complete && f.Daily[i].Feeds > 0 {
-			dayTotals = append(dayTotals, f.Daily[i].TotalMl)
-			dayFeedsX10 = append(dayFeedsX10, f.Daily[i].Feeds*10)
+		day := f.Daily[i]
+		if !d.complete {
+			continue
+		}
+		if day.Bottles > 0 {
+			dayTotals = append(dayTotals, day.TotalMl)
+		}
+		if day.Feeds > 0 {
+			dayFeedsX10 = append(dayFeedsX10, day.Feeds*10)
+		}
+		if day.Breastfeeds > 0 {
+			dayBreast = append(dayBreast, day.BreastS)
 		}
 	}
 	f.AvgDailyMl = meanValue(dayTotals, minDays)
 	f.FeedsPerDayX10 = meanValue(dayFeedsX10, minDays)
 	f.AmountMl = distribution(amounts, minFeeds)
 	f.IntervalS = distribution(intervals, minFeeds)
+	f.AvgDailyBreastS = meanValue(dayBreast, minDays)
+	f.BreastfeedS = distribution(sessions, minFeeds)
 	return f
 }
 
@@ -472,9 +542,18 @@ func (c *computation) trends() Trends {
 			return get(sleep.Daily[i]), true
 		}
 	}
+	// Days with a feed of any kind; bottled counts only days with a bottle (ml).
 	fed := func(get func(FeedingDay) int) func(int) (int, bool) {
 		return func(i int) (int, bool) {
 			if feeding.Daily[i].Feeds == 0 {
+				return 0, false
+			}
+			return get(feeding.Daily[i]), true
+		}
+	}
+	bottled := func(get func(FeedingDay) int) func(int) (int, bool) {
+		return func(i int) (int, bool) {
+			if feeding.Daily[i].Bottles == 0 {
 				return 0, false
 			}
 			return get(feeding.Daily[i]), true
@@ -491,9 +570,9 @@ func (c *computation) trends() Trends {
 			}
 			return median(windows[i]), true
 		}),
-		metric("daily_intake_ml", fed(func(d FeedingDay) int { return d.TotalMl })),
+		metric("daily_intake_ml", bottled(func(d FeedingDay) int { return d.TotalMl })),
 		metric("feeds_per_day", fed(func(d FeedingDay) int { return d.Feeds })),
-		metric("ml_per_feed", fed(func(d FeedingDay) int { return meanOf(d.TotalMl, d.Feeds) })),
+		metric("ml_per_feed", bottled(func(d FeedingDay) int { return meanOf(d.TotalMl, d.Bottles) })),
 	)
 	return out
 }
@@ -532,7 +611,7 @@ func (c *computation) changes() []Change {
 	dailyIntake := func(days []day, offset int) []int {
 		var out []int
 		for i, d := range days {
-			if d.complete && feeding.Daily[offset+i].Feeds > 0 {
+			if d.complete && feeding.Daily[offset+i].Bottles > 0 {
 				out = append(out, feeding.Daily[offset+i].TotalMl)
 			}
 		}

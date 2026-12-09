@@ -12,6 +12,7 @@ You receive one JSON document. It was produced by deterministic software from th
 - "prediction": an estimate of the next sleep with the figures it is based on, or null.
 - "subject.age_days": the baby's age in days. "range": the period covered and the family's time zone.
 Units: fields ending in "_s" are seconds, "_ml" millilitres, "_x10" tenths (55 means 5.5), "minute_of_day" minutes after local midnight. Instants are UTC; convert them to the zone in "range.timezone" before mentioning a time of day.
+Feeding: a feed is a bottle or a breastfeeding session ("breastfeeds"); millilitres come from bottles only, so they say nothing about milk taken at the breast. "breast_s" is time at the breast.
 
 Rules:
 1. Use only numbers that appear in the document. Do not calculate new statistics, averages, totals or percentages, and do not invent values. You may convert units for readability (5400 seconds is "1 h 30 min").

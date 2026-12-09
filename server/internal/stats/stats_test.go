@@ -210,6 +210,50 @@ func TestBasicDayByHand(t *testing.T) {
 	}
 }
 
+// TestBreastfeedingByHand: 8 October in Madrid (UTC+2), "now" 20:00Z.
+func TestBreastfeedingByHand(t *testing.T) {
+	end := func(s string) *time.Time { v := at(s); return &v }
+	ml := 90
+	side := func(id, start string, stop *time.Time) Event {
+		return Event{ID: id, Type: "breastfeed", StartedAt: at(start), EndedAt: stop, Timezone: "Europe/Madrid"}
+	}
+	in := Input{Timezone: "Europe/Madrid", End: "2026-10-08", Days: 1, Now: at("2026-10-08T20:00:00Z"), Events: []Event{
+		side("a", "2026-10-08T05:00:00Z", end("2026-10-08T05:14:00Z")),
+		// Six minutes later on the other side: the same feed.
+		side("b", "2026-10-08T05:20:00Z", end("2026-10-08T05:28:00Z")),
+		{ID: "c", Type: "bottle", StartedAt: at("2026-10-08T08:00:00Z"), Timezone: "Europe/Madrid", AmountMl: &ml},
+		side("d", "2026-10-08T11:00:00Z", end("2026-10-08T11:10:00Z")),
+		// Sixteen minutes after the previous one ended: a new feed.
+		side("e", "2026-10-08T11:26:00Z", end("2026-10-08T11:30:00Z")),
+		// Still going on: a feed, without a length yet.
+		side("f", "2026-10-08T14:00:00Z", nil),
+	}}
+	out, err := Compute(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := out.Feeding
+	if f.Feeds != 5 || f.Bottles != 1 || f.Breastfeeds != 4 || f.TodayFeeds != 5 {
+		t.Errorf("feeds = %d, bottles = %d, breastfeeds = %d", f.Feeds, f.Bottles, f.Breastfeeds)
+	}
+	// 14 + 8 + 10 + 4 minutes; the open record has no length yet.
+	if f.BreastS != 2160 || f.Daily[0].BreastS != 2160 {
+		t.Errorf("breast_s = %d", f.BreastS)
+	}
+	// Ended sessions: 22, 10 and 4 minutes, below the minimum sample of five.
+	if f.BreastfeedS.SampleSize != 3 || f.BreastfeedS.Median != nil {
+		t.Errorf("breastfeed_s = %+v", f.BreastfeedS)
+	}
+	// Starts 07:00, 10:00, 13:00, 13:26, 16:00 local: four intervals.
+	if f.IntervalS.SampleSize != 4 {
+		t.Errorf("intervals = %+v", f.IntervalS)
+	}
+	// ml only from the bottle; the hour of the first session counts a feed without ml.
+	if f.TotalMl != 90 || f.ByHour[7].Feeds != 1 || f.ByHour[7].TotalMl != 0 || f.ByHour[10].TotalMl != 90 {
+		t.Errorf("ml = %d, 07 h = %+v, 10 h = %+v", f.TotalMl, f.ByHour[7], f.ByHour[10])
+	}
+}
+
 // TestTrendsByHand: 16 days, the last still in progress. One bottle a day at 09:00 local,
 // 100 ml on the first day and 10 ml more each day; nothing else.
 func TestTrendsByHand(t *testing.T) {

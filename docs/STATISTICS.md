@@ -50,16 +50,30 @@
 
 ## 4. Feeding
 
+A **feed** is a bottle (with `amount_ml`) or a **breastfeeding session**. Breastfeeding
+records are grouped into sessions in start order: a record joins the session of the records
+before it when it starts at most **15 minutes** after the latest of them ended (or started,
+while it is still open); otherwise it starts a new session. Switching sides is therefore one
+feed. A session belongs to the day, and the hour, of its first record. Its *time at the
+breast* is the sum of its records' `ended_at − started_at`; a record still open adds nothing
+yet, and a session with an open record is *not ended*.
+
 | Metric | Definition | Min n |
 |---|---|---|
 | Total today / per day | Σ `amount_ml` of bottles in the day | — |
 | Total over range | Σ per-day totals | — |
-| Average daily intake | mean of per-day totals over complete days with ≥ 1 feed | 3 days |
-| Feeds per day | count per day; mean over complete days | 3 days |
-| Average / median amount per feed | over all bottles in range | 5 |
-| Interval between feeds | `started_at[i+1] − started_at[i]` for consecutive feeds; median, p25, p75 | 5 |
-| Daily trend | series of per-day totals and counts | — |
+| Average daily intake | mean of per-day totals over complete days with ≥ 1 bottle | 3 days |
+| Feeds per day | count of feeds (bottles + sessions) per day; mean over complete days with ≥ 1 feed | 3 days |
+| Average / median amount per bottle | over all bottles in range | 5 |
+| Interval between feeds | `start[i+1] − start[i]` for consecutive feeds of either kind; median, p25, p75 | 5 |
+| Daily trend | series of per-day totals, feeds, bottles, sessions and time at the breast | — |
 | Distribution by time of day | 24 hourly buckets (event-local hour): feed count and ml | 5 |
+| Bottles, sessions | counts over the range | — |
+| Time at the breast | Σ over the range (`breast_s`) | — |
+| Average daily time at the breast | mean of per-day time over complete days with ≥ 1 session | 3 days |
+| Length of a session | distribution over ended sessions (`breastfeed_s`) | 5 |
+
+Millilitres come from bottles only; nothing estimates the milk taken at the breast.
 
 ## 5. Diapers
 
@@ -111,7 +125,7 @@ association.
 |---|---|---|
 | Wake window ↔ following nap duration | Spearman rank correlation ρ over (window, next nap) pairs, plus median nap duration per wake-window tercile | 12 pairs |
 | Nap duration by start time | median duration of naps grouped in 30-min start buckets (event-local) | 4 per bucket |
-| Change over time | last 7 days of the range vs. the 7 before (only for ranges of 14 days or more): median wake window, median nap duration (min 5 each per period), mean daily intake, mean daily sleep (min 3 complete days per period). Both values are reported; the UI shows them side by side | see left |
+| Change over time | last 7 days of the range vs. the 7 before (only for ranges of 14 days or more): median wake window, median nap duration (min 5 each per period), mean daily intake (days with a bottle), mean daily sleep (min 3 complete days per period). Both values are reported; the UI shows them side by side | see left |
 
 ρ is labelled: |ρ| < 0.2 none · 0.2–0.4 weak · 0.4–0.6 moderate · ≥ 0.6 strong.
 The UI text for these labels says "associated with" and includes a fixed note that
@@ -129,9 +143,9 @@ range, taken only on days where it exists:
 | `day_sleep_s` | daytime sleep | days with any sleep |
 | `naps_per_day` | naps (§6) | days with any sleep |
 | `wake_window_median_s` | median of the wake windows ending in the day (§7) | days with ≥ 1 window |
-| `daily_intake_ml` | Σ ml (§4) | days with ≥ 1 feed |
-| `feeds_per_day` | feeds | days with ≥ 1 feed |
-| `ml_per_feed` | Σ ml / feeds, rounded half up | days with ≥ 1 feed |
+| `daily_intake_ml` | Σ ml (§4) | days with ≥ 1 bottle |
+| `feeds_per_day` | feeds (bottles and sessions) | days with ≥ 1 feed |
+| `ml_per_feed` | Σ ml / bottles, rounded half up | days with ≥ 1 bottle |
 
 `half_days` = ⌊complete days / 2⌋. The *first half* is the first `half_days` complete days
 of the range, the *second half* the last `half_days` (the middle day of an odd count is in

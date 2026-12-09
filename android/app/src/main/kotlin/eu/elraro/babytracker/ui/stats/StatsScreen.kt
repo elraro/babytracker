@@ -313,6 +313,7 @@ private fun FeedingCard(
                 },
         )
         Figure(stringResource(R.string.stats_time_between_feeds), typicalDuration(feeding.intervalS))
+        if (feeding.breastfeeds > 0) BreastFigures(feeding)
         BarChart(
             title = stringResource(R.string.stats_chart_daily_ml),
             bars = feeding.daily.map { Bar(it.totalMl.toFloat(), dayLabel(it.date, formatters)) },
@@ -325,6 +326,23 @@ private fun FeedingCard(
         )
         DayByDayButton(R.string.day_chart_open_bottles, onOpenDayByDay)
     }
+}
+
+/** Shown once a breastfeed is recorded: the time at the breast and what counts as a feed. */
+@Composable
+private fun BreastFigures(feeding: Feeding) {
+    Figure(
+        label = stringResource(R.string.stats_breast_in_range),
+        value = seconds(feeding.breastS),
+        detail = pluralStringResource(R.plurals.stats_breastfeeds, feeding.breastfeeds, feeding.breastfeeds),
+    )
+    Figure(stringResource(R.string.stats_breast_per_day), feeding.avgDailyBreastS.value?.let { seconds(it) })
+    Figure(stringResource(R.string.stats_breastfeed_length), typicalDuration(feeding.breastfeedS))
+    Text(
+        text = stringResource(R.string.stats_feeds_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** Opens the day-by-day chart. */

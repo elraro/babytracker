@@ -70,6 +70,7 @@ data class Range(
     @SerialName("complete_days") val completeDays: Int,
 )
 
+/** A feed is a bottle or a breastfeeding session (records that follow each other closely). */
 @Serializable
 data class Feeding(
     @SerialName("today_ml") val todayMl: Int,
@@ -77,11 +78,19 @@ data class Feeding(
     @SerialName("total_ml") val totalMl: Int,
     val feeds: Int,
     val daily: List<FeedingDay>,
+    /** Over complete days with a bottle. */
     @SerialName("avg_daily_ml") val avgDailyMl: Value,
     @SerialName("feeds_per_day_x10") val feedsPerDayX10: Value,
+    /** Per bottle. */
     @SerialName("amount_ml") val amountMl: Distribution,
     @SerialName("interval_s") val intervalS: Distribution,
     @SerialName("by_hour") val byHour: List<FeedingHour>,
+    val bottles: Int = 0,
+    val breastfeeds: Int = 0,
+    @SerialName("breast_s") val breastS: Int = 0,
+    @SerialName("avg_daily_breast_s") val avgDailyBreastS: Value = Value(null, 0),
+    /** The length of the sessions that have ended. */
+    @SerialName("breastfeed_s") val breastfeedS: Distribution = Distribution(null, null, null, null, null, null, 0),
 )
 
 @Serializable
@@ -89,6 +98,9 @@ data class FeedingDay(
     val date: String,
     @SerialName("total_ml") val totalMl: Int,
     val feeds: Int,
+    val bottles: Int = 0,
+    val breastfeeds: Int = 0,
+    @SerialName("breast_s") val breastS: Int = 0,
 )
 
 @Serializable

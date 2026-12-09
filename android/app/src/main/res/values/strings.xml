@@ -199,7 +199,7 @@
     <string name="stats_total_in_range">Total in this period</string>
     <string name="stats_avg_per_day">Average per day</string>
     <string name="stats_feeds_per_day">Feeds per day</string>
-    <string name="stats_amount_per_feed">Per feed</string>
+    <string name="stats_amount_per_feed">Per bottle</string>
     <string name="stats_mean_and_median">%1$s average · %2$s median</string>
     <string name="stats_time_between_feeds">Time between feeds</string>
     <string name="stats_median_range">%1$s (usually %2$s – %3$s)</string>
@@ -265,7 +265,7 @@
     <string name="stats_trend_night_sleep">Night sleep per day</string>
     <string name="stats_trend_day_sleep">Daytime sleep per day</string>
     <string name="stats_trend_naps">Naps per day</string>
-    <string name="stats_trend_feeds">Bottles per day</string>
+    <string name="stats_trend_feeds">Feeds per day</string>
     <string name="stats_trend_ml_per_feed">Milk per bottle</string>
     <string name="stats_trends_caution">“Rising” or “falling” means the measure moved steadily over the days, not why. With eight measures, one may still look like a change by chance. These are patterns in your records, not a medical assessment.</string>
     <string name="stats_changes">Last 7 days compared with the 7 before</string>
@@ -486,9 +486,9 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="report_feeding">Feeding (bottles)</string>
+    <string name="report_feeding">Feeding</string>
     <string name="report_ml_per_day">Milk per day, average</string>
-    <string name="report_bottles_per_day">Bottles per day, average</string>
+    <string name="report_feeds_per_day">Feeds per day (bottle or breast), average</string>
     <string name="report_ml_per_bottle">Milk per bottle, median</string>
     <string name="report_feed_interval">Time between bottles, median</string>
     <string name="report_sleep">Sleep</string>
@@ -548,4 +548,16 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="row_milestone_value">Milestone: %1$s</string>
     <string name="row_vaccine_value">Vaccine: %1$s</string>
     <string name="names_recent">Used before</string>
+
+    <!-- Breastfeeding in the statistics -->
+    <string name="stats_breast_in_range">Breastfeeding in the period</string>
+    <plurals name="stats_breastfeeds">
+        <item quantity="one">%1$d breastfeed</item>
+        <item quantity="other">%1$d breastfeeds</item>
+    </plurals>
+    <string name="stats_breast_per_day">Time at the breast per day</string>
+    <string name="stats_breastfeed_length">Length of a breastfeed</string>
+    <string name="stats_feeds_note">A feed is a bottle or a breastfeed; both sides one after the other (within 15 minutes) count as one feed. Millilitres come from bottles only.</string>
+    <string name="report_breast_per_day">Time at the breast per day, average</string>
+    <string name="report_breastfeed_length">Length of a breastfeed, median</string>
 </resources>

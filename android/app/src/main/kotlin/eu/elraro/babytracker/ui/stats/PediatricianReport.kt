@@ -6,6 +6,7 @@ import eu.elraro.babytracker.domain.Baby
 import eu.elraro.babytracker.domain.Event
 import eu.elraro.babytracker.domain.GrowthMeasure
 import eu.elraro.babytracker.domain.Sex
+import eu.elraro.babytracker.stats.Feeding
 import eu.elraro.babytracker.stats.StatsOutput
 import eu.elraro.babytracker.surfaces.AppText
 import eu.elraro.babytracker.ui.common.Formatters
@@ -101,29 +102,32 @@ object PediatricianReport {
         return listOf(
             ReportLine.Heading(text(R.string.report_feeding)),
             text.row(R.string.report_ml_per_day, feeding.avgDailyMl.value, ml),
-            text.row(R.string.report_bottles_per_day, feeding.feedsPerDayX10.value, tenths),
+            text.row(R.string.report_feeds_per_day, feeding.feedsPerDayX10.value, tenths),
             text.row(R.string.report_ml_per_bottle, feeding.amountMl.median, ml),
             text.row(R.string.report_feed_interval, feeding.intervalS.median, duration),
-            ReportLine.Heading(text(R.string.report_sleep)),
-            text.row(R.string.report_sleep_per_day, sleep.avgTotalS.value, duration),
-            text.row(R.string.report_night_sleep, sleep.avgNightS.value, duration),
-            text.row(R.string.report_day_sleep, sleep.avgDayS.value, duration),
-            text.row(R.string.report_naps_per_day, sleep.napsPerDayX10.value, tenths),
-            text.row(R.string.report_nap_length, sleep.napDurationS.median, duration),
-            text.row(R.string.report_wake_window, stats.wakeWindows.overall.median, duration),
-            ReportLine.Heading(text(R.string.report_diapers)),
-            text.row(R.string.report_diapers_per_day, stats.diapers.perDayX10.value, tenths),
-            ReportLine.Row(
-                text(R.string.report_diapers_total),
-                text(
-                    R.string.report_diapers_total_value,
-                    stats.diapers.total.wet,
-                    stats.diapers.total.dirty,
-                    stats.diapers.total.both,
+        ) +
+            breastRows(text, feeding, duration) +
+            listOf(
+                ReportLine.Heading(text(R.string.report_sleep)),
+                text.row(R.string.report_sleep_per_day, sleep.avgTotalS.value, duration),
+                text.row(R.string.report_night_sleep, sleep.avgNightS.value, duration),
+                text.row(R.string.report_day_sleep, sleep.avgDayS.value, duration),
+                text.row(R.string.report_naps_per_day, sleep.napsPerDayX10.value, tenths),
+                text.row(R.string.report_nap_length, sleep.napDurationS.median, duration),
+                text.row(R.string.report_wake_window, stats.wakeWindows.overall.median, duration),
+                ReportLine.Heading(text(R.string.report_diapers)),
+                text.row(R.string.report_diapers_per_day, stats.diapers.perDayX10.value, tenths),
+                ReportLine.Row(
+                    text(R.string.report_diapers_total),
+                    text(
+                        R.string.report_diapers_total_value,
+                        stats.diapers.total.wet,
+                        stats.diapers.total.dirty,
+                        stats.diapers.total.both,
+                    ),
                 ),
-            ),
-            ReportLine.Paragraph(text(R.string.report_averages_note)),
-        )
+                ReportLine.Paragraph(text(R.string.report_averages_note)),
+            )
     }
 
     private fun measurements(
@@ -187,6 +191,21 @@ object PediatricianReport {
             res.getQuantityString(R.plurals.report_days, days, days),
         )
     }
+
+    /** Breastfeeding rows, only once a breastfeed is recorded in the period. */
+    private fun breastRows(
+        text: Text,
+        feeding: Feeding,
+        duration: (Int) -> String,
+    ): List<ReportLine> =
+        if (feeding.breastfeeds == 0) {
+            emptyList()
+        } else {
+            listOf(
+                text.row(R.string.report_breast_per_day, feeding.avgDailyBreastS.value, duration),
+                text.row(R.string.report_breastfeed_length, feeding.breastfeedS.median, duration),
+            )
+        }
 
     /** Strings in the language on screen, and "not enough data" for a null value. */
     private class Text(
