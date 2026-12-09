@@ -202,6 +202,14 @@ can skip them.
   values, change since the previous weighing, weight bars, and the WHO percentile of each
   latest value once the baby's sex is given in the profile; STATISTICS.md §10).
 
+### Night colours
+
+Settings → Display → *Night colours*: off (default), automatic from 21:00 to 07:00 local
+time (checked every minute), or always. A separate palette in `ui/theme/Theme.kt`: black,
+dim warm amber, no large bright areas, text at a contrast of at least 4.5:1, and light
+system-bar icons. Per phone (`DisplaySettingsStore`, not synced, kept on sign-out like the
+language). The widget and notifications keep the system's colours.
+
 ### Outside the app (`surfaces/`)
 
 Everything here reads Room through `SurfaceSource` (the first baby, as on Today) and writes

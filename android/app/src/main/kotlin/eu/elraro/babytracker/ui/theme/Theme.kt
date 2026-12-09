@@ -62,13 +62,58 @@ private val DarkColors =
         outline = Color(0xFF899391),
     )
 
+// Night: black, with dim amber text and accents. Warm and low in blue, so the screen
+// does not light up a dark room; the contrast stays readable for text.
+private val NightColors =
+    darkColorScheme(
+        primary = Color(0xFFA8693C),
+        onPrimary = Color(0xFF000000),
+        primaryContainer = Color(0xFF3D2212),
+        onPrimaryContainer = Color(0xFFC8946C),
+        inversePrimary = Color(0xFF7A4A28),
+        secondary = Color(0xFF9E7254),
+        onSecondary = Color(0xFF1F0E04),
+        secondaryContainer = Color(0xFF33200F),
+        onSecondaryContainer = Color(0xFFC08E6A),
+        tertiary = Color(0xFFC9A05F),
+        onTertiary = Color(0xFF1F1404),
+        tertiaryContainer = Color(0xFF3A2A10),
+        onTertiaryContainer = Color(0xFFE0BE84),
+        error = Color(0xFFE07A5F),
+        onError = Color(0xFF1F0804),
+        errorContainer = Color(0xFF4A1A10),
+        onErrorContainer = Color(0xFFF0A890),
+        background = Color(0xFF000000),
+        onBackground = Color(0xFFB08A6E),
+        surface = Color(0xFF000000),
+        onSurface = Color(0xFFB08A6E),
+        surfaceVariant = Color(0xFF22160E),
+        onSurfaceVariant = Color(0xFF8E6E58),
+        surfaceTint = Color(0xFFA8693C),
+        inverseSurface = Color(0xFFB08A6E),
+        inverseOnSurface = Color(0xFF1A0F08),
+        outline = Color(0xFF7A5C48),
+        outlineVariant = Color(0xFF3A2A1E),
+        scrim = Color(0xFF000000),
+        surfaceBright = Color(0xFF241810),
+        surfaceDim = Color(0xFF000000),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF0D0805),
+        surfaceContainer = Color(0xFF120B07),
+        surfaceContainerHigh = Color(0xFF1A110A),
+        surfaceContainerHighest = Color(0xFF22160E),
+    )
+
+/** [night] replaces every other palette with [NightColors]. */
 @Composable
 fun BabyTrackerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    night: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colors =
         when {
+            night -> NightColors
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 val context = LocalContext.current
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)

@@ -70,7 +70,9 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     accountViewModel: AccountViewModel = hiltViewModel(),
     notificationsViewModel: NotificationsViewModel = hiltViewModel(),
+    displayViewModel: DisplayViewModel = hiltViewModel(),
 ) {
+    val nightMode by displayViewModel.nightMode.collectAsStateWithLifecycle()
     var language by remember { mutableStateOf(AppLanguage.current()) }
     val sync by viewModel.syncStatus.collectAsStateWithLifecycle()
     val syncing by viewModel.syncing.collectAsStateWithLifecycle()
@@ -105,6 +107,7 @@ fun SettingsScreen(
             ),
         modifier = modifier,
         export = export.state,
+        display = { DisplaySection(nightMode, displayViewModel::setNightMode) },
         notifications = {
             NotificationsSection(
                 notifications,
@@ -153,6 +156,7 @@ fun SettingsContent(
     modifier: Modifier = Modifier,
     export: ExportState = ExportState.IDLE,
     notifications: @Composable () -> Unit = {},
+    display: @Composable () -> Unit = {},
 ) {
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
@@ -166,6 +170,10 @@ fun SettingsContent(
                 LanguageRow(option = option, selected = option == language, onSelect = { onLanguageChange(option) })
             }
         }
+        HorizontalDivider()
+
+        SectionTitle(R.string.settings_display)
+        display()
         HorizontalDivider()
 
         SectionTitle(R.string.settings_sync)

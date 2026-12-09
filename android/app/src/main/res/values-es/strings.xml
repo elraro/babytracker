@@ -595,4 +595,12 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <!-- Hojas rápidas: cuándo fue -->
     <string name="when_now">Ahora</string>
     <string name="when_minutes_ago">Hace %1$d min</string>
+
+    <!-- Pantalla -->
+    <string name="settings_display">Pantalla</string>
+    <string name="settings_night_mode">Colores de noche</string>
+    <string name="settings_night_mode_detail">Fondo negro con colores cálidos y tenues, para usar la app a oscuras sin iluminar la habitación. Solo en este móvil.</string>
+    <string name="night_off">Desactivados</string>
+    <string name="night_auto">Automáticos, de %1$s a %2$s</string>
+    <string name="night_on">Siempre</string>
 </resources>
