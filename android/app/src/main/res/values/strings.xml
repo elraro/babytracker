@@ -299,7 +299,7 @@
     <string name="ai_consent_title">Turn on AI explanations?</string>
     <string name="ai_consent_body">When someone in the family asks for an explanation, your server sends a summary of the statistics (averages, totals, what the next-sleep estimate is based on and the baby\'s age in weeks) to the AI provider \"%1$s\".
 
-It never sends the baby\'s name, the date of birth, notes, individual records, or any date or time of day.
+It never sends the baby\'s name, the date of birth, notes, individual records, or any other date or time of day.
 
 The statistics themselves are always calculated by the app, not by the AI.</string>
     <string name="action_turn_on">Turn on</string>

@@ -307,7 +307,7 @@
     <string name="ai_consent_title">¿Activar las explicaciones con IA?</string>
     <string name="ai_consent_body">Cuando alguien de la familia pida una explicación, vuestro servidor enviará un resumen de las estadísticas (medias, totales, en qué se basa la estimación del próximo sueño y la edad del bebé en semanas) al proveedor de IA «%1$s».
 
-Nunca envía el nombre del bebé, la fecha de nacimiento, las notas ni los registros individuales.
+Nunca envía el nombre del bebé, la fecha de nacimiento, las notas, los registros individuales ni ninguna otra fecha u hora.
 
 Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="action_turn_on">Activar</string>
