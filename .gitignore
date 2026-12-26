@@ -52,4 +52,8 @@ backups/
 # Exports and charts made with tools/sleep-chart (real baby data)
 /*.csv
 /*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.pdf
 __pycache__/

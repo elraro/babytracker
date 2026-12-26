@@ -17,8 +17,13 @@ services:
       retries: 10
 
   api:
+    # Published by CI. `docker compose pull` updates it; `docker compose build api` builds
+    # this checkout's server instead.
+    image: ghcr.io/elraro/babytracker-server:latest
     build: ./server
     restart: unless-stopped
+    # A bug or an attack that eats memory restarts this container, not the machine.
+    mem_limit: 512m
     depends_on:
       db:
         condition: service_healthy
@@ -30,7 +35,11 @@ services:
       BT_JWT_SIGNING_KEY: ${BT_JWT_SIGNING_KEY}
       BT_ACCESS_TOKEN_TTL: ${BT_ACCESS_TOKEN_TTL:-15m}
       BT_REFRESH_TOKEN_TTL: ${BT_REFRESH_TOKEN_TTL:-2160h}
-      BT_TRUSTED_PROXIES: ${BT_TRUSTED_PROXIES:-}
+      # Go frees memory harder as it gets near the container's limit.
+      GOMEMLIMIT: 400MiB
+      # Docker's own networks: the proxy below, or one on this machine through the loopback
+      # port. The port is not reachable from outside, so nobody else can pose as a proxy.
+      BT_TRUSTED_PROXIES: ${BT_TRUSTED_PROXIES:-172.16.0.0/12}
       BT_AI_PROVIDER: ${BT_AI_PROVIDER:-}
       BT_AI_MODEL: ${BT_AI_MODEL:-}
       BT_AI_API_KEY: ${BT_AI_API_KEY:-}

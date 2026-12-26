@@ -73,6 +73,20 @@ This prints a one-time code with which that parent chooses a password in the app
 The second parent is invited from inside the app (Settings → Invite the other parent). A forgotten password is reset with
 `admin reset-password -email …`.
 
+To take somebody's access away — a phone in the wrong hands, a separation — first sign their
+phones out in the app (Settings → Account → Signed-in devices) and change the password if they
+may know it; both also cancel any invitation code that is still pending. If they have an
+account of their own, remove it from the server:
+
+```sh
+docker compose exec api /babytracker admin list-members
+docker compose exec api /babytracker admin remove-member -email them@example.com
+docker compose exec api /babytracker admin restore-member -email them@example.com   # undo
+```
+
+A phone that is syncing at that moment can go on for up to 15 minutes, and what is already
+stored on it stays there.
+
 ### Optional: AI explanations
 
 Set `BT_AI_PROVIDER` (and the variables next to it in `.env.example`) to let the app
@@ -82,18 +96,25 @@ Settings, and what is sent is a summary of statistics — never names, notes or
 individual records. With `ollama` the model runs on your own machine. See
 [docs/AI.md](docs/AI.md).
 
-For HTTPS, point a DNS name at the host, set `BT_PUBLIC_HOSTNAME` and
-`BT_TRUSTED_PROXIES`, and start with `docker compose --profile proxy up -d`.
+For HTTPS, point a DNS name at the host, set `BT_PUBLIC_HOSTNAME`, and start with
+`docker compose --profile proxy up -d`. With a proxy of your own, check that it sends
+`X-Forwarded-For` and see `BT_TRUSTED_PROXIES` in `.env.example`.
 
 ### Updating
 
 Update the server before the phones: a newer app can record things (breastfeeds,
 medicines…) that an older server refuses, and a refused change stays on the phone marked
-as failed. The CI publishes the server image on every push to `main`:
+as failed. The CI publishes the server image on every push to `main`, and once a week so
+that it has the latest security fixes of Go:
 
 ```sh
+git pull                                        # docker-compose.yml itself may have changed
 docker compose pull && docker compose up -d     # migrations run when the API starts
 ```
+
+If `docker compose pull` says `api Skipped - No image to be pulled`, your `docker-compose.yml`
+is from before 27 December 2026 and its API has never been updated that way: `git pull` first.
+To run your own changes instead of the published image, use `docker compose build --pull api`.
 
 Then install the new app on both phones. To publish one, push a version tag
 (`git tag v0.2.0 && git push origin v0.2.0`): CI builds the signed APK and attaches it to a

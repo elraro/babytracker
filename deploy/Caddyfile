@@ -1,7 +1,9 @@
 # TLS certificates are obtained automatically for BT_PUBLIC_HOSTNAME.
-# Set BT_TRUSTED_PROXIES to the compose network range (e.g. 172.16.0.0/12) so the API
-# rate-limits by the real client address instead of the proxy's.
+# The API trusts the X-Forwarded-For of Docker's networks (BT_TRUSTED_PROXIES in
+# docker-compose.yml), so it rate-limits by the real client address, not the proxy's.
 {$BT_PUBLIC_HOSTNAME} {
 	encode gzip
+	# Browsers and clients that honour it never try plain HTTP again.
+	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy api:8080
 }

@@ -1,0 +1,19 @@
+# Version updates for what is pinned by commit or tag here and runs with credentials or in
+# production. Go and Gradle libraries only get security updates (repository settings).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore(ci)
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(server)
