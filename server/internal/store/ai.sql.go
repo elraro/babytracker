@@ -12,20 +12,34 @@ import (
 	"github.com/google/uuid"
 )
 
-const countAIAnalysesSince = `-- name: CountAIAnalysesSince :one
-SELECT count(*) FROM ai_analyses WHERE family_id = $1 AND created_at >= $2
+const countAICallsSince = `-- name: CountAICallsSince :one
+SELECT count(*) FROM ai_calls WHERE family_id = $1 AND created_at >= $2
 `
 
-type CountAIAnalysesSinceParams struct {
+type CountAICallsSinceParams struct {
 	FamilyID  uuid.UUID
 	CreatedAt time.Time
 }
 
-func (q *Queries) CountAIAnalysesSince(ctx context.Context, arg CountAIAnalysesSinceParams) (int64, error) {
-	row := q.db.QueryRow(ctx, countAIAnalysesSince, arg.FamilyID, arg.CreatedAt)
+func (q *Queries) CountAICallsSince(ctx context.Context, arg CountAICallsSinceParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countAICallsSince, arg.FamilyID, arg.CreatedAt)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
+}
+
+const deleteAICall = `-- name: DeleteAICall :exec
+DELETE FROM ai_calls WHERE id = $1 AND family_id = $2
+`
+
+type DeleteAICallParams struct {
+	ID       uuid.UUID
+	FamilyID uuid.UUID
+}
+
+func (q *Queries) DeleteAICall(ctx context.Context, arg DeleteAICallParams) error {
+	_, err := q.db.Exec(ctx, deleteAICall, arg.ID, arg.FamilyID)
+	return err
 }
 
 const findAIAnalysis = `-- name: FindAIAnalysis :one
@@ -122,6 +136,21 @@ func (q *Queries) InsertAIAnalysis(ctx context.Context, arg InsertAIAnalysisPara
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const insertAICall = `-- name: InsertAICall :exec
+INSERT INTO ai_calls (id, family_id, created_at) VALUES ($1, $2, $3)
+`
+
+type InsertAICallParams struct {
+	ID        uuid.UUID
+	FamilyID  uuid.UUID
+	CreatedAt time.Time
+}
+
+func (q *Queries) InsertAICall(ctx context.Context, arg InsertAICallParams) error {
+	_, err := q.db.Exec(ctx, insertAICall, arg.ID, arg.FamilyID, arg.CreatedAt)
+	return err
 }
 
 const listAIAnalyses = `-- name: ListAIAnalyses :many

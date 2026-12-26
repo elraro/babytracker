@@ -10,6 +10,18 @@ import (
 	"time"
 )
 
+const deleteOldAICalls = `-- name: DeleteOldAICalls :execrows
+DELETE FROM ai_calls WHERE created_at < $1
+`
+
+func (q *Queries) DeleteOldAICalls(ctx context.Context, createdAt time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOldAICalls, createdAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const deleteOldAppliedMutations = `-- name: DeleteOldAppliedMutations :execrows
 
 DELETE FROM applied_mutations WHERE applied_at < $1

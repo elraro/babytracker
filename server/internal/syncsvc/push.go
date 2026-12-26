@@ -115,7 +115,7 @@ func (s *Service) applyInTx(ctx context.Context, actor auth.Claims, m Mutation, 
 		}
 		rec := store.InsertAppliedMutationParams{
 			FamilyID: actor.FamilyID, MutationID: m.MutationID, DeviceID: actor.DeviceID,
-			Entity: m.Entity, EntityID: m.EntityID, Status: StatusApplied, Merged: out.merged,
+			Entity: recordedEntity(m.Entity), EntityID: m.EntityID, Status: StatusApplied, Merged: out.merged,
 		}
 		res = Result{MutationID: m.MutationID, Status: StatusApplied, Merged: out.merged, Data: out.data}
 		if out.errorCode != "" {
@@ -125,6 +125,14 @@ func (s *Service) applyInTx(ctx context.Context, actor auth.Claims, m Mutation, 
 		return q.InsertAppliedMutation(ctx, rec)
 	})
 	return res, err
+}
+
+// recordedEntity keeps whatever else a client sent as the entity out of the database.
+func recordedEntity(entity string) string {
+	if entity == "event" || entity == "baby" {
+		return entity
+	}
+	return "unknown"
 }
 
 // replay rebuilds the result of a mutation that was already processed.

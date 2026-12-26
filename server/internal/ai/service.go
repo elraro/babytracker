@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"babytracker/internal/apperr"
 	"babytracker/internal/store"
@@ -34,14 +35,15 @@ var (
 type Service struct {
 	// provider is nil when the operator configured none.
 	provider   Provider
+	pool       *pgxpool.Pool
 	q          *store.Queries
 	dailyLimit int
 	now        func() time.Time
 	log        *slog.Logger
 }
 
-func NewService(provider Provider, q *store.Queries, dailyLimit int, now func() time.Time, log *slog.Logger) *Service {
-	return &Service{provider: provider, q: q, dailyLimit: dailyLimit, now: now, log: log}
+func NewService(provider Provider, pool *pgxpool.Pool, dailyLimit int, now func() time.Time, log *slog.Logger) *Service {
+	return &Service{provider: provider, pool: pool, q: store.New(pool), dailyLimit: dailyLimit, now: now, log: log}
 }
 
 type Status struct {
@@ -59,7 +61,7 @@ func (s *Service) Status(ctx context.Context, family store.Family) (Status, erro
 		return st, nil
 	}
 	st.Configured, st.Provider, st.Model = true, s.provider.Name(), s.provider.Model()
-	used, err := s.q.CountAIAnalysesSince(ctx, store.CountAIAnalysesSinceParams{FamilyID: family.ID, CreatedAt: s.now().Add(-limitWindow)})
+	used, err := s.q.CountAICallsSince(ctx, store.CountAICallsSinceParams{FamilyID: family.ID, CreatedAt: s.now().Add(-limitWindow)})
 	if err != nil {
 		return Status{}, err
 	}
@@ -103,15 +105,7 @@ func (s *Service) Analyze(ctx context.Context, in AnalyzeInput) (store.AiAnalysi
 		return store.AiAnalysis{}, false, err
 	}
 
-	used, err := s.q.CountAIAnalysesSince(ctx, store.CountAIAnalysesSinceParams{FamilyID: in.Family.ID, CreatedAt: s.now().Add(-limitWindow)})
-	if err != nil {
-		return store.AiAnalysis{}, false, err
-	}
-	if int(used) >= s.dailyLimit {
-		return store.AiAnalysis{}, false, errRateLimited
-	}
-
-	analysis, err := s.ask(ctx, BuildRequest(contextJSON, in.Locale), contextJSON)
+	analysis, err := s.ask(ctx, in.Family.ID, BuildRequest(contextJSON, in.Locale), contextJSON)
 	if err != nil {
 		return store.AiAnalysis{}, false, err
 	}
@@ -128,10 +122,38 @@ func (s *Service) Analyze(ctx context.Context, in AnalyzeInput) (store.AiAnalysi
 	return row, false, err
 }
 
+// reserve takes one provider call from the family's daily allowance, before the call is
+// made: the family's lock makes simultaneous requests see each other.
+func (s *Service) reserve(ctx context.Context, familyID uuid.UUID) (uuid.UUID, error) {
+	id := uuid.Must(uuid.NewV7())
+	err := store.InTx(ctx, s.pool, pgx.TxOptions{}, func(q *store.Queries) error {
+		if _, err := q.LockFamily(ctx, familyID); err != nil {
+			return err
+		}
+		now := s.now()
+		used, err := q.CountAICallsSince(ctx, store.CountAICallsSinceParams{FamilyID: familyID, CreatedAt: now.Add(-limitWindow)})
+		if err != nil {
+			return err
+		}
+		if int(used) >= s.dailyLimit {
+			return errRateLimited
+		}
+		return q.InsertAICall(ctx, store.InsertAICallParams{ID: id, FamilyID: familyID, CreatedAt: now})
+	})
+	return id, err
+}
+
 // ask calls the provider and validates the answer, retrying once. The log line carries
 // sizes and outcomes only — never the context or the answer.
-func (s *Service) ask(ctx context.Context, req Request, contextJSON []byte) (Analysis, error) {
+func (s *Service) ask(ctx context.Context, familyID uuid.UUID, req Request, contextJSON []byte) (Analysis, error) {
 	for attempt := 1; attempt <= attempts; attempt++ {
+		call, err := s.reserve(ctx, familyID)
+		if attempt > 1 && errors.Is(err, errRateLimited) {
+			break // the first answer was refused, and there is no allowance left to retry
+		}
+		if err != nil {
+			return Analysis{}, err
+		}
 		started := time.Now()
 		resp, err := s.provider.Analyze(ctx, req)
 		attrs := []any{
@@ -142,6 +164,13 @@ func (s *Service) ask(ctx context.Context, req Request, contextJSON []byte) (Ana
 		if err != nil {
 			// A failed call is not retried here: the SDK already retried what is retryable.
 			s.log.Warn("ai call failed", append(attrs, "error", err.Error())...)
+			// It gave nothing, so it does not count — unless the caller hung up: the provider
+			// may have done the work, and hanging up must not be a way around the limit.
+			if ctx.Err() == nil {
+				if err := s.q.DeleteAICall(ctx, store.DeleteAICallParams{ID: call, FamilyID: familyID}); err != nil {
+					return Analysis{}, err
+				}
+			}
 			return Analysis{}, errUpstream
 		}
 		analysis, err := ParseAnalysis(resp.JSON, contextJSON)

@@ -171,12 +171,28 @@ func TestAIAnswerIsValidatedBeforeItIsShown(t *testing.T) {
 		t.Error("a rejected answer was stored")
 	}
 
+	// Both calls count, although nothing was shown: the provider charges for them.
+	if _, st := a.do("GET", "/ai/status", nil); st["remaining_today"] != float64(testAIDailyLimit-2) {
+		t.Errorf("remaining after a refused answer = %v", st["remaining_today"])
+	}
+
 	// A provider failure is reported as such, and does not use up the daily allowance.
 	e.model.fail = true
 	status, body = a.do("POST", "/ai/analyses", analysisRequest(baby))
 	expectError(t, status, body, http.StatusBadGateway, "ai_provider_error")
-	if _, st := a.do("GET", "/ai/status", nil); st["remaining_today"] != float64(testAIDailyLimit) {
+	if _, st := a.do("GET", "/ai/status", nil); st["remaining_today"] != float64(testAIDailyLimit-2) {
 		t.Errorf("remaining after failures = %v", st["remaining_today"])
+	}
+
+	// With one call left there is no retry, and after it no call at all.
+	e.model.fail = false
+	calls := e.model.calls()
+	status, body = a.do("POST", "/ai/analyses", analysisRequest(baby))
+	expectError(t, status, body, http.StatusBadGateway, "ai_provider_error")
+	status, body = a.do("POST", "/ai/analyses", analysisRequest(baby))
+	expectError(t, status, body, http.StatusTooManyRequests, "rate_limited")
+	if made := e.model.calls() - calls; made != 1 {
+		t.Errorf("%d provider calls with one left, want 1", made)
 	}
 }
 

@@ -13,7 +13,8 @@ families ──< users ──< devices ──< refresh_tokens
     │           └──< invites
     ├──< babies ──< events
     ├──< applied_mutations
-    └──< ai_analyses
+    ├──< ai_analyses
+    └──< ai_calls
 ```
 
 Syncable entities (replicated to devices): `babies`, `events`, and `families`
@@ -215,6 +216,13 @@ CREATE TABLE ai_analyses (                        -- migration 00002
   created_at   timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (baby_id, family_id) REFERENCES babies (id, family_id)
 );
+
+CREATE TABLE ai_calls (                           -- migration 00005; for the daily limit
+  id            uuid PRIMARY KEY,
+  family_id     uuid        NOT NULL REFERENCES families(id),
+  created_at    timestamptz NOT NULL              -- one row per request sent to the provider
+);
+CREATE INDEX ai_calls_recent ON ai_calls (family_id, created_at);
 ```
 
 ## 4. Design notes
@@ -242,7 +250,7 @@ CREATE TABLE ai_analyses (                        -- migration 00002
   [SYNC.md](SYNC.md) §7.
 - **Retention.** A daily job in the server (`store.Prune`) drops `applied_mutations`
   rows older than 90 days, and refresh tokens and codes that stopped being usable more
-  than 30 days ago. Family data — events, babies, their tombstones, analyses — is never
+  than 30 days ago, and `ai_calls` rows older than 7 days. Family data — events, babies, their tombstones, analyses — is never
   pruned. Backups: `deploy/backup.sh`.
 
 ## 5. Android (Room) mirror

@@ -18,3 +18,6 @@ WHERE expires_at < $1 OR used_at < $1 OR revoked_at < $1;
 
 -- name: DeleteOldInvites :execrows
 DELETE FROM invites WHERE expires_at < $1 OR redeemed_at < $1;
+
+-- name: DeleteOldAICalls :execrows
+DELETE FROM ai_calls WHERE created_at < $1;

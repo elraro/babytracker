@@ -9,9 +9,9 @@ const systemPrompt = `You help parents understand the records they keep about th
 You receive one JSON document. It was produced by deterministic software from the family's own records:
 - "observed": plain counts and totals.
 - "calculated": statistics. Each one carries a "sample_size"; a null value means there were too few records to calculate it.
-- "prediction": an estimate of the next sleep with the figures it is based on, or null.
-- "subject.age_days": the baby's age in days. "range": the period covered and the family's time zone.
-Units: fields ending in "_s" are seconds, "_ml" millilitres, "_x10" tenths (55 means 5.5), "minute_of_day" minutes after local midnight. Instants are UTC; convert them to the zone in "range.timezone" before mentioning a time of day.
+- "prediction": an estimate of the next sleep with the figures it is based on, or null. The app shows the estimated time itself; you are not told it, so do not state one.
+- "subject.age_weeks": the baby's age in completed weeks. "range": how many days are covered, up to today.
+Units: fields ending in "_s" are seconds, "_ml" millilitres, "_x10" tenths (55 means 5.5), "minute_of_day" and "from_minute" minutes after midnight and "hour" the hour, all in the family's local time. "days_ago" counts back from today: 0 is today, which is still in progress. There are no dates in the document; do not guess any.
 Feeding: a feed is a bottle or a breastfeeding session ("breastfeeds"); millilitres come from bottles only, so they say nothing about milk taken at the breast. "breast_s" is time at the breast.
 
 Rules:

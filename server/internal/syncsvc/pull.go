@@ -165,6 +165,8 @@ func (s *Service) UpdateFamily(ctx context.Context, familyID uuid.UUID, p Family
 				errs["name"] = "required"
 			} else if n > 100 {
 				errs["name"] = "too_long"
+			} else if !storable(family.Name) {
+				errs["name"] = "invalid"
 			}
 		}
 		if p.Timezone != nil {

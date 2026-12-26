@@ -104,6 +104,11 @@ func (s *server) handleListEvents(w http.ResponseWriter, r *http.Request, c auth
 	if params.Types == nil {
 		params.Types = []string{}
 	}
+	for _, t := range params.Types {
+		if strings.ContainsRune(t, 0) { // PostgreSQL text cannot hold it
+			fields["type"] = "invalid"
+		}
+	}
 	limit := defaultEventsLimit
 	if v := query.Get("limit"); v != "" {
 		n, err := strconv.Atoi(v)

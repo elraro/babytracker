@@ -226,7 +226,8 @@ All times are truncated to whole seconds and output in UTC.
 ```
 
 That example is worked out by hand in `predict.TestMorningEstimateByHand`. `basis` is
-what the app shows under the estimate and what the AI receives. The method is
+what the app shows under the estimate; the AI receives it without `awake_since`, and never
+the times of the window (AI.md §4). The method is
 intentionally simple and inspectable: it describes what usually happened, and the app
 says so ("an estimate from past records, not a schedule").
 

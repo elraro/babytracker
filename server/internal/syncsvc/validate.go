@@ -260,6 +260,8 @@ func validateBaby(b *store.Baby) map[string]string {
 	b.Name = strings.TrimSpace(b.Name)
 	b.Notes = normalizeNotes(b.Notes, errs)
 	switch n := utf8.RuneCountInString(b.Name); {
+	case !storable(b.Name):
+		errs["name"] = "invalid"
 	case n == 0:
 		errs["name"] = "required"
 	case n > 100:
@@ -282,6 +284,8 @@ func normalizeNotes(notes *string, errs map[string]string) *string {
 	}
 	if utf8.RuneCountInString(*notes) > maxNotesLen {
 		errs["notes"] = "too_long"
+	} else if !storable(*notes) {
+		errs["notes"] = "invalid"
 	}
 	return notes
 }
@@ -298,9 +302,15 @@ func normalizeShort(v *string, key string, errs map[string]string) *string {
 	}
 	if utf8.RuneCountInString(t) > maxNameLen {
 		errs[key] = "too_long"
+	} else if !storable(t) {
+		errs[key] = "invalid"
 	}
 	return &t
 }
+
+// storable reports whether PostgreSQL can hold the text: it refuses the NUL character, and
+// that error would fail the whole batch, forever.
+func storable(text string) bool { return !strings.ContainsRune(text, 0) }
 
 // plausibleInstant rejects garbage without second-guessing a device whose clock is off:
 // a wrong time is recoverable by editing the event, a rejected event is lost.

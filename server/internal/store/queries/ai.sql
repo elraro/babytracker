@@ -16,5 +16,11 @@ WHERE family_id = $1 AND baby_id = $2
 ORDER BY created_at DESC
 LIMIT $3;
 
--- name: CountAIAnalysesSince :one
-SELECT count(*) FROM ai_analyses WHERE family_id = $1 AND created_at >= $2;
+-- name: CountAICallsSince :one
+SELECT count(*) FROM ai_calls WHERE family_id = $1 AND created_at >= $2;
+
+-- name: InsertAICall :exec
+INSERT INTO ai_calls (id, family_id, created_at) VALUES ($1, $2, $3);
+
+-- name: DeleteAICall :exec
+DELETE FROM ai_calls WHERE id = $1 AND family_id = $2;

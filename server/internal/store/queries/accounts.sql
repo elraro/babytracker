@@ -35,7 +35,16 @@ SELECT * FROM users WHERE email = $1;
 SELECT * FROM users WHERE id = $1;
 
 -- name: ListFamilyUsers :many
-SELECT * FROM users WHERE family_id = $1 ORDER BY created_at, id;
+SELECT * FROM users WHERE family_id = $1 AND disabled_at IS NULL ORDER BY created_at, id;
+
+-- name: ListAllUsers :many
+-- For the operator's command line only: every family on the server.
+SELECT u.id, u.email, u.display_name, u.disabled_at, u.family_id, f.name AS family_name
+FROM users u JOIN families f ON f.id = u.family_id
+ORDER BY f.created_at, f.id, u.created_at, u.id;
+
+-- name: SetUserDisabledAt :exec
+UPDATE users SET disabled_at = $2, updated_at = now() WHERE id = $1;
 
 -- name: SetUserPassword :exec
 UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1;
@@ -65,6 +74,23 @@ SELECT * FROM devices WHERE family_id = $1 ORDER BY created_at, id;
 -- name: RevokeFamilyDevice :execrows
 UPDATE devices SET revoked_at = COALESCE(revoked_at, now()) WHERE id = $1 AND family_id = $2;
 
+-- name: RevokeUserDevices :exec
+UPDATE devices SET revoked_at = COALESCE(revoked_at, now()) WHERE user_id = $1;
+
+-- name: IsDeviceSignedIn :one
+-- Whether an access token still stands for a live session: the member was not removed, the
+-- device was not revoked, and it holds a usable refresh token (sign-out, a password change
+-- on another phone and a reset all revoke it).
+SELECT EXISTS (
+  SELECT 1
+  FROM devices d
+  JOIN users u ON u.id = d.user_id
+  JOIN refresh_tokens r ON r.device_id = d.id AND r.user_id = u.id
+  WHERE d.id = sqlc.arg(device_id) AND d.family_id = sqlc.arg(family_id) AND u.id = sqlc.arg(user_id)
+    AND d.revoked_at IS NULL AND u.disabled_at IS NULL
+    AND r.revoked_at IS NULL AND r.used_at IS NULL AND r.expires_at > sqlc.arg(now)::timestamptz
+);
+
 -- name: InsertRefreshToken :exec
 INSERT INTO refresh_tokens (id, device_id, user_id, token_hash, expires_at)
 VALUES ($1, $2, $3, $4, $5);
@@ -91,11 +117,19 @@ WHERE user_id = $1 AND device_id <> $2 AND revoked_at IS NULL;
 INSERT INTO invites (id, family_id, code_hash, purpose, user_id, created_by, expires_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7);
 
+-- name: GetInvite :one
+SELECT * FROM invites WHERE code_hash = $1;
+
 -- name: GetInviteForUpdate :one
 SELECT * FROM invites WHERE code_hash = $1 FOR UPDATE;
 
 -- name: RedeemInvite :exec
 UPDATE invites SET redeemed_at = now() WHERE id = $1;
+
+-- name: ExpireFamilyJoinInvites :exec
+UPDATE invites SET expires_at = sqlc.arg(now)::timestamptz
+WHERE family_id = sqlc.arg(family_id) AND purpose = 'join_family'
+  AND redeemed_at IS NULL AND expires_at > sqlc.arg(now)::timestamptz;
 
 -- name: ExpireUserSetPasswordInvites :exec
 UPDATE invites SET expires_at = now()

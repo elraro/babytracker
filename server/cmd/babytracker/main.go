@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"text/tabwriter"
 	"time"
 	_ "time/tzdata" // zone data in the binary: the container image has none
 
@@ -30,6 +31,9 @@ const usage = `Usage:
   babytracker migrate                    run migrations and exit
   babytracker admin create-family -name N -timezone TZ -email E -display-name D
   babytracker admin reset-password -email E
+  babytracker admin list-members         every family's members
+  babytracker admin remove-member -email E     takes a member's access away
+  babytracker admin restore-member -email E    gives it back
 `
 
 func main() {
@@ -109,7 +113,7 @@ func serve(ctx context.Context, cfg config.Config) error {
 	if provider != nil {
 		logger.Info("ai provider configured", "provider", provider.Name(), "model", provider.Model())
 	}
-	aiSvc := ai.NewService(provider, store.New(pool), cfg.AIDailyLimit, time.Now, logger)
+	aiSvc := ai.NewService(provider, pool, cfg.AIDailyLimit, time.Now, logger)
 
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
@@ -150,7 +154,7 @@ func housekeeping(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logger) 
 		if err != nil {
 			logger.Warn("housekeeping failed", "error", err.Error())
 		} else if pruned != (store.Pruned{}) {
-			logger.Info("housekeeping", "mutations", pruned.Mutations, "refresh_tokens", pruned.RefreshTokens, "invites", pruned.Invites)
+			logger.Info("housekeeping", "mutations", pruned.Mutations, "refresh_tokens", pruned.RefreshTokens, "invites", pruned.Invites, "ai_calls", pruned.AICalls)
 		}
 		select {
 		case <-ctx.Done():
@@ -207,6 +211,40 @@ func admin(ctx context.Context, cfg config.Config, args []string) error {
 			return err
 		}
 		printSetupCode(code)
+		return nil
+	case "list-members":
+		members, err := authSvc.ListMembers(ctx)
+		if err != nil {
+			return err
+		}
+		out := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+		fmt.Fprintln(out, "FAMILY\tE-MAIL\tNAME\tACCESS")
+		for _, m := range members {
+			access := "yes"
+			if m.DisabledAt != nil {
+				access = "removed " + m.DisabledAt.UTC().Format(time.DateOnly)
+			}
+			fmt.Fprintf(out, "%s\t%s\t%s\t%s\n", m.FamilyName, m.Email, m.DisplayName, access)
+		}
+		return out.Flush()
+	case "remove-member", "restore-member":
+		fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
+		email := fs.String("email", "", "e-mail of the member")
+		if err := fs.Parse(args[1:]); err != nil {
+			return err
+		}
+		if args[0] == "restore-member" {
+			if err := authSvc.RestoreMember(ctx, *email); err != nil {
+				return err
+			}
+			fmt.Println("Access restored. They can sign in again with their password.")
+			return nil
+		}
+		if err := authSvc.RemoveMember(ctx, *email); err != nil {
+			return err
+		}
+		fmt.Printf("Access removed: signed out everywhere, and the family's pending invitation codes are cancelled.\n"+
+			"A phone that is syncing right now can go on for up to %s. The records they made are kept.\n", cfg.AccessTokenTTL)
 		return nil
 	default:
 		fmt.Fprint(os.Stderr, usage)

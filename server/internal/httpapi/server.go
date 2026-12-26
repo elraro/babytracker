@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/netip"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -42,6 +43,8 @@ type server struct {
 	loginByIP      *keyedLimiter
 	refreshByIP    *keyedLimiter
 	redeemByIP     *keyedLimiter
+	passwordByUser *keyedLimiter
+	proxyWarning   sync.Once
 }
 
 // New returns the HTTP handler for the whole API.
@@ -53,6 +56,7 @@ func New(d Deps) http.Handler {
 		loginByIP:      newKeyedLimiter(d.RateLimits.LoginPerIP),
 		refreshByIP:    newKeyedLimiter(d.RateLimits.RefreshPerIP),
 		redeemByIP:     newKeyedLimiter(d.RateLimits.RedeemPerIP),
+		passwordByUser: newKeyedLimiter(d.RateLimits.PasswordPerUser),
 	}
 	mux := http.NewServeMux()
 	const v1 = "/api/v1"

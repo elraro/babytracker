@@ -1,9 +1,9 @@
 package httpapi
 
 import (
+	"crypto/sha256"
 	"errors"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -75,9 +75,10 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) error {
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	ip, now := clientIP(r, s.TrustedProxies), s.Now()
-	emailKey := ip + "|" + strings.ToLower(strings.TrimSpace(in.Email))
-	if !s.loginByIP.allow(ip, now) || !s.loginByIPEmail.allow(emailKey, now) {
+	client, now := s.clientKey(r), s.Now()
+	// Hashed, so that the limiter never holds on to however much a client sent as an e-mail.
+	email := sha256.Sum256([]byte(auth.NormalizeEmail(in.Email)))
+	if !s.loginByIP.allow(client, now) || !s.loginByIPEmail.allow(client+"|"+string(email[:]), now) {
 		return errRateLimited
 	}
 	sess, err := s.Auth.Login(r.Context(), in.Email, in.Password, in.Device)
@@ -96,7 +97,7 @@ func (s *server) handleRefresh(w http.ResponseWriter, r *http.Request) error {
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	if !s.refreshByIP.allow(clientIP(r, s.TrustedProxies), s.Now()) {
+	if !s.refreshByIP.allow(s.clientKey(r), s.Now()) {
 		return errRateLimited
 	}
 	sess, err := s.Auth.Refresh(r.Context(), in.RefreshToken, in.DeviceID)
@@ -118,7 +119,7 @@ func (s *server) handleRedeemInvite(w http.ResponseWriter, r *http.Request) erro
 	if err := readJSON(w, r, &in); err != nil {
 		return err
 	}
-	if !s.redeemByIP.allow(clientIP(r, s.TrustedProxies), s.Now()) {
+	if !s.redeemByIP.allow(s.clientKey(r), s.Now()) {
 		return errRateLimited
 	}
 	sess, err := s.Auth.RedeemInvite(r.Context(), auth.RedeemInput{
@@ -146,6 +147,10 @@ func (s *server) handleChangePassword(w http.ResponseWriter, r *http.Request, c 
 	}
 	if err := readJSON(w, r, &in); err != nil {
 		return err
+	}
+	// Otherwise a stolen access token could be used to guess the password.
+	if !s.passwordByUser.allow(c.UserID.String(), s.Now()) {
+		return errRateLimited
 	}
 	if err := s.Auth.ChangePassword(r.Context(), c, in.CurrentPassword, in.NewPassword); err != nil {
 		return err
@@ -195,27 +200,19 @@ func (s *server) handleListDevices(w http.ResponseWriter, r *http.Request, c aut
 	return nil
 }
 
-// handleRevokeDevice signs a device out. Its current access token stays valid until it
-// expires (at most the access-token TTL); it cannot be refreshed.
+// handleRevokeDevice signs a device out. Its current access token can still read and write
+// records until it expires (at most the access-token TTL); it cannot be refreshed, nor used
+// for anything that would outlive it (auth.Service.requireSignedIn).
 func (s *server) handleRevokeDevice(w http.ResponseWriter, r *http.Request, c auth.Claims) error {
 	id, err := pathUUID(r, "id")
 	if err != nil {
 		return err
 	}
-	return store.InTx(r.Context(), s.Pool, pgx.TxOptions{}, func(q *store.Queries) error {
-		rows, err := q.RevokeFamilyDevice(r.Context(), store.RevokeFamilyDeviceParams{ID: id, FamilyID: c.FamilyID})
-		if err != nil {
-			return err
-		}
-		if rows == 0 {
-			return apperr.NotFound()
-		}
-		if err := q.RevokeDeviceTokens(r.Context(), id); err != nil {
-			return err
-		}
-		w.WriteHeader(http.StatusNoContent)
-		return nil
-	})
+	if err := s.Auth.RevokeDevice(r.Context(), c, id); err != nil {
+		return err
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
 }
 
 func notFoundIfNoRows(err error) error {

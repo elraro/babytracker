@@ -19,7 +19,6 @@ import (
 	"babytracker/internal/ai"
 	"babytracker/internal/auth"
 	"babytracker/internal/httpapi"
-	"babytracker/internal/store"
 	"babytracker/internal/syncsvc"
 	"babytracker/internal/testutil"
 )
@@ -108,7 +107,7 @@ func newEnvWithModel(t *testing.T, limits httpapi.RateLimits, model *fakeModel) 
 	}
 	srv := httptest.NewServer(httpapi.New(httpapi.Deps{
 		Pool: pool, Auth: authSvc, Sync: syncsvc.NewService(pool, clock.Now), Issuer: issuer,
-		AI:     ai.NewService(provider, store.New(pool), testAIDailyLimit, clock.Now, logger),
+		AI:     ai.NewService(provider, pool, testAIDailyLimit, clock.Now, logger),
 		Logger: logger, Now: clock.Now, RateLimits: limits,
 	}))
 	t.Cleanup(srv.Close)

@@ -84,6 +84,22 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const expireFamilyJoinInvites = `-- name: ExpireFamilyJoinInvites :exec
+UPDATE invites SET expires_at = $1::timestamptz
+WHERE family_id = $2 AND purpose = 'join_family'
+  AND redeemed_at IS NULL AND expires_at > $1::timestamptz
+`
+
+type ExpireFamilyJoinInvitesParams struct {
+	Now      time.Time
+	FamilyID uuid.UUID
+}
+
+func (q *Queries) ExpireFamilyJoinInvites(ctx context.Context, arg ExpireFamilyJoinInvitesParams) error {
+	_, err := q.db.Exec(ctx, expireFamilyJoinInvites, arg.Now, arg.FamilyID)
+	return err
+}
+
 const expireUserSetPasswordInvites = `-- name: ExpireUserSetPasswordInvites :exec
 UPDATE invites SET expires_at = now()
 WHERE user_id = $1 AND purpose = 'set_password' AND redeemed_at IS NULL AND expires_at > now()
@@ -159,6 +175,27 @@ func (q *Queries) GetFamilyDevice(ctx context.Context, arg GetFamilyDeviceParams
 		&i.CreatedAt,
 		&i.LastSeenAt,
 		&i.RevokedAt,
+	)
+	return i, err
+}
+
+const getInvite = `-- name: GetInvite :one
+SELECT id, family_id, code_hash, purpose, user_id, created_by, created_at, expires_at, redeemed_at FROM invites WHERE code_hash = $1
+`
+
+func (q *Queries) GetInvite(ctx context.Context, codeHash []byte) (Invite, error) {
+	row := q.db.QueryRow(ctx, getInvite, codeHash)
+	var i Invite
+	err := row.Scan(
+		&i.ID,
+		&i.FamilyID,
+		&i.CodeHash,
+		&i.Purpose,
+		&i.UserID,
+		&i.CreatedBy,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.RedeemedAt,
 	)
 	return i, err
 }
@@ -323,6 +360,83 @@ func (q *Queries) InsertRefreshToken(ctx context.Context, arg InsertRefreshToken
 	return err
 }
 
+const isDeviceSignedIn = `-- name: IsDeviceSignedIn :one
+SELECT EXISTS (
+  SELECT 1
+  FROM devices d
+  JOIN users u ON u.id = d.user_id
+  JOIN refresh_tokens r ON r.device_id = d.id AND r.user_id = u.id
+  WHERE d.id = $1 AND d.family_id = $2 AND u.id = $3
+    AND d.revoked_at IS NULL AND u.disabled_at IS NULL
+    AND r.revoked_at IS NULL AND r.used_at IS NULL AND r.expires_at > $4::timestamptz
+)
+`
+
+type IsDeviceSignedInParams struct {
+	DeviceID uuid.UUID
+	FamilyID uuid.UUID
+	UserID   uuid.UUID
+	Now      time.Time
+}
+
+// Whether an access token still stands for a live session: the member was not removed, the
+// device was not revoked, and it holds a usable refresh token (sign-out, a password change
+// on another phone and a reset all revoke it).
+func (q *Queries) IsDeviceSignedIn(ctx context.Context, arg IsDeviceSignedInParams) (bool, error) {
+	row := q.db.QueryRow(ctx, isDeviceSignedIn,
+		arg.DeviceID,
+		arg.FamilyID,
+		arg.UserID,
+		arg.Now,
+	)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const listAllUsers = `-- name: ListAllUsers :many
+SELECT u.id, u.email, u.display_name, u.disabled_at, u.family_id, f.name AS family_name
+FROM users u JOIN families f ON f.id = u.family_id
+ORDER BY f.created_at, f.id, u.created_at, u.id
+`
+
+type ListAllUsersRow struct {
+	ID          uuid.UUID
+	Email       string
+	DisplayName string
+	DisabledAt  *time.Time
+	FamilyID    uuid.UUID
+	FamilyName  string
+}
+
+// For the operator's command line only: every family on the server.
+func (q *Queries) ListAllUsers(ctx context.Context) ([]ListAllUsersRow, error) {
+	rows, err := q.db.Query(ctx, listAllUsers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListAllUsersRow
+	for rows.Next() {
+		var i ListAllUsersRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Email,
+			&i.DisplayName,
+			&i.DisabledAt,
+			&i.FamilyID,
+			&i.FamilyName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listFamilyChanges = `-- name: ListFamilyChanges :many
 SELECT id, name, timezone, ai_enabled, sync_seq, sync_epoch, seq, version, created_at, updated_at FROM families WHERE id = $1 AND seq > $2
 `
@@ -398,7 +512,7 @@ func (q *Queries) ListFamilyDevices(ctx context.Context, familyID uuid.UUID) ([]
 }
 
 const listFamilyUsers = `-- name: ListFamilyUsers :many
-SELECT id, family_id, email, display_name, password_hash, created_at, updated_at, disabled_at FROM users WHERE family_id = $1 ORDER BY created_at, id
+SELECT id, family_id, email, display_name, password_hash, created_at, updated_at, disabled_at FROM users WHERE family_id = $1 AND disabled_at IS NULL ORDER BY created_at, id
 `
 
 func (q *Queries) ListFamilyUsers(ctx context.Context, familyID uuid.UUID) ([]User, error) {
@@ -505,6 +619,15 @@ func (q *Queries) RevokeFamilyDevice(ctx context.Context, arg RevokeFamilyDevice
 	return result.RowsAffected(), nil
 }
 
+const revokeUserDevices = `-- name: RevokeUserDevices :exec
+UPDATE devices SET revoked_at = COALESCE(revoked_at, now()) WHERE user_id = $1
+`
+
+func (q *Queries) RevokeUserDevices(ctx context.Context, userID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, revokeUserDevices, userID)
+	return err
+}
+
 const revokeUserTokens = `-- name: RevokeUserTokens :exec
 UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL
 `
@@ -540,6 +663,20 @@ type SetFamilySyncSeqParams struct {
 
 func (q *Queries) SetFamilySyncSeq(ctx context.Context, arg SetFamilySyncSeqParams) error {
 	_, err := q.db.Exec(ctx, setFamilySyncSeq, arg.ID, arg.SyncSeq)
+	return err
+}
+
+const setUserDisabledAt = `-- name: SetUserDisabledAt :exec
+UPDATE users SET disabled_at = $2, updated_at = now() WHERE id = $1
+`
+
+type SetUserDisabledAtParams struct {
+	ID         uuid.UUID
+	DisabledAt *time.Time
+}
+
+func (q *Queries) SetUserDisabledAt(ctx context.Context, arg SetUserDisabledAtParams) error {
+	_, err := q.db.Exec(ctx, setUserDisabledAt, arg.ID, arg.DisabledAt)
 	return err
 }
 

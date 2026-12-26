@@ -25,6 +25,12 @@ type AiAnalysis struct {
 	CreatedAt   time.Time
 }
 
+type AiCall struct {
+	ID        uuid.UUID
+	FamilyID  uuid.UUID
+	CreatedAt time.Time
+}
+
 type AppliedMutation struct {
 	FamilyID   uuid.UUID
 	MutationID uuid.UUID

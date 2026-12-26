@@ -83,7 +83,7 @@ Family 1 ──< User >── Device
 Package layout (`server/`):
 
 ```
-cmd/babytracker/        main: serve | migrate | admin create-family | admin reset-password
+cmd/babytracker/        main: serve | migrate | admin (create-family, reset-password, list-, remove-, restore-member)
 internal/config/        env parsing + validation
 internal/httpapi/       router, middleware (auth, request id, logging, rate limit), handlers, DTOs
 internal/auth/          hashing, tokens, invites
@@ -315,10 +315,21 @@ is open, or on next open.
   devices. A device list in Settings allows revoking a lost phone. Revocation stops
   refresh immediately; an access token already issued stays valid until it expires
   (≤ 15 min), which is the price of verifying access tokens without a database lookup.
+  Such a token can read and record, but nothing that outlives it: creating invitations,
+  changing the password and signing devices out check the session in the database
+  (`auth.Service.requireSignedIn`).
+- **Shutting somebody out** (revoking a device, changing the password, removing a member)
+  also cancels the family's pending invitation codes. Everything that changes who has
+  access takes the family's row lock first, so an invitation cannot slip in between.
 - A device ID is bound to the family that first signed in with it.
 - **Rate limiting**: login, refresh and invite redemption are limited per IP and
-  per e-mail; failed logins use a constant-time comparison path whether or not the
-  e-mail exists.
+  per e-mail, and password changes per user (API.md §8); failed logins use a constant-time
+  comparison path whether or not the e-mail exists. The limiter's memory is bounded, and
+  passwords are hashed outside database transactions, a few at a time.
+- **Removing a member**: `babytracker admin remove-member --email …` signs the user out
+  everywhere and refuses further sign-ins; `restore-member` undoes it, `list-members` shows
+  everybody. What they recorded stays. It is an operator command, not a button: members have
+  no roles, so in the app the person being removed could remove the others first.
 - **Provisioning**: `babytracker admin create-family --name … --email …` creates
   the family and first user and prints a one-time password-setup code (valid 7 days).
   `babytracker admin reset-password --email …` issues a new one for an existing user. Other
@@ -381,8 +392,11 @@ is open, or on next open.
 - ✔ Replayed mutations do not create duplicates.
 - All SQL is parameterized (sqlc); request bodies are size-limited and validated.
 - TLS terminates at the reverse proxy (Caddy, optional compose profile). The Android
-  release build forbids cleartext traffic; the debug build allows it only for
-  `10.0.2.2` and `localhost`.
+  release build forbids cleartext traffic; the debug and staging builds allow it, for a
+  development server on the same machine or network (§11), and are never distributed.
+- ✔ A session that ended (revoked, signed out, password changed, member removed) cannot
+  create invitations, change the password or sign devices out with its last access token.
+- ✔ The server's memory does not grow with what unauthenticated clients send.
 - Secrets only from the environment. `.env` is git-ignored.
 - AI calls happen only if the operator configured a provider **and** the family
   enabled AI. See [AI.md](AI.md).

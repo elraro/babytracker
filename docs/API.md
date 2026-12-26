@@ -25,6 +25,8 @@ production.
 
   `code` is a stable machine identifier; the app maps it to a localized string.
   `message` is for logs and developers and is never shown to users.
+- **Text** may not contain the NUL character (U+0000), which PostgreSQL cannot store: the
+  field is `invalid`.
 
   | HTTP | Codes |
   |---|---|
@@ -48,12 +50,16 @@ production.
 | POST | `/auth/login` | public, rate-limited | E-mail + password + device → tokens |
 | POST | `/auth/refresh` | public, rate-limited | Rotate refresh token |
 | POST | `/auth/logout` | bearer | Revoke this device's tokens |
-| POST | `/auth/password` | bearer | Change password; revokes other devices |
-| POST | `/auth/invites` | bearer | Create a single-use join code (48 h) |
+| POST | `/auth/password` | bearer, live session, rate-limited | Change password; revokes the user's other devices and cancels the family's pending join codes |
+| POST | `/auth/invites` | bearer, live session | Create a single-use join code (48 h) |
 | POST | `/auth/invites/redeem` | public, rate-limited | Join a family or set first password |
 | GET | `/me` | bearer | Current user, family, device |
 | GET | `/devices` | bearer | Family's devices |
-| DELETE | `/devices/{id}` | bearer | Revoke a device |
+| DELETE | `/devices/{id}` | bearer, live session | Revoke a device; cancels the family's pending join codes |
+
+*Live session*: besides a valid access token, the device must not have been signed out or
+revoked, and the user must not have been removed; otherwise `401 unauthenticated`. The other
+endpoints accept an access token until it expires (ARCHITECTURE.md §6).
 
 ```jsonc
 // POST /auth/login
@@ -90,7 +96,7 @@ HTTP endpoint; it is a CLI command on the server (see ARCHITECTURE.md §6).
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/family` | Family with members |
+| GET | `/family` | Family with its members (without removed ones) |
 | PATCH | `/family` | `name`, `timezone`, `ai_enabled` (online-only on purpose: AI consent is not queued offline) |
 | GET | `/babies` | Babies of the family |
 | GET | `/babies/{id}` | One baby |
@@ -186,5 +192,11 @@ Returns `403 ai_not_configured` if the operator set no provider and
 
 Request body 1 MB · 200 mutations per push · 500 changes per pull page ·
 login 5/min per IP+e-mail and 20/min per IP · refresh 30/min per IP ·
-invite redemption 5/min per IP · AI analyses per family per day configurable
-(default 20).
+invite redemption 5/min per IP · password change 5/min per user · AI provider calls per
+family per day configurable (default 20).
+
+"IP" is an IPv4 address or an IPv6 /64 network. Behind a proxy it is taken from
+`X-Forwarded-For`, and only if `BT_TRUSTED_PROXIES` lists the proxy. At most four passwords
+are hashed at once; a request that waits longer than 5 s for its turn gets `429` as well.
+There is deliberately no limit per account across addresses: it would let anyone who knows a
+parent's e-mail lock them out.

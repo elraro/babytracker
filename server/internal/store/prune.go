@@ -14,6 +14,8 @@ const (
 	MutationRetention = 90 * 24 * time.Hour
 	// Dead tokens and codes are kept this long for reuse detection and troubleshooting.
 	CredentialRetention = 30 * 24 * time.Hour
+	// The AI limit looks back 24 hours.
+	AICallRetention = 7 * 24 * time.Hour
 )
 
 // Pruned reports what one housekeeping run removed.
@@ -21,6 +23,7 @@ type Pruned struct {
 	Mutations     int64
 	RefreshTokens int64
 	Invites       int64
+	AICalls       int64
 }
 
 // Prune deletes bookkeeping rows that are past their retention. It never touches family
@@ -39,7 +42,10 @@ func Prune(ctx context.Context, pool *pgxpool.Pool, now time.Time) (Pruned, erro
 		if out.RefreshTokens, err = q.DeleteOldRefreshTokens(ctx, cutoff); err != nil {
 			return err
 		}
-		out.Invites, err = q.DeleteOldInvites(ctx, cutoff)
+		if out.Invites, err = q.DeleteOldInvites(ctx, cutoff); err != nil {
+			return err
+		}
+		out.AICalls, err = q.DeleteOldAICalls(ctx, now.Add(-AICallRetention))
 		return err
 	})
 	return out, err

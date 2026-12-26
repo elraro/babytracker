@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -43,18 +44,30 @@ func sampleStats(t *testing.T) stats.Output {
 	return out
 }
 
+func sampleEstimate() predict.Output {
+	woke := time.Date(2026, 10, 8, 9, 0, 0, 0, time.UTC)
+	start, end, point := woke.Add(80*time.Minute), woke.Add(100*time.Minute), woke.Add(90*time.Minute)
+	kind, confidence, overdue := "nap", "moderate", false
+	return predict.Output{
+		Status: predict.StatusOK, Kind: &kind, WindowStart: &start, WindowEnd: &end, Point: &point,
+		Confidence: &confidence, Overdue: &overdue,
+		Basis: &predict.Basis{WakeWindowOrdinal: 2, SampleSize: 12, SampleRule: "ordinal", AwakeSince: woke, P25S: 4800, P50S: 5400, P75S: 6000, LookbackDays: 30},
+	}
+}
+
 func TestContextContainsOnlySummaries(t *testing.T) {
 	now := time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC)
 	birth := time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC)
 	s := sampleStats(t)
 
-	overview := BuildContext(KindOverview, birth, now, madrid(t), s, predict.Output{Status: predict.StatusInsufficient})
+	overview := BuildContext(KindOverview, birth, now, madrid(t), s, sampleEstimate())
 	raw, _ := json.Marshal(overview)
 	var doc map[string]any
 	_ = json.Unmarshal(raw, &doc)
-	// 1 July to 8 October is 99 days: the age is sent, the date of birth is not.
-	if overview.Subject.AgeDays != 99 || strings.Contains(string(raw), "2026-07-01") {
-		t.Errorf("age = %d; context = %s", overview.Subject.AgeDays, raw)
+	// 1 July to 8 October is 99 days: 14 weeks and a day. Together with today's date, which the
+	// provider knows, the days would be the date of birth.
+	if overview.Subject.AgeWeeks != 14 || strings.Contains(string(raw), "age_days") {
+		t.Errorf("age = %d; context = %s", overview.Subject.AgeWeeks, raw)
 	}
 	// No identifiers, names, notes or individual events: the context has no field for them.
 	for _, forbidden := range []string{`"id"`, `"name"`, `"notes"`, `"email"`, `"events"`, `"baby_id"`, `"started_at"`} {
@@ -62,10 +75,23 @@ func TestContextContainsOnlySummaries(t *testing.T) {
 			t.Errorf("context contains %s", forbidden)
 		}
 	}
-	for _, path := range []string{"observed.feeding.total_ml", "calculated.sleep.nap_duration_s", "calculated.wake_windows.overall", "calculated.diapers.total", "prediction.status", "range.timezone"} {
+	for _, path := range []string{"observed.feeding.total_ml", "calculated.sleep.nap_duration_s", "calculated.wake_windows.overall", "calculated.diapers.total", "prediction.status", "prediction.basis.p50_s", "range.days"} {
 		if !pathExists(doc, path) {
 			t.Errorf("overview context lacks %s", path)
 		}
+	}
+	// No date, instant or time zone anywhere, whichever engine field they come from.
+	if found := regexp.MustCompile(`\d{4}-\d{2}|\d{2}:\d{2}|Madrid|"(date|start|end|timezone|awake_since|window_start|window_end|point)"`).FindString(string(raw)); found != "" {
+		t.Errorf("context contains %q: %s", found, raw)
+	}
+	if d := overview.Calculated.Sleep.Daily; len(d) != 7 || d[0].DaysAgo != 6 || d[6].DaysAgo != 0 || d[6].Naps != 1 {
+		t.Errorf("daily sleep = %+v", d)
+	}
+	if d := overview.Calculated.Feeding.Daily; len(d) != 7 || d[6].DaysAgo != 0 || d[6].TotalMl != 120 {
+		t.Errorf("daily feeding = %+v", d)
+	}
+	if d := overview.Calculated.Diapers.Daily; len(d) != 7 || d[0].DaysAgo != 6 || d[6].Wet != 1 {
+		t.Errorf("daily diapers = %+v", d)
 	}
 	// Only hours with feeds are listed, and the histogram is left out.
 	if hours := overview.Calculated.Feeding.ByHour; len(hours) != 1 || hours[0].Hour != 9 {

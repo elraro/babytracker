@@ -60,7 +60,10 @@ Every provider failure — network, HTTP status, a refusal, a truncated answer �
    only be changed online and takes effect immediately on the server.
 3. Each analysis is an explicit user action. There are no background AI calls.
 4. Per-family limit of provider calls in any 24 hours (`BT_AI_DAILY_LIMIT_PER_FAMILY`,
-   default 20). Answers served from the cache and failed calls do not count.
+   default 20). A call is counted before it is made (table `ai_calls`), so simultaneous
+   requests cannot exceed it. An answer that is refused (§6) counts, and so does its retry:
+   the provider charges for them. Answers served from the cache and calls the provider
+   failed do not count.
 5. Server logs record provider, model, token counts, latency and outcome — never
    the context or the response.
 
@@ -70,23 +73,33 @@ Built on the server from the Go statistics engine. Structured JSON, three parts:
 
 ```jsonc
 {
-  "subject": { "age_days": 99 },
-  "range":   { "days": 14, "end": "2026-10-08", "timezone": "Europe/Madrid" },
+  "subject": { "age_weeks": 14 },
+  "range":   { "days": 14, "complete_days": 13 },
   "observed": {           // plain counts and totals
     "feeding": { "days_with_data": 14, "feeds": 96, "total_ml": 12480 },
     "diapers": { "total": 88, "wet": 60, "dirty": 12, "both": 16 },
     "sleep":   { "sessions": 71, "naps": 52 }
   },
-  "calculated": {         // output of docs/STATISTICS.md, each with sample_size
+  "calculated": {         // output of docs/STATISTICS.md, each with sample_size;
+                          // daily rows have "days_ago" (0 = today) instead of a date
     "feeding": { "…": "…" }, "sleep": { "…": "…" }, "wake_windows": { "…": "…" },
     "patterns": { "…": "…", "changes": [ "…" ], "trends": { "half_days": 15, "metrics": [ "…" ] } }
   },
-  "prediction": { "…": "next-sleep output incl. basis, or null" }
+  "prediction": { "…": "status, kind, confidence, overdue and basis; no times; or null" }
 }
 ```
 
-**Not sent**: the baby's name, date of birth (only age in days), parents' names
-or e-mails, free-text notes, raw event lists, device information, IDs.
+**Not sent**: the baby's name, date of birth, parents' names or e-mails, free-text notes,
+raw event lists, device information, IDs — and no date, clock time or time zone at all:
+
+- The age is in completed weeks. The provider knows the day it is asked, so an age in days
+  would be the date of birth. (Asked again and again, it could still narrow the day down
+  from when the number of weeks changes.)
+- The estimate goes without its window and without when the baby last woke up, which is the
+  end of one recorded sleep. The app shows those itself.
+
+`ai.TestContextContainsOnlySummaries` fails if anything that looks like a date, an instant
+or a zone gets in.
 Metrics below their minimum sample size are sent as `null` with their
 `sample_size`, so the model can say "not enough data" instead of guessing.
 
@@ -144,8 +157,8 @@ above the explanation and labels the explanation as AI-written and fallible.
 Results are stored in `ai_analyses` with the SHA-256 of the exact context document. A
 repeated request with an identical context, language, provider and model returns the
 stored result (`"cached": true`) without calling the provider. The context includes
-today's partial figures and the live estimate, so a cached answer is reused only while
-nothing has changed. The stored rows are family data, isolated like everything else.
+today's partial figures and the basis of the estimate, so a cached answer is reused only
+while nothing has changed. The stored rows are family data, isolated like everything else.
 
 ## 8. Scope of v1
 
