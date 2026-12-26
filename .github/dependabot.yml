@@ -1,5 +1,6 @@
 # Version updates for what is pinned by commit or tag here and runs with credentials or in
-# production. Go and Gradle libraries only get security updates (repository settings).
+# production. Go libraries only get security updates (repository settings). GitHub does not
+# read Gradle builds, so nothing here watches the Android libraries.
 version: 2
 updates:
   - package-ecosystem: github-actions

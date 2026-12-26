@@ -2,7 +2,9 @@ package httpapi_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"runtime"
 	"strings"
 	"sync"
@@ -277,5 +279,33 @@ func TestAILimitHoldsUnderConcurrency(t *testing.T) {
 	wg.Wait()
 	if n := e.model.calls(); n != testAIDailyLimit {
 		t.Errorf("18 simultaneous requests made %d provider calls, want %d", n, testAIDailyLimit)
+	}
+}
+
+// One customer normally controls a whole IPv6 /64, so changing the address inside it must not
+// give a fresh allowance on any endpoint that is open without a session.
+func TestLimitsHoldAcrossAnIPv6Network(t *testing.T) {
+	e := newEnv(t, httpapi.RateLimits{LoginPerIP: 3, LoginPerIPAndEmail: 3, RefreshPerIP: 3, RedeemPerIP: 3})
+	post := func(path, network string, host int) int {
+		// Another e-mail each time, or the limit per account could answer first.
+		body := fmt.Sprintf(`{"email":"x%d@example.com"}`, host)
+		if path == "/auth/refresh" {
+			body = `{"refresh_token":"x"}`
+		}
+		r := httptest.NewRequest(http.MethodPost, "/api/v1"+path, strings.NewReader(body))
+		r.RemoteAddr = fmt.Sprintf("[%s::%x]:1000", network, host)
+		w := httptest.NewRecorder()
+		e.srv.Config.Handler.ServeHTTP(w, r)
+		return w.Code
+	}
+	for _, path := range []string{"/auth/login", "/auth/refresh", "/auth/invites/redeem"} {
+		for host := 1; host <= 6; host++ {
+			if limited := post(path, "2001:db8:1:2", host) == http.StatusTooManyRequests; limited != (host > 3) {
+				t.Errorf("%s: request %d from the network limited = %v", path, host, limited)
+			}
+		}
+		if post(path, "2001:db8:1:3", 1) == http.StatusTooManyRequests {
+			t.Errorf("%s: another network was limited too", path)
+		}
 	}
 }
