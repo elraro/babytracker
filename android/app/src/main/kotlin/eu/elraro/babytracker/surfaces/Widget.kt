@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.RemoteViews
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
-import eu.elraro.babytracker.MainActivity
 import eu.elraro.babytracker.R
 import eu.elraro.babytracker.domain.DiaperKind
 import eu.elraro.babytracker.domain.TimeSource
@@ -125,8 +124,8 @@ class WidgetUpdater
             PendingIntent.getActivity(
                 context,
                 launch.ordinal,
-                Intent(context, MainActivity::class.java)
-                    .setAction(launch.action)
+                launch
+                    .intent(context)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )

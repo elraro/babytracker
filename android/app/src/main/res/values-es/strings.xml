@@ -305,7 +305,7 @@
     <string name="ai_not_configured">No disponible: el servidor de tu familia no tiene configurado ningún proveedor de IA.</string>
     <string name="ai_status_unknown">Conéctate al servidor para ver este ajuste.</string>
     <string name="ai_consent_title">¿Activar las explicaciones con IA?</string>
-    <string name="ai_consent_body">Cuando alguien de la familia pida una explicación, vuestro servidor enviará un resumen de las estadísticas (medias, totales, la estimación del próximo sueño y la edad del bebé en días) al proveedor de IA «%1$s».
+    <string name="ai_consent_body">Cuando alguien de la familia pida una explicación, vuestro servidor enviará un resumen de las estadísticas (medias, totales, en qué se basa la estimación del próximo sueño y la edad del bebé en semanas) al proveedor de IA «%1$s».
 
 Nunca envía el nombre del bebé, la fecha de nacimiento, las notas ni los registros individuales.
 
@@ -420,11 +420,11 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="devices_last_seen">Visto por última vez el %1$s</string>
     <string name="action_sign_out_device">Cerrar sesión</string>
     <string name="devices_confirm_title">¿Cerrar la sesión de %1$s?</string>
-    <string name="devices_confirm_other">Dejará de sincronizar en menos de 15 minutos y necesitará la contraseña para volver a entrar. Los registros que ya tenga se quedan en él hasta que vuelva a entrar o se desinstale la app.</string>
+    <string name="devices_confirm_other">Dejará de sincronizar en menos de 15 minutos y necesitará la contraseña para volver a entrar. Los registros que ya tenga se quedan en él hasta que vuelva a entrar o se desinstale la app. Los códigos de invitación sin usar dejarán de funcionar.</string>
     <string name="devices_confirm_this_phone">Se cerrará la sesión de este móvil y se borrará su copia local de los registros. Los cambios aún no subidos se perderán.</string>
     <string name="action_change_password">Cambiar la contraseña</string>
     <string name="password_change_title">Cambiar la contraseña</string>
-    <string name="password_change_intro">Se cerrará la sesión de tus otros dispositivos y necesitarán la contraseña nueva.</string>
+    <string name="password_change_intro">Se cerrará la sesión de tus otros dispositivos y necesitarán la contraseña nueva. Los códigos de invitación sin usar dejarán de funcionar.</string>
     <string name="field_current_password">Contraseña actual</string>
     <string name="field_new_password">Contraseña nueva</string>
     <string name="field_repeat_password">Repite la contraseña nueva</string>
@@ -616,7 +616,7 @@ Las estadísticas las calcula siempre la aplicación, no la IA.</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_prompt_title">Desbloquear Baby Tracker</string>
     <string name="settings_app_lock">Bloquear con huella o bloqueo de pantalla</string>
-    <string name="settings_app_lock_detail">Al abrir la app y al volver a ella pasado un minuto. El widget, el mosaico y las notificaciones siguen mostrando lo mismo que ahora.</string>
+    <string name="settings_app_lock_detail">Al abrir la app y al volver a ella pasado un minuto. El widget, el mosaico y las notificaciones siguen mostrando lo mismo que ahora. En Android 12 y anteriores también impide hacer capturas de la app.</string>
     <string name="settings_app_lock_unavailable">Configura un bloqueo de pantalla en Android para usarlo.</string>
 
     <!-- Actualizaciones -->

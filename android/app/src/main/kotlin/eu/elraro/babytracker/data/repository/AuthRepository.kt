@@ -39,6 +39,7 @@ class AuthRepository
         private val accountApi: AccountApi,
         private val session: SessionStore,
         private val database: AppDatabase,
+        private val exports: ExportedFiles,
         private val json: Json,
         private val deviceName: DeviceName,
         private val sync: SyncRequester,
@@ -96,7 +97,7 @@ class AuthRepository
                     is ApiResult.Ok -> {
                         val response = result.value
                         // Data of a previously signed-in family must never be shown to another one.
-                        if (session.account()?.familyId != response.family.id) database.clearAllTables()
+                        if (session.account()?.familyId != response.family.id) removeLocalData()
                         session.signIn(
                             Account(
                                 serverUrl = serverUrl,
@@ -145,7 +146,7 @@ class AuthRepository
                 val result = apiCall(json) { accountApi.revokeDevice(id) }
                 if (result is ApiResult.Ok && id == session.deviceId()) {
                     session.signOut()
-                    database.clearAllTables()
+                    removeLocalData()
                 }
                 result
             }
@@ -158,8 +159,14 @@ class AuthRepository
             withContext(io) {
                 apiCall(json) { accountApi.logout() }
                 session.signOut()
-                database.clearAllTables()
+                removeLocalData()
             }
+
+        /** The records, and the export, report or chart that was shared last. */
+        private fun removeLocalData() {
+            database.clearAllTables()
+            exports.clear()
+        }
     }
 
 /** The family's devices; [current] is the ID of this phone. */
@@ -167,6 +174,11 @@ data class FamilyDevices(
     val devices: List<FamilyDeviceDto>,
     val current: String,
 )
+
+/** The files made to be shared with another app; they stay in the app's cache until deleted. */
+fun interface ExportedFiles {
+    fun clear()
+}
 
 /** Human-readable device name shown in the family's device list. */
 fun interface DeviceName {

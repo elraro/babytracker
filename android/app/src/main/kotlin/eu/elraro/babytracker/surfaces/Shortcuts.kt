@@ -1,11 +1,9 @@
 package eu.elraro.babytracker.surfaces
 
 import android.content.Context
-import android.content.Intent
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import eu.elraro.babytracker.MainActivity
 import eu.elraro.babytracker.R
 
 /**
@@ -29,7 +27,7 @@ object Shortcuts {
                     .setShortLabel(text.getString(label))
                     .setIcon(IconCompat.createWithResource(base, icon))
                     .setRank(rank)
-                    .setIntent(Intent(base, MainActivity::class.java).setAction(launch.action))
+                    .setIntent(launch.intent(base))
                     .build()
             }
         ShortcutManagerCompat.setDynamicShortcuts(base, shortcuts)

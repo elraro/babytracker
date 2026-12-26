@@ -48,6 +48,12 @@ fun EventEntity.toDomain(): Event? {
     )
 }
 
+/**
+ * Without the NUL character, which the server's database cannot hold and nobody types: it can
+ * only come from a damaged import or a paste, and the server would refuse the whole record.
+ */
+fun String.storable(): String = replace("\u0000", "")
+
 fun Event.toEntity(deletedAt: Long? = null): EventEntity =
     EventEntity(
         id = id,
@@ -63,13 +69,13 @@ fun Event.toEntity(deletedAt: Long? = null): EventEntity =
         weightG = weightG,
         heightMm = heightMm,
         headMm = headMm,
-        notes = notes?.takeIf { it.isNotBlank() },
+        notes = notes?.storable()?.takeIf { it.isNotBlank() },
         version = version,
         deletedAt = deletedAt,
         breastSide = breastSide?.wire,
         temperatureC10 = temperatureC10,
-        name = name?.trim()?.takeIf { it.isNotEmpty() },
-        dose = dose?.trim()?.takeIf { it.isNotEmpty() },
+        name = name?.storable()?.trim()?.takeIf { it.isNotEmpty() },
+        dose = dose?.storable()?.trim()?.takeIf { it.isNotEmpty() },
     )
 
 fun BabyEntity.toDomain(): Baby = Baby(id, name, LocalDate.parse(dateOfBirth), notes, Sex.of(sex), Feeding.of(feeding))

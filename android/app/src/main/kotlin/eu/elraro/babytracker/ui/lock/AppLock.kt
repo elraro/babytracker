@@ -1,6 +1,9 @@
 package eu.elraro.babytracker.ui.lock
 
+import android.app.Activity
 import android.content.Context
+import android.os.Build
+import android.view.WindowManager
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -54,6 +57,18 @@ class AppLock
             val GRACE: Duration = Duration.ofMinutes(1)
         }
     }
+
+/**
+ * Whether the recent-apps screen may show a picture of this activity. Before Android 13 the
+ * only way to prevent it is to forbid every screenshot of the app.
+ */
+fun Activity.keepOutOfRecents(hidden: Boolean) {
+    when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> setRecentsScreenshotEnabled(!hidden)
+        hidden -> window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else -> window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+}
 
 /** The fingerprint (or another biometric) or, as an alternative, the phone's screen lock. */
 object DeviceAuth {

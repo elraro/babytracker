@@ -230,7 +230,8 @@ nobody can lock the owner out; without a screen lock on the phone it cannot be t
 and if the screen lock is removed later the app opens unlocked (there is nothing to ask for).
 The app is locked when its process starts and when it comes back after a minute or more in
 the background (`AppLock`); the system's PIN screen does not count as leaving. While the lock
-is on, the recent-apps preview is hidden (Android 13+). By decision, the widget, the Quick
+is on, the recent-apps preview is hidden; before Android 13 that is only possible by
+forbidding screenshots of the app altogether (`keepOutOfRecents`). By decision, the widget, the Quick
 Settings tile and the notifications are not affected. Nothing is encrypted by it: it keeps
 the screens from casual eyes, it does not protect the data on the phone.
 
@@ -262,7 +263,9 @@ refreshes all of them; the process also starts for the periodic sync, the widget
 
 - **Launcher shortcuts** (long-press the icon): Bottle, Diaper, Sleep/wake. Published from
   code, because the staging build has another package. They open Today with the bottle or
-  diaper choices, or start/end the sleep — the same taps as in the app.
+  diaper choices, or start/end the sleep — the same taps as in the app. They enter through
+  the activity-alias `QuickLaunchActivity`, which is not exported: `MainActivity` has to be,
+  so an action sent to it directly, by any other app, is ignored (`QuickLaunch.of`).
 - **Quick Settings tile** *Baby asleep*: on while a sleep is open; tapping starts or ends it.
 - **Home-screen widget** (`RemoteViews`, no Glance): last bottle, last diaper, asleep/awake
   since, the next-sleep window when the estimate is `ok`; buttons Bottle and Diaper open the
@@ -444,9 +447,10 @@ local data, and installed again.
 
 ## 12. Known gaps
 
-- **Docker**: `docker-compose.yml`, `server/Dockerfile` and `deploy/Caddyfile` have never
-  been run by the author of this code (no Docker on the development machine). The server
-  binary itself is tested and was run directly.
+- **Docker**: the compose stack, with the proxy profile on `localhost` (Caddy's own
+  certificate), was run on the development machine on 2026-12-27: start-up from
+  `.env.example`, the admin commands, client addresses through a proxy, the memory limit. A
+  public host name with a real certificate has not been tried by the author of this code.
 - **AI with a real model**: the Anthropic and OpenAI-compatible providers are tested
   against fake upstream servers and, end to end, against a local stand-in. No request
   has been sent to a real provider.

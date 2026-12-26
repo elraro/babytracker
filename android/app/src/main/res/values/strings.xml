@@ -297,9 +297,9 @@
     <string name="ai_not_configured">Not available: your family\'s server has no AI provider set up.</string>
     <string name="ai_status_unknown">Connect to the server to see this setting.</string>
     <string name="ai_consent_title">Turn on AI explanations?</string>
-    <string name="ai_consent_body">When someone in the family asks for an explanation, your server sends a summary of the statistics (averages, totals, the next-sleep estimate and the baby\'s age in days) to the AI provider \"%1$s\".
+    <string name="ai_consent_body">When someone in the family asks for an explanation, your server sends a summary of the statistics (averages, totals, what the next-sleep estimate is based on and the baby\'s age in weeks) to the AI provider \"%1$s\".
 
-It never sends the baby\'s name, the date of birth, notes or individual records.
+It never sends the baby\'s name, the date of birth, notes, individual records, or any date or time of day.
 
 The statistics themselves are always calculated by the app, not by the AI.</string>
     <string name="action_turn_on">Turn on</string>
@@ -408,11 +408,11 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="devices_last_seen">Last seen %1$s</string>
     <string name="action_sign_out_device">Sign out</string>
     <string name="devices_confirm_title">Sign out %1$s?</string>
-    <string name="devices_confirm_other">It will stop syncing within 15 minutes and will need the password to sign in again. Records already on it stay there until it signs in or the app is uninstalled.</string>
+    <string name="devices_confirm_other">It will stop syncing within 15 minutes and will need the password to sign in again. Records already on it stay there until it signs in or the app is uninstalled. Invitation codes not used yet stop working.</string>
     <string name="devices_confirm_this_phone">This phone will be signed out and its local copy of the records deleted. Changes not yet uploaded will be lost.</string>
     <string name="action_change_password">Change password</string>
     <string name="password_change_title">Change password</string>
-    <string name="password_change_intro">Your other devices will be signed out and will need the new password.</string>
+    <string name="password_change_intro">Your other devices will be signed out and will need the new password. Invitation codes not used yet stop working.</string>
     <string name="field_current_password">Current password</string>
     <string name="field_new_password">New password</string>
     <string name="field_repeat_password">Repeat the new password</string>
@@ -601,7 +601,7 @@ The statistics themselves are always calculated by the app, not by the AI.</stri
     <string name="lock_unlock">Unlock</string>
     <string name="lock_prompt_title">Unlock Baby Tracker</string>
     <string name="settings_app_lock">Lock with fingerprint or screen lock</string>
-    <string name="settings_app_lock_detail">When opening the app, and when coming back to it after a minute. The widget, the tile and the notifications still show what they show now.</string>
+    <string name="settings_app_lock_detail">When opening the app, and when coming back to it after a minute. The widget, the tile and the notifications still show what they show now. On Android 12 and earlier it also blocks screenshots of the app.</string>
     <string name="settings_app_lock_unavailable">Set up a screen lock in Android to use this.</string>
 
     <!-- Updates -->

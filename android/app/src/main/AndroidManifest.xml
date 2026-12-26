@@ -31,6 +31,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Where shortcuts and widget buttons enter: the same screen, but closed to other apps,
+             which could otherwise start or end a sleep (QuickLaunch.of). -->
+        <activity-alias
+            android:name=".QuickLaunchActivity"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
         <!-- Notification and widget buttons; only this app's PendingIntents reach them. -->
         <receiver
             android:name=".surfaces.QuickActionReceiver"

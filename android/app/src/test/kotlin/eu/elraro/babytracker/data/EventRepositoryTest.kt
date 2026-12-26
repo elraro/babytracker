@@ -26,6 +26,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -453,6 +454,15 @@ class EventRepositoryTest {
             assertEquals("Vitamin D", medicine.name)
             assertNull(medicine.dose)
             assertEquals(setOf("baby_id", "type", "started_at", "timezone", "name"), queue().last().fields().keys)
+        }
+
+    @Test
+    fun `the NUL character, which the server cannot store, never leaves the phone`() =
+        runTest {
+            val saved = repo.create(repo.newEvent(baby, EventType.FOOD).copy(name = "Pe\u0000ar", notes = "a\u0000b"))
+            assertEquals("Pear", (saved as SaveResult.Saved).event.name)
+            assertEquals("ab", saved.event.notes)
+            assertFalse(queue().last().fieldsJson!!.contains("u0000"))
         }
 
     @Test

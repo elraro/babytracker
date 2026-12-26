@@ -95,12 +95,17 @@ class TestBackend : AutoCloseable {
     var syncRequests = 0
         private set
 
+    /** How often the files shared from this phone were deleted. */
+    var exportsCleared = 0
+        private set
+
     val auth =
         AuthRepository(
             authApi = authApi,
             accountApi = accountApi,
             session = session,
             database = database,
+            exports = { exportsCleared++ },
             json = json,
             deviceName = { "Test phone" },
             sync = { syncRequests++ },

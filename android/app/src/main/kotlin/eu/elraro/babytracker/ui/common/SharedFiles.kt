@@ -38,6 +38,11 @@ object SharedFiles {
             }
         }
 
+    /** Deletes what was shared last: part of removing the records from this phone. */
+    fun clear(context: Context) {
+        File(context.cacheDir, DIRECTORY).deleteRecursively()
+    }
+
     /** The system share sheet for the file at [uri]. */
     fun chooser(
         uri: Uri,

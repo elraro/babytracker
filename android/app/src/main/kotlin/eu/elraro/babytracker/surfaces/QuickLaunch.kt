@@ -1,5 +1,7 @@
 package eu.elraro.babytracker.surfaces
 
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +16,16 @@ enum class QuickLaunch(
     SLEEP("eu.elraro.babytracker.action.SLEEP"),
     ;
 
+    /** Opens the app on this action. The system starts it for the app: a shortcut or a PendingIntent. */
+    fun intent(context: Context): Intent = Intent(action).setComponent(ComponentName(context.packageName, ENTRANCE))
+
     companion object {
-        fun of(intent: Intent?): QuickLaunch? = entries.firstOrNull { it.action == intent?.action }
+        /** The activity-alias of the manifest that is not exported. */
+        private const val ENTRANCE = "eu.elraro.babytracker.QuickLaunchActivity"
+
+        /** The action of an intent that came through [ENTRANCE]; any app can start MainActivity itself. */
+        fun of(intent: Intent?): QuickLaunch? =
+            entries.firstOrNull { it.action == intent?.action && intent.component?.className == ENTRANCE }
     }
 }
 

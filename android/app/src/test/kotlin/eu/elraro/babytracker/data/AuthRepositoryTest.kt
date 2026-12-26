@@ -113,9 +113,11 @@ class AuthRepositoryTest {
             auth.login(backend.serverUrl, "a@example.com", "secret-password")
             backend.database.babyDao().upsert(baby)
             backend.server.close()
+            val before = backend.exportsCleared
 
             auth.logout()
 
+            assertEquals("the shared export is a copy of the records", before + 1, backend.exportsCleared)
             assertEquals(SessionState.SignedOut(null), auth.sessionState.first())
             assertTrue(
                 backend.database
@@ -211,8 +213,10 @@ class AuthRepositoryTest {
             assertEquals(listOf(me, "other"), devices.devices.map { it.id })
 
             backend.enqueueJson(204, "")
+            val cleared = backend.exportsCleared
             assertEquals(ApiResult.Ok(Unit), auth.revokeDevice("other"))
             assertTrue(auth.sessionState.first() is SessionState.SignedIn)
+            assertEquals(cleared, backend.exportsCleared)
             backend.server.takeRequest() // the list
             assertEquals(
                 "/api/v1/devices/other",
@@ -223,6 +227,7 @@ class AuthRepositoryTest {
 
             backend.enqueueJson(204, "")
             assertEquals(ApiResult.Ok(Unit), auth.revokeDevice(me))
+            assertEquals(cleared + 1, backend.exportsCleared)
             assertTrue(auth.sessionState.first() is SessionState.SignedOut)
             assertTrue(
                 backend.database

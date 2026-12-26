@@ -32,7 +32,7 @@ class BabyRepository
             val entity =
                 BabyEntity(
                     id = Ids.uuidV7(now),
-                    name = name.trim(),
+                    name = name.storable().trim(),
                     dateOfBirth = dateOfBirth.toString(),
                     sex = null,
                     notes = null,
@@ -56,9 +56,13 @@ class BabyRepository
                     val old = db.babyDao().get(baby.id)?.takeIf { it.deletedAt == null } ?: return@withTransaction false
                     val new =
                         old.copy(
-                            name = baby.name.trim(),
+                            name = baby.name.storable().trim(),
                             dateOfBirth = baby.dateOfBirth.toString(),
-                            notes = baby.notes?.trim()?.ifEmpty { null },
+                            notes =
+                                baby.notes
+                                    ?.storable()
+                                    ?.trim()
+                                    ?.ifEmpty { null },
                             sex = baby.sex?.wire,
                             feeding = baby.feeding?.wire,
                         )

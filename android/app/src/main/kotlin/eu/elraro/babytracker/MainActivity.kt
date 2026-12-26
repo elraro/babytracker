@@ -2,7 +2,6 @@ package eu.elraro.babytracker
 
 import android.content.Intent
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -26,6 +25,7 @@ import eu.elraro.babytracker.ui.AppRoot
 import eu.elraro.babytracker.ui.lock.AppLock
 import eu.elraro.babytracker.ui.lock.DeviceAuth
 import eu.elraro.babytracker.ui.lock.LockScreen
+import eu.elraro.babytracker.ui.lock.keepOutOfRecents
 import eu.elraro.babytracker.ui.theme.BabyTrackerTheme
 import eu.elraro.babytracker.ui.theme.DisplaySettingsStore
 import eu.elraro.babytracker.ui.theme.NightMode
@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
             val locked by appLock.locked.collectAsStateWithLifecycle()
             // Keep the records out of the recent-apps preview while the lock is on.
             LaunchedEffect(lockOn) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(lockOn != true)
+                keepOutOfRecents(lockOn == true)
             }
             BabyTrackerTheme(night = night) {
                 when {

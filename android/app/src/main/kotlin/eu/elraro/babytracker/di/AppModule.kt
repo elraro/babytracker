@@ -25,12 +25,14 @@ import eu.elraro.babytracker.data.remote.ServerUrlInterceptor
 import eu.elraro.babytracker.data.remote.SyncApi
 import eu.elraro.babytracker.data.remote.TokenAuthenticator
 import eu.elraro.babytracker.data.repository.DeviceName
+import eu.elraro.babytracker.data.repository.ExportedFiles
 import eu.elraro.babytracker.data.session.KeystoreCipher
 import eu.elraro.babytracker.data.session.SecretCipher
 import eu.elraro.babytracker.data.sync.SyncEngine
 import eu.elraro.babytracker.data.sync.SyncRequester
 import eu.elraro.babytracker.data.sync.SyncRunner
 import eu.elraro.babytracker.data.sync.SyncScheduler
+import eu.elraro.babytracker.ui.common.SharedFiles
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
@@ -94,6 +96,11 @@ object AppModule {
 
     @Provides
     fun deviceName(): DeviceName = DeviceName { "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(MAX_DEVICE_NAME) }
+
+    @Provides
+    fun exportedFiles(
+        @ApplicationContext context: Context,
+    ): ExportedFiles = ExportedFiles { SharedFiles.clear(context) }
 
     private const val MAX_DEVICE_NAME = 100
 }
